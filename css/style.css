@@ -187,6 +187,9 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:700}
 .words small{color:#8a6a48;font-size:14px}
 .authf{display:grid;gap:10px}.authf label:not(.chk){display:grid;gap:4px;font-weight:800}
 .authb{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+label.lbl{display:grid;gap:4px;font-weight:800;margin:8px 0}
+.btn.gbtn.ebtn{margin-top:8px}
+.btn.gbtn.ebtn svg{width:24px;height:24px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .fchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.fchips .sub{width:100%;margin:0}
 .fchip{display:inline-flex;align-items:stretch}.fchip .btn{border-radius:12px 0 0 12px;padding:6px 12px;font-size:15px}

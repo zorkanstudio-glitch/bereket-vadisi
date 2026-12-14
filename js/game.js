@@ -533,8 +533,27 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    <h3 class="st">2. Çiftlik adın</h3><input id="gfarm" class="inp wide" maxlength="20" placeholder="Örn. Kovan Çiftliği" autocomplete="off">
    <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn g" data-a="gcancel">Vazgeç</button><button class="btn" data-a="gkayitdone">Çiftliği kur</button></div>`;el.innerHTML=h;regPrev();return}
  else if(sheet==='takma'){h+=nickHTML(S.nick||{a:NICK_A[0],b:NICK_B[0]})+`<div style="display:flex;justify-content:flex-end"><button class="btn" data-a="nicksave">Kaydet</button></div>`;el.innerHTML=h;regPrev();return}
+ else if(sheet==='eposta'){h+=`<p>Çiftliğine bağladığın e-posta ve şifrenle gir.</p>
+   <form data-f="elogin" class="authf"><label>E-posta<input id="eem" class="inp wide" type="email" maxlength="254" autocomplete="email" required value="${esc(eF&&eF.email||'')}"></label><label>Şifre<input id="epw" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
+   <label class="chk"><input type="checkbox" id="erem" checked> Bu cihazda beni hatırla</label>
+   <div class="authb"><button class="btn g" type="button" data-a="eforgot">Şifremi unuttum</button><button class="btn" type="submit">Giriş yap</button></div></form>
+   <div class="authb" style="margin-top:14px"><button class="btn g" data-a="tologin">Girişe dön</button><button class="btn y" data-a="enew">E-posta ile yeni çiftlik kur</button></div>
+   <p class="note">E-posta adresin sunucuda açık hâliyle saklanmaz; yalnızca geri çevrilemeyen bir özeti tutulur. Adresini yalnızca sen yazdığında, doğrulama kodu göndermek için kullanırız.</p>`}
+ else if(sheet==='ekod'&&eF){const P=eF.p;
+  if(!eF.sent)h+=`<p>${P==='kurtar'?'Çiftliğine bağlı e-posta adresini yaz. Sana 6 haneli bir kod göndereceğiz, sonra yeni şifreni belirlersin.':P==='kayit'?'E-posta adresini yaz. Adresin senin olduğunu doğrulamak için 6 haneli bir kod göndereceğiz.':'Çiftliğine bağlamak istediğin e-posta adresini yaz. Doğrulamak için 6 haneli bir kod göndereceğiz.'}</p>
+   <label class="lbl">E-posta<input id="eem" class="inp wide" type="email" maxlength="254" autocomplete="email" value="${esc(eF.email||'')}"></label>
+   <div class="authb">${P==='bagla'?'<button class="btn g" data-a="close">Vazgeç</button>':'<button class="btn g" data-a="eopen">Geri</button>'}<button class="btn" data-a="esend">Kod gönder</button></div>`;
+  else{h+=`<p><b>${esc(eF.email)}</b> adresine 6 haneli bir kod gönderdik. Birkaç dakikada gelmezse istenmeyen (spam) klasörüne bak. Kod 10 dakika geçerli.</p>
+   <label class="lbl">Kod<input id="ecode" class="inp wide" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="123456" value="${esc(eF.code||'')}"></label>`;
+   if(P==='kurtar')h+=`<label class="lbl">Yeni şifre<input id="ep1" class="inp wide" type="password" maxlength="64" autocomplete="new-password"></label><label class="lbl">Yeni şifre (tekrar)<input id="ep2" class="inp wide" type="password" maxlength="64" autocomplete="new-password"></label>`;
+   if(P==='kayit')h+=`<div class="warn"><b>Gerçek adını ve soyadını yazma.</b> Listeden seç ya da uydurma bir takma ad yaz.</div>
+    <h3 class="st">Takma adın <small>Arkadaşların ve forum bunu görür</small></h3>${nickHTML(eF.nick||{a:NICK_A[Math.random()*NICK_A.length|0],b:NICK_B[Math.random()*NICK_B.length|0]})}
+    <h3 class="st">Çiftlik adın</h3><input id="efarm" class="inp wide" maxlength="20" placeholder="Örn. Kovan Çiftliği" autocomplete="off" value="${esc(eF.farm||'')}">
+    <h3 class="st">Şifren <small>E-postan ve bu şifreyle girersin</small></h3><input id="ep1" class="inp wide" type="password" maxlength="64" autocomplete="new-password"><input id="ep2" class="inp wide" type="password" maxlength="64" autocomplete="new-password" placeholder="Şifre (tekrar)" style="margin-top:6px">`;
+   h+=`<div class="authb" style="flex-wrap:wrap"><button class="btn g" data-a="ereset">Adresi değiştir</button><button class="btn g" data-a="esend">Kodu tekrar gönder</button><button class="btn" data-a="edone">${P==='kurtar'?'Şifreyi yenile':P==='kayit'?'Çiftliği kur':'Doğrula ve bağla'}</button></div>`}
+  el.innerHTML=h;if(P==='kayit'&&eF.sent)regPrev();return}
  else if(sheet==='giris'&&RM){h+=`<p>Çiftliğine giriş yap. İlk kez oynuyorsan yeni bir çiftlik kur.</p>
-   ${Account.googleAvailable&&Account.googleAvailable()?`<button class="btn gbtn" data-a="gsignin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button><div class="orline"><span>ya da çiftlik adınla</span></div>`:''}
+   ${Account.googleAvailable&&Account.googleAvailable()?`<button class="btn gbtn" data-a="gsignin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button>`:''}${feat.eposta?`<button class="btn gbtn ebtn" data-a="eopen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#4e9a2f"/><path d="M3 6l9 7 9-7" fill="none" stroke="#fff" stroke-width="2"/></svg>E-posta ile giriş yap</button>`:''}${feat.eposta||(Account.googleAvailable&&Account.googleAvailable())?'<div class="orline"><span>ya da çiftlik adınla</span></div>':''}
    ${(()=>{const l=farmsGet();return l.length?`<div class="fchips"><span class="sub">Bu cihazda girdiğin çiftlikler:</span>${l.map(f=>`<span class="fchip"><button type="button" class="btn g" data-a="fpick" data-k="${esc(f)}">${esc(f)}</button><button type="button" class="fx" data-a="fforget" data-k="${esc(f)}" aria-label="${esc(f)} listeden kaldır" title="Listeden kaldır">×</button></span>`).join('')}</div>`:''})()}
    <form data-f="login" class="authf"><label>Çiftlik adı<input id="lfarm" class="inp wide" maxlength="20" autocomplete="username" required value="${esc(farmsGet()[0]||'')}"></label><label>Şifre<input id="lpw" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
    <label class="chk"><input type="checkbox" id="lrem" checked> Bu cihazda beni hatırla</label>
@@ -547,7 +566,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
  else if(sheet==='kurtar'){h+=`<p>Kayıtta verdiğimiz 4 kurtarma kelimesini sırayla yaz, sonra yeni şifreni belirle.</p>
    <form data-f="recover" class="authf">${RM?'<label>Çiftlik adı<input id="kfarm" class="inp wide" maxlength="20" autocomplete="username" required value="'+esc(farmsGet()[0]||'')+'"></label>':''}<label>Kurtarma kelimeleri<input id="kw" class="inp wide" maxlength="120" placeholder="kalem köpek okyanus bulut" autocomplete="off" required></label>
    <label>Yeni şifre<input id="kp1" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label><label>Yeni şifre (tekrar)<input id="kp2" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label>
-   <p class="sub">Kurtarma kelimelerini de kaybettiysen hesabın kurtarılamaz.</p>
+   <p class="sub">${RM&&feat.eposta?'Kelimelerin yoksa ama çiftliğine e-posta bağladıysan <button class="btn g" type="button" data-a="eforgot">E-postayla yenile</button>':'Kurtarma kelimelerini de kaybettiysen hesabın kurtarılamaz.'}</p>
    <div class="authb"><button class="btn g" type="button" data-a="tologin">Girişe dön</button><button class="btn" type="submit">Şifreyi yenile</button></div></form>`}
  else if(sheet==='sifre'){h+=`<form data-f="pwchange" class="authf"><label>Şu anki şifre<input id="sp0" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
    <label>Yeni şifre<input id="sp1" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label><label>Yeni şifre (tekrar)<input id="sp2" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label>
@@ -642,11 +661,14 @@ function farmsGet(){try{const l=JSON.parse(localStorage.getItem(FL)||'[]');retur
 function farmRemember(f){f=String(f||'').replace(/\s+/g,' ').trim();if(!f)return;const l=farmsGet().filter(x=>fkey(x)!==fkey(f));l.unshift(f);try{localStorage.setItem(FL,JSON.stringify(l.slice(0,6)))}catch(e){}}
 function farmForget(f){try{localStorage.setItem(FL,JSON.stringify(farmsGet().filter(x=>fkey(x)!==fkey(f))))}catch(e){}}
 /* Google ile giriş durumu (Hesabım bölümü için) */
-let gStat=null,gTok=null;
+let gStat=null,gTok=null,eStat=null,eF=null,feat={};
+function ekeep(){if(sheet==='ekod'&&eF&&eF.sent){if($('#ecode'))eF.code=$('#ecode').value;if($('#rn1'))eF.nick={a:$('#rn1').value.trim(),b:$('#rn2').value.trim()};if($('#efarm'))eF.farm=$('#efarm').value}}
+function eStatLoad(){if(RM&&feat.eposta&&Account.signedIn())Account.emailStatus().then(st=>{eStat=st;if(tab==='arkadaslar')renderPage()})}
+if(RM&&Account.feats)Account.feats().then(f=>{feat=f||{};if(sheet==='giris'||sheet==='kurtar'){const v=['lfarm','lpw','kfarm','kw'].map(i=>$('#'+i)&&$('#'+i).value);renderSheet();['lfarm','lpw','kfarm','kw'].forEach((i,k)=>{if($('#'+i)&&v[k]!=null)$('#'+i).value=v[k]})}if(tab==='arkadaslar'){eStatLoad();renderPage()}});
 const gCancelled=e=>/cancel|iptal|vazgeç|16|aborted/i.test(String(e&&(e.message||e.code)||''));
 function gStatLoad(){if(RM&&Account.googleAvailable&&Account.googleAvailable()&&Account.signedIn())Account.googleStatus().then(st=>{gStat=st;if(tab==='arkadaslar')renderPage()})}
 const TABS=['ciftlik','arkadaslar','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
-function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n==='arkadaslar'&&!gStat)gStatLoad();if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
+function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n==='arkadaslar'&&!gStat)gStatLoad();if(n==='arkadaslar'&&!eStat)eStatLoad();if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.tab===n;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.body.classList.toggle('onpage',n!=='ciftlik');$('#page').hidden=n==='ciftlik';
  if(n==='arkadaslar')refreshFriends();else if(n==='forum'){fview=null;if(!fsub&&Social.ready()){fsub=true;Social.forumSubscribe(l=>{forum=l;names(l.map(p=>p.u));if(tab==='forum')renderPage()})}renderPage()}else renderPage()}
@@ -748,6 +770,7 @@ function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
   <div class="row"><div class="nm">Takma adın<small>Arkadaşların ve forum bunu görür</small></div><b>${esc(myName())}</b><button class="btn g" data-a="rename">Değiştir</button></div>
   <div class="row"><div class="nm">Çiftlik adın<small>Girişte kullanırsın</small></div><b>${esc(S.farm||'—')}</b></div>
   ${RM&&Account.googleAvailable&&Account.googleAvailable()?`<div class="row"><div class="nm">Google hesabı<small>${gStat&&gStat.linked?'Bağlı. Bu çiftliğe Google ile girebilirsin.':'Bağlarsan çiftlik adını ve şifreni unutsan da Google ile girersin.'}</small></div>${gStat&&gStat.linked?'<b>Bağlı ✓</b>':'<button class="btn" data-a="glink">Bağla</button>'}</div>`:''}
+  ${RM&&(feat.eposta||eStat&&eStat.linked)?`<div class="row"><div class="nm">E-posta<small>${eStat&&eStat.linked?'Bağlı. E-postan ve şifrenle girebilir, şifreni unutursan e-postayla yenileyebilirsin. Adresin sunucuda açık hâliyle saklanmaz.':'Bağlarsan çiftlik adını unutsan da e-postan ve şifrenle girersin; şifreni unutursan e-postayla yenilersin.'}</small></div>${eStat&&eStat.linked?'<b>Bağlı ✓</b>'+(feat.eposta?'<button class="btn g" data-a="elink">Değiştir</button>':'')+'<button class="btn g" data-a="eunlink">Kaldır</button>':'<button class="btn" data-a="elink">Bağla</button>'}</div>`:''}
   <div class="row"><div class="nm">Şifre<small>İstediğin zaman değiştirebilirsin</small></div><button class="btn g" data-a="pwopen">Değiştir</button></div>
   <div class="row"><div class="nm">Kurtarma kelimeleri<small>Kayıtta verilen 4 kelime. Değiştirilemez, bir daha gösterilmez.</small></div></div>
   <div class="row"><div class="nm">Çıkış yap<small>Bu cihazda bir dahaki girişte şifre sorulur</small></div><button class="btn r" data-a="logout">Çıkış yap</button></div>
@@ -782,6 +805,7 @@ function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
  const vk=tab+'|'+fview,same=P.dataset.v===vk;P.dataset.v=vk;P.innerHTML='<div class="pg">'+h+'</div>';if(same)for(const id in vals){const x=document.getElementById(id);if(x)x.value=vals[id]}if(same&&keep){const x=document.getElementById(keep[0]);if(x){x.focus();try{x.setSelectionRange(keep[2],keep[2])}catch(e){}}}}
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const btn0=f.querySelector('button[type=submit]');
  if(RM&&f.dataset.f==='login')return busy(btn0,async()=>{try{await Account.login($('#lfarm').value,$('#lpw').value,$('#lrem').checked);farmRemember($('#lfarm').value);toast('Çiftliğin yükleniyor…');location.reload()}catch(e){$('#lpw').value='';toast(Account.message(e))}});
+ if(RM&&f.dataset.f==='elogin')return busy(btn0,async()=>{try{const r=await Account.emailLogin($('#eem').value.trim(),$('#epw').value,$('#erem').checked);farmRemember(r.farm);toast('Çiftliğin yükleniyor…');location.reload()}catch(e){$('#epw').value='';toast(Account.message(e))}});
  if(RM&&f.dataset.f==='recover')return busy(btn0,async()=>{const p1=$('#kp1').value,p2=$('#kp2').value;if(p1!==p2)return toast('Yeni şifreler aynı değil');const er=pwErr(p1,$('#kfarm').value);if(er)return toast(er);
   try{await Account.recover($('#kfarm').value,$('#kw').value,p1);farmRemember($('#kfarm').value);toast('Şifren yenilendi, çiftliğin yükleniyor…');location.reload()}catch(e){toast(Account.message(e).replace('Çiftlik adı ya da şifre','Çiftlik adı ya da kurtarma kelimeleri'))}});
  if(RM&&f.dataset.f==='hsil')return busy(btn0,async()=>{if(!$('#hs2').checked)return toast('Önce onay kutusunu işaretle');
@@ -813,7 +837,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='newcode')return busy(t,async()=>{try{fcode=await Social.newCode();renderPage();toast('Yeni kodun: '+fcode.code+' · 5 dakika geçerli')}catch(e){toast(e.message||'Kod üretilemedi, tekrar dene')}});
  if(a==='copycode'){if(!fcode||fcode.exp<=Date.now())return toast('Kodun süresi doldu, yeni kod üret');const c=fcode.code;try{navigator.clipboard.writeText(c).then(()=>toast('Kod kopyalandı: '+c),()=>toast('Kodun: '+c))}catch(er){toast('Kodun: '+c)}return}
  if(a==='rename'){openSheet('takma','Takma adını değiştir');return}
- if(a==='regmode'){regMode=k;if(sheet==='kayit'&&regStep===1){regData=Object.assign(regData||{},{farm:$('#rfarm').value,pw:$('#rpw').value})}return renderSheet()}
+ if(a==='regmode'){regMode=k;ekeep();if(sheet==='kayit'&&regStep===1){regData=Object.assign(regData||{},{farm:$('#rfarm').value,pw:$('#rpw').value})}return renderSheet()}
  if(a==='regdice'){$('#rn1').value=NICK_A[Math.random()*NICK_A.length|0];$('#rn2').value=NICK_B[Math.random()*NICK_B.length|0];return regPrev()}
  if(a==='regpw'){$('#rpw').value=Auth.suggestPassword();return}
  if(a==='regnext')return busy(t,async()=>{const nick=readNick();if(!nick)return;const farm=$('#rfarm').value.replace(/\s+/g,' ').trim(),pw=$('#rpw').value;
@@ -839,6 +863,22 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='gsignin')return busy(t,async()=>{try{const r=await Account.google();if(r.yeni){gTok=r.token;regData=null;openSheet('gkayit','Yeni çiftlik');lockClose();return}
    farmRemember(r.farm);toast('Çiftliğin yükleniyor…');location.reload()}catch(e){if(!gCancelled(e))toast(Account.message(e))}});
  if(a==='gcancel'){gTok=null;openLogin();return}
+ if(a==='eopen'){openSheet('eposta','E-posta ile giriş');lockClose();return}
+ if(a==='eforgot'||a==='enew'){const m=$('#eem')?$('#eem').value.trim():'';eF={p:a==='eforgot'?'kurtar':'kayit',email:m};openSheet('ekod',a==='eforgot'?'Şifremi unuttum':'E-posta ile yeni çiftlik');lockClose();return}
+ if(a==='elink'){eF={p:'bagla',email:''};openSheet('ekod','E-posta bağla');return}
+ if(a==='eunlink')return ask('E-posta bağı kaldırılsın mı?','Bundan sonra bu çiftliğe e-postanla giremezsin ve şifreni e-postayla yenileyemezsin. Çiftlik adın ve şifrenle girmeye devam edersin.',()=>Account.emailUnlink().then(()=>{eStat={linked:false};toast('E-posta bağı kaldırıldı');renderPage()}).catch(e=>toast(Account.message(e))),'Kaldır');
+ if(a==='ereset'){eF.sent=false;return renderSheet()}
+ if(a==='esend')return busy(t,async()=>{const m=($('#eem')?$('#eem').value:eF.email).trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return toast('E-posta adresini kontrol et');
+   ekeep();
+   try{await Account.emailCode(m,eF.p)}catch(e){return toast(Account.message(e))}eF.email=m;eF.sent=true;eF.code='';renderSheet();toast('Kod gönderildi');const c=$('#ecode');if(c)c.focus()});
+ if(a==='edone')return busy(t,async()=>{const code=$('#ecode').value.replace(/\D/g,'');if(code.length!==6)return toast('6 haneli kodu yaz');const P=eF.p;
+   if(P==='bagla'){try{await Account.emailLink(eF.email,code)}catch(e){return toast(Account.message(e))}eStat={linked:true};eF=null;closeSheet();toast('E-postan bağlandı');return renderPage()}
+   const p1=$('#ep1').value,p2=$('#ep2').value;if(!p1)return toast('Şifreni yaz');if(p1!==p2)return toast('Şifreler aynı değil');
+   if(P==='kurtar'){try{const r=await Account.emailRecover(eF.email,code,p1);farmRemember(r.farm)}catch(e){return toast(Account.message(e))}toast('Şifren yenilendi, çiftliğin yükleniyor…');return location.reload()}
+   const nick=readNick();if(!nick)return;const farm=$('#efarm').value.replace(/\s+/g,' ').trim();
+   if(!FARM_OK.test(farm))return toast('Çiftlik adı 3–20 karakter olmalı: harf, rakam ve boşluk');if(hasPII(farm))return toast('Çiftlik adına kişisel bilgi yazma');const er=pwErr(p1,farm);if(er)return toast(er);
+   try{await Account.emailRegister(eF.email,code,farm,nick,p1)}catch(e){return toast(Account.message(e))}
+   farmRemember(farm);S.nick=nick;S.farm=farm;S.auth={remote:1};S.intro=0;await Store.saveNow(S);toast('Çiftliğin kuruldu!');location.reload()});
  if(a==='gkayitdone')return busy(t,async()=>{const nick=readNick();if(!nick)return;const farm=$('#gfarm').value.replace(/\s+/g,' ').trim();
    if(!FARM_OK.test(farm))return toast('Çiftlik adı 3–20 karakter olmalı: harf, rakam ve boşluk');if(hasPII(farm))return toast('Çiftlik adına kişisel bilgi yazma');
    try{await Account.googleRegister(gTok,farm,nick)}catch(e){return toast(Account.message(e))}

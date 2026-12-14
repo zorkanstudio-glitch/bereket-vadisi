@@ -81,7 +81,12 @@
     canlandirma_kapali: 'Canlandırma kapalı: üretim yapmadan yalnızca canlandırma yapıyorsun', gunluk_sinir: 'Bugünlük canlandırma sınırına ulaştın',
     kisisel_bilgi: 'Mesajda telefon numarası ya da e-posta olamaz', silinemedi: 'Hesap silinemedi, biraz sonra tekrar dene',
     kendi_kodun: 'Bu senin kodun', google: 'Google hesabı doğrulanamadı, tekrar dene', google_kapali: 'Google ile giriş henüz açık değil',
-    google_bagli: 'Bu Google hesabı zaten bir çiftliğe bağlı', google_baska: 'Bu Google hesabı başka bir çiftliğe bağlı', google_yok: 'Bu Google hesabına bağlı çiftlik yok'
+    google_bagli: 'Bu Google hesabı zaten bir çiftliğe bağlı', google_baska: 'Bu Google hesabı başka bir çiftliğe bağlı', google_yok: 'Bu Google hesabına bağlı çiftlik yok',
+    eposta_kapali: 'E-posta ile giriş henüz açık değil', eposta_adres: 'E-posta adresi geçersiz', eposta_bekle: 'Yeni kod için bir dakika bekle',
+    eposta_gonderilemedi: 'E-posta gönderilemedi, adresi kontrol edip tekrar dene', eposta_hatali: 'E-posta ya da şifre yanlış',
+    kod_yanlis: 'Kod yanlış, tekrar dene', kod_gecersiz: 'Kodun süresi doldu ya da çok kez yanlış girildi. Yeni kod iste',
+    eposta_yok: 'Bu e-postaya bağlı çiftlik yok', eposta_bagli: 'Bu e-postaya bağlı bir çiftlik zaten var. E-postanla giriş yap',
+    eposta_baska: 'Bu e-posta başka bir çiftliğe bağlı', degistirilemedi: 'Şifre değiştirilemedi, tekrar dene'
   };
   const say = e => ERR[e && e.code] || (e && e.status === 0 ? 'Sunucuya ulaşılamadı' : 'Bir sorun oldu, tekrar dene');
   const ready = (async () => { try { return await refresh(); } catch (e) { return false; } })();
@@ -97,6 +102,16 @@
     async login(farm, password, remember) { const j = await fn('giris', { farm, password }); setSession(j, remember); return j; },
     async recover(farm, words, password) { const j = await fn('kurtar', { farm, words, password }); setSession(j, false); return j; },
     async changePassword(old, password, idToken) { await fn('sifre', idToken ? { id_token: idToken, password } : { old, password }, true); },
+    /* Sunucuda açık olan giriş yolları: {google, eposta} */
+    feats() { if (!this._f) this._f = fn('ozellik', {}).catch(() => { this._f = null; return {}; }); return this._f; },
+    /* ---- E-posta ile giriş. Sunucu adresin kendisini değil yalnızca tek yönlü özetini saklar. ---- */
+    async emailCode(email, purpose) { await fn('eposta_kod', { email, purpose }, purpose === 'bagla'); },
+    async emailLogin(email, password, remember) { const j = await fn('eposta_giris', { email, password }); setSession(j, remember); return j; },
+    async emailRecover(email, code, password) { const j = await fn('eposta_kurtar', { email, code, password }); setSession(j, false); return j; },
+    async emailRegister(email, code, farm, nick, password) { const j = await fn('eposta_kayit', { email, code, farm, nick, password }); setSession(j, false); return j; },
+    async emailLink(email, code) { await fn('eposta_bagla', { email, code }, true); },
+    async emailUnlink() { await fn('eposta_kaldir', {}, true); },
+    async emailStatus() { try { return await fn('eposta_durum', {}, true); } catch (e) { return { linked: false }; } },
     /* ---- Google ile giriş (yalnızca telefon uygulamasında). Sunucu yalnızca Google hesap kimliğini saklar. ---- */
     googleAvailable: () => !!(C.googleWebClientId && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SocialLogin),
     async googleToken() {

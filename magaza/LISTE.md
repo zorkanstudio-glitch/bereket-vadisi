@@ -87,9 +87,9 @@ Toplanan veri türleri (hiçbiri **paylaşılmıyor**, hepsi **zorunlu**, işlem
 | Uygulama etkinliği → **Uygulama etkileşimleri** | Oyun ilerlemesi, pazar ilanları, canlandırmalar, oy | Uygulama işlevi |
 | Uygulama etkinliği → **Kullanıcı tarafından oluşturulan diğer içerikler** | Şikâyetler, engel listesi, çiftlik yerleşimi | Uygulama işlevi, dolandırıcılık önleme/güvenlik |
 
-| Kişisel bilgiler → **E-posta adresi** | Google ile girişte Google'ın kimlik belgesinde gelir, **saklanmaz**: "Geçici olarak işleniyor" = Evet, isteğe bağlı (yalnızca Google ile girenler) | Hesap yönetimi |
+| Kişisel bilgiler → **E-posta adresi** | İsteğe bağlı. E-posta ile girişte adresin geri çevrilemeyen özeti saklanır (Play'e göre özet de "toplanan veri" sayılır), Google ile girişte adres gelir ama saklanmaz. "Geçici olarak işleniyor" = **Hayır** (özet saklandığı için), zorunlu değil | Hesap yönetimi |
 
-Google ile giriş açıldığında "Ad" satırı da isteğe bağlı Google adı için geçerlidir (geçici işlenir, saklanmaz). Hesap oluşturma yöntemlerine **"OAuth"** (Google) da işaretlenir.
+Google ile giriş açıldığında "Ad" satırı da isteğe bağlı Google adı için geçerlidir (geçici işlenir, saklanmaz). Hesap oluşturma yöntemlerine **"OAuth"** (Google) ve **"E-posta ve şifre"** de işaretlenir. E-posta ile girişte doğrulama kodları Gmail üzerinden gider; Veri güvenliği formunda üçüncü tarafla "paylaşım" sayılmaz (hizmet sağlayıcı).
 
 İşaretlenMEYECEKler (e-posta hariç): konum, e-posta, telefon, adres, finansal bilgi, sağlık, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi, cihaz ya da diğer kimlikler, kilitlenme günlükleri, tanılama.
 

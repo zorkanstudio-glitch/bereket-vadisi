@@ -20,6 +20,7 @@ Proje: `rugvwkwlclsxggqfgtnr` · bölge `eu-west-1` (İrlanda)
 | `migrations/013_reports_blocks.sql` | Google Play kullanıcı içeriği kuralları: `reports` (şikâyet, günde 30, 3 farklı şikâyette mesaj gizlenir), `blocks` (engelleme; engellenenin mesajları sunucudan hiç gelmez), `forum_posts.hidden`. Hesap silme `functions/hesap` içindeki `sil` işlemidir |
 | `migrations/014_friend_codes.sql` | Süreli arkadaş kodu: `friend_code_new` (5 dakikalık kod), `friend_code_mine`, `friend_code_find` (dakikada 10 deneme). `players.code` artık okunamaz |
 | `migrations/015_google_links.sql` | Google ile giriş: `google_links` (Google `sub` ↔ oyuncu). `hesap` fonksiyonu: `google`, `google_kayit`, `google_bagla`, `google_durum`, Google ile `sil` ve `sifre`. Gerekli gizli değişken: `GOOGLE_CLIENT_IDS` (Web istemci kimliği) |
+| `migrations/016_email_links.sql` | E-posta ile giriş: `email_links` (e-postanın HMAC özeti ↔ oyuncu; adres saklanmaz), `email_codes` (kod özeti, 10 dk), `app_secrets` (özet anahtarı). `hesap`: `ozellik`, `eposta_kod`, `eposta_giris`, `eposta_kurtar`, `eposta_kayit`, `eposta_bagla`, `eposta_durum`, `eposta_kaldir`. Kod göndermek için gizli değişkenler `SMTP_USER`, `SMTP_PASS` (Gmail uygulama şifresi). |
 | `functions/hesap` | Kayıt, giriş, şifre kurtarma, şifre değiştirme, çiftlik adı boş mu |
 
 ## Hesap akışı
