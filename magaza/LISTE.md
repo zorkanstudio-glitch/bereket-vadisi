@@ -81,12 +81,13 @@ Beklenen sonuç: PEGI 3 / 3+ civarı, "Kullanıcılar Etkileşim Kurar" notuyla.
 Toplanan veri türleri (hiçbiri **paylaşılmıyor**, hepsi **zorunlu**, işleme amacı belirtildiği gibi):
 | Play kategorisi | Tür | Amaç |
 |---|---|---|
-| Kişisel bilgiler → **Kullanıcı kimlikleri** | Çiftlik adı, takma ad, arkadaş kodu, hesap kimliği | Uygulama işlevi, hesap yönetimi |
+| Kişisel bilgiler → **Ad** | Takma ad (Google'ın tanımında "takma ad" da Ad sayılır; gerçek ad toplanmaz) | Uygulama işlevi, hesap yönetimi |
+| Kişisel bilgiler → **Kullanıcı kimlikleri** | Çiftlik adı, arkadaş kodu, hesap kimliği | Uygulama işlevi, hesap yönetimi |
 | Mesajlar → **Diğer uygulama içi mesajlar** | Forum mesajları | Uygulama işlevi |
 | Uygulama etkinliği → **Uygulama etkileşimleri** | Oyun ilerlemesi, pazar ilanları, canlandırmalar, oy | Uygulama işlevi |
 | Uygulama etkinliği → **Kullanıcı tarafından oluşturulan diğer içerikler** | Şikâyetler, engel listesi, çiftlik yerleşimi | Uygulama işlevi, dolandırıcılık önleme/güvenlik |
 
-İşaretlenMEYECEKler: konum, ad (gerçek ad), e-posta, telefon, adres, finansal bilgi, sağlık, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi, cihaz ya da diğer kimlikler, kilitlenme günlükleri, tanılama.
+İşaretlenMEYECEKler: konum, e-posta, telefon, adres, finansal bilgi, sağlık, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi, cihaz ya da diğer kimlikler, kilitlenme günlükleri, tanılama.
 
 ### Haber uygulaması / COVID / Devlet: Hayır. **Finansal özellikler:** Yok.
 
