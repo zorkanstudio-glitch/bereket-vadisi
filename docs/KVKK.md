@@ -52,6 +52,10 @@ Platform kullanıcı kimliği (Claude, ileride Supabase) yalnızca kimin hangi k
 
 Bildirimler (Ayarlar sekmesi) telefonun kendi yerel bildirim sistemiyle planlanır. Uzaktan bildirim (FCM) kullanılmaz; bu yüzden cihaz kimliği ya da bildirim anahtarı hiçbir yerde saklanmaz. Bildirim seçimleri yalnızca cihazda (`bv-bildirim`) durur.
 
+Giriş ekranı, bu cihazda girilen çiftlik adlarını (en çok 6, şifre değil) yalnızca cihazda (`bv-ciftlikler`) hatırlar; oyuncu listeden kaldırabilir. Sunucuya gitmez.
+
+**Google ile giriş yapılmaz** (14 Aralık 2026 kararı): Google girişi e-posta, ad ve fotoğraf getirir. Yeniden istenirse önce bu liste ve bir KVKK avukatı.
+
 ## Ekranda uygulanan korumalar
 - **Kayıt ekranı:** "Gerçek adını yazma" uyarısı var. Ad ve soyad yalnızca harften oluşur, 2–14 karakterdir, rakam ve işaret kabul edilmez. Böylece telefon numarası ya da e-posta yazılamaz. Ad elle yazılırsa "gerçek adım değil" onayı istenir.
 - **Forum:** E-posta ya da 10 ve daha fazla rakamdan oluşan metin (telefon, TC kimlik numarası) içeren mesaj gönderilemez. Formda kişisel bilgi paylaşmama uyarısı vardır.

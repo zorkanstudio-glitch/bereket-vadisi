@@ -530,7 +530,8 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px"><button class="btn g" data-a="regback">Geri</button><button class="btn" data-a="regdone">Kaydı tamamla</button></div>`}
  else if(sheet==='takma'){h+=nickHTML(S.nick||{a:NICK_A[0],b:NICK_B[0]})+`<div style="display:flex;justify-content:flex-end"><button class="btn" data-a="nicksave">Kaydet</button></div>`;el.innerHTML=h;regPrev();return}
  else if(sheet==='giris'&&RM){h+=`<p>Çiftliğine giriş yap. İlk kez oynuyorsan yeni bir çiftlik kur.</p>
-   <form data-f="login" class="authf"><label>Çiftlik adı<input id="lfarm" class="inp wide" maxlength="20" autocomplete="username" required></label><label>Şifre<input id="lpw" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
+   ${(()=>{const l=farmsGet();return l.length?`<div class="fchips"><span class="sub">Bu cihazda girdiğin çiftlikler:</span>${l.map(f=>`<span class="fchip"><button type="button" class="btn g" data-a="fpick" data-k="${esc(f)}">${esc(f)}</button><button type="button" class="fx" data-a="fforget" data-k="${esc(f)}" aria-label="${esc(f)} listeden kaldır" title="Listeden kaldır">×</button></span>`).join('')}</div>`:''})()}
+   <form data-f="login" class="authf"><label>Çiftlik adı<input id="lfarm" class="inp wide" maxlength="20" autocomplete="username" required value="${esc(farmsGet()[0]||'')}"></label><label>Şifre<input id="lpw" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
    <label class="chk"><input type="checkbox" id="lrem" checked> Bu cihazda beni hatırla</label>
    <div class="authb"><button class="btn g" type="button" data-a="forgot">Şifremi unuttum</button><button class="btn" type="submit">Giriş yap</button></div></form>
    <div class="authb" style="margin-top:14px"><span class="sub">Hesabın yok mu?</span><button class="btn y" data-a="newfarm">Yeni çiftlik kur</button></div>`}
@@ -539,7 +540,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    <label class="chk"><input type="checkbox" id="lrem"> Bu cihazda beni hatırla</label>
    <div class="authb"><button class="btn g" type="button" data-a="forgot">Şifremi unuttum</button><button class="btn" type="submit">Giriş yap</button></div></form>`}
  else if(sheet==='kurtar'){h+=`<p>Kayıtta verdiğimiz 4 kurtarma kelimesini sırayla yaz, sonra yeni şifreni belirle.</p>
-   <form data-f="recover" class="authf">${RM?'<label>Çiftlik adı<input id="kfarm" class="inp wide" maxlength="20" autocomplete="username" required></label>':''}<label>Kurtarma kelimeleri<input id="kw" class="inp wide" maxlength="120" placeholder="kalem köpek okyanus bulut" autocomplete="off" required></label>
+   <form data-f="recover" class="authf">${RM?'<label>Çiftlik adı<input id="kfarm" class="inp wide" maxlength="20" autocomplete="username" required value="'+esc(farmsGet()[0]||'')+'"></label>':''}<label>Kurtarma kelimeleri<input id="kw" class="inp wide" maxlength="120" placeholder="kalem köpek okyanus bulut" autocomplete="off" required></label>
    <label>Yeni şifre<input id="kp1" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label><label>Yeni şifre (tekrar)<input id="kp2" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label>
    <p class="sub">Kurtarma kelimelerini de kaybettiysen hesabın kurtarılamaz.</p>
    <div class="authb"><button class="btn g" type="button" data-a="tologin">Girişe dön</button><button class="btn" type="submit">Şifreyi yenile</button></div></form>`}
@@ -630,6 +631,11 @@ function settingsHTML(){const sw=(k,t,d)=>`<label class="sw"><div class="nm">${t
  return h}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.n;if(!k)return;NS[k]=e.target.checked?1:0;nSave();
  if(e.target.checked&&LN&&nPerm!=='granted')nAsk().then(()=>{if(tab==='ayarlar')renderPage()})});
+/* Bu cihazda girilen çiftlik adları (yalnızca cihazda; şifre tutulmaz). Girişte seçilebilsin diye. */
+const FL='bv-ciftlikler',fkey=f=>String(f||'').trim().toLocaleLowerCase('tr-TR');
+function farmsGet(){try{const l=JSON.parse(localStorage.getItem(FL)||'[]');return Array.isArray(l)?l.filter(x=>typeof x==='string'&&x.trim()).slice(0,6):[]}catch(e){return[]}}
+function farmRemember(f){f=String(f||'').replace(/\s+/g,' ').trim();if(!f)return;const l=farmsGet().filter(x=>fkey(x)!==fkey(f));l.unshift(f);try{localStorage.setItem(FL,JSON.stringify(l.slice(0,6)))}catch(e){}}
+function farmForget(f){try{localStorage.setItem(FL,JSON.stringify(farmsGet().filter(x=>fkey(x)!==fkey(f))))}catch(e){}}
 const TABS=['ciftlik','arkadaslar','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
 function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.tab===n;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -765,11 +771,12 @@ function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
  const a=document.activeElement,keep=a&&P.contains(a)&&a.id?[a.id,a.value,a.selectionStart]:null;const vals={};P.querySelectorAll('input[id],textarea[id]').forEach(x=>vals[x.id]=x.value);
  const vk=tab+'|'+fview,same=P.dataset.v===vk;P.dataset.v=vk;P.innerHTML='<div class="pg">'+h+'</div>';if(same)for(const id in vals){const x=document.getElementById(id);if(x)x.value=vals[id]}if(same&&keep){const x=document.getElementById(keep[0]);if(x){x.focus();try{x.setSelectionRange(keep[2],keep[2])}catch(e){}}}}
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const btn0=f.querySelector('button[type=submit]');
- if(RM&&f.dataset.f==='login')return busy(btn0,async()=>{try{await Account.login($('#lfarm').value,$('#lpw').value,$('#lrem').checked);toast('Çiftliğin yükleniyor…');location.reload()}catch(e){$('#lpw').value='';toast(Account.message(e))}});
+ if(RM&&f.dataset.f==='login')return busy(btn0,async()=>{try{await Account.login($('#lfarm').value,$('#lpw').value,$('#lrem').checked);farmRemember($('#lfarm').value);toast('Çiftliğin yükleniyor…');location.reload()}catch(e){$('#lpw').value='';toast(Account.message(e))}});
  if(RM&&f.dataset.f==='recover')return busy(btn0,async()=>{const p1=$('#kp1').value,p2=$('#kp2').value;if(p1!==p2)return toast('Yeni şifreler aynı değil');const er=pwErr(p1,$('#kfarm').value);if(er)return toast(er);
-  try{await Account.recover($('#kfarm').value,$('#kw').value,p1);toast('Şifren yenilendi, çiftliğin yükleniyor…');location.reload()}catch(e){toast(Account.message(e).replace('Çiftlik adı ya da şifre','Çiftlik adı ya da kurtarma kelimeleri'))}});
+  try{await Account.recover($('#kfarm').value,$('#kw').value,p1);farmRemember($('#kfarm').value);toast('Şifren yenilendi, çiftliğin yükleniyor…');location.reload()}catch(e){toast(Account.message(e).replace('Çiftlik adı ya da şifre','Çiftlik adı ya da kurtarma kelimeleri'))}});
  if(RM&&f.dataset.f==='hsil')return busy(btn0,async()=>{if(!$('#hs2').checked)return toast('Önce onay kutusunu işaretle');
   try{await Account.deleteAccount(S.farm,$('#hs1').value)}catch(e){return toast(Account.message(e))}
+  farmForget(S.farm);
   SQ=[];clearTimeout(sqT);try{sessionStorage.setItem('bv-silindi','1')}catch(e){}location.reload()});
  if(RM&&f.dataset.f==='pwchange')return busy(btn0,async()=>{const p1=$('#sp1').value,p2=$('#sp2').value;if(p1!==p2)return toast('Yeni şifreler aynı değil');const er=pwErr(p1,S.farm);if(er)return toast(er);
   try{await Account.changePassword($('#sp0').value,p1);closeSheet();toast('Şifren değiştirildi')}catch(e){toast(e.code==='hatali'?'Şu anki şifre yanlış':Account.message(e))}});
@@ -808,7 +815,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='regback'){regStep=1;return renderSheet()}
  if(a==='regdone'&&RM)return busy(t,async()=>{if(!$('#rwok').checked)return toast('Önce kelimeleri bir yere yaz ve kutuyu işaretle');const d=regData;
   try{await Account.register({farm:d.farm,nick:d.nick,password:d.pw,words:d.words.join(' ')})}catch(e){return toast(Account.message(e))}
-  S.nick=d.nick;S.farm=d.farm;S.auth={remote:1};S.intro=0;await Store.saveNow(S);toast('Çiftliğin kuruldu!');location.reload()});
+  farmRemember(d.farm);S.nick=d.nick;S.farm=d.farm;S.auth={remote:1};S.intro=0;await Store.saveNow(S);toast('Çiftliğin kuruldu!');location.reload()});
  if(a==='newfarm'){regStep=1;openReg();return}
  if(a==='regdone')return busy(t,async()=>{if(!$('#rwok').checked)return toast('Önce kelimeleri bir yere yaz ve kutuyu işaretle');
   const d=regData,first=!S.intro;S.nick=d.nick;S.farm=d.farm;S.auth=await Auth.make(d.pw,d.words.join(' '));regData=null;regStep=1;setOpen(false);locked=false;save();pubFarm(true);
@@ -819,6 +826,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='regcancel')return openLogin();
  if(a==='pwopen'){openSheet('sifre','Şifreyi değiştir');return}
  if(a==='hsilopen'){openSheet('hsil','Hesabımı sil');return}
+ if(a==='fpick'){$('#lfarm').value=k;$('#lpw').value='';$('#lpw').focus();return}
+ if(a==='fforget'){farmForget(k);if($('#lfarm')&&fkey($('#lfarm').value)===fkey(k))$('#lfarm').value='';return renderSheet()}
  if(a==='nperm')return busy(t,async()=>{await nAsk();renderPage()});
  if(a==='frep'){const p=forum.find(x=>x.id===k);if(!p)return;repT={kind:'mesaj',post:p.id,target:p.u};return openSheet('sikayet','Şikâyet et')}
  if(a==='repgo'){const d={kind:repT.kind,post:repT.post,target:repT.target,reason:k};return busy(t,async()=>{try{await Social.report(d)}catch(e){return toast(e.message||'Gönderilemedi, tekrar dene')}
@@ -896,6 +905,7 @@ resize();z=Math.max(.5,Math.min(1.1,Math.min(vw/1000,vh/620)));centerOn(18,17);
 addEventListener('resize',resize);hud();updBanner();setBar();
 setInterval(()=>{hud();if(sheet==='bld')renderQueue();ordTick();codeTick()},1000);
 setInterval(save,5000);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
+if(RM&&Account.signedIn()&&S.farm)farmRemember(S.farm);
 if(RM){if(!Account.signedIn())openLogin();else if(!S.nick){regStep=1;openReg()}else if(!S.intro){S.intro=1;save();openHelp()}}
 else if(!S.auth){regStep=1;openReg()}else if(!isOpen())openLogin();else if(!S.intro){S.intro=1;save();openHelp()}
 showTab(location.hash.slice(1));
