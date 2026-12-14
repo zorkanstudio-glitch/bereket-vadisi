@@ -191,3 +191,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .fchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}.fchips .sub{width:100%;margin:0}
 .fchip{display:inline-flex;align-items:stretch}.fchip .btn{border-radius:12px 0 0 12px;padding:6px 12px;font-size:15px}
 .fchip .fx{border:0;border-radius:0 12px 12px 0;background:#e3cfa6;color:var(--ink);font-size:18px;font-weight:800;padding:0 10px;cursor:pointer}
+.btn.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#3c4043;border:2px solid #dadce0;box-shadow:0 2px 0 #c9c3b5;font-size:17px;padding:12px}
+.btn.gbtn svg{width:22px;height:22px;flex:none}
+.orline{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:#8a6a48;font-weight:700;font-size:14px}.orline::before,.orline::after{content:"";flex:1;border-top:2px dashed #e3cfa6}

@@ -1,7 +1,10 @@
-// Bereket Vadisi hesap işlemleri: kayıt, giriş, şifre kurtarma, şifre değiştirme, hesap silme.
+// Bereket Vadisi hesap işlemleri: kayıt, giriş, şifre kurtarma, şifre değiştirme, hesap silme, Google ile giriş.
 // Oyuncudan e-posta alınmaz. Supabase Auth'un istediği adres sunucuda rastgele üretilir ve kimseye gösterilmez.
+// Google ile girişte Google'ın kimlik belgesi doğrulanır ve yalnızca Google hesap kimliği (sub) saklanır;
+// belgedeki e-posta, ad ve fotoğraf hiçbir yere yazılmaz.
 // Kurtarma kelimelerinin yalnızca PBKDF2 özeti saklanır. IP adresi okunmaz, yazılmaz.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -60,6 +63,57 @@ async function noteFail(a: { id: string; fails: number }, lockSec: number) {
 }
 const session = (s: { access_token: string; refresh_token: string }) => ({ access_token: s.access_token, refresh_token: s.refresh_token });
 
+// ---------- Google ----------
+// GOOGLE_CLIENT_IDS: Google Cloud'daki "Web application" istemci kimliği (virgülle birden çok olabilir).
+const GIDS = (Deno.env.get("GOOGLE_CLIENT_IDS") || "").split(",").map((x) => x.trim()).filter(Boolean);
+const GJWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+async function googleSub(tok: unknown): Promise<string | null> {
+  try {
+    const { payload } = await jwtVerify(String(tok || ""), GJWKS, { issuer: ["https://accounts.google.com", "accounts.google.com"], audience: GIDS });
+    return typeof payload.sub === "string" && payload.sub ? payload.sub : null;
+  } catch { return null; }
+}
+// Şifresiz oturum: yönetici bağlantısı üretilir ve hemen burada kullanılır (e-posta gönderilmez).
+async function sessionFor(id: string) {
+  const { data: u } = await admin.auth.admin.getUserById(id);
+  if (!u?.user?.email) return null;
+  const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email: u.user.email });
+  const th = data?.properties?.hashed_token;
+  if (error || !th) return null;
+  const { data: v, error: ve } = await anonClient().auth.verifyOtp({ type: "magiclink", token_hash: th });
+  return ve ? null : v.session;
+}
+async function authUser(req: Request) {
+  const tok = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!tok) return null;
+  const { data: u } = await admin.auth.getUser(tok);
+  return u?.user || null;
+}
+const linkOf = async (sub: string) => (await admin.from("google_links").select("uid").eq("sub", sub).maybeSingle()).data?.uid as string | undefined;
+
+// Hesap açma (kayıt ve Google kaydı ortak). Başarıda kullanıcı kimliği ve arkadaş kodu döner.
+async function createAccount(farm: string, nick: { a: string; b: string }, password: string, rs: string, rh: string) {
+  const email = crypto.randomUUID() + "@hesap.bereketvadisi.invalid";
+  const { data: cu, error: ce } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (ce || !cu.user) return { err: "hesap_acilamadi", st: 500 };
+  const id = cu.user.id;
+  const { error: ae } = await admin.from("accounts").insert({ id, farm, farm_key: farmKey(farm), rs, rh });
+  if (ae) { await admin.auth.admin.deleteUser(id); return ae.code === "23505" ? { err: "ciftlik_alinmis", st: 409 } : { err: "hesap_acilamadi", st: 500 }; }
+  let code = newCode();
+  for (let i = 0; i < 5; i++) {
+    const { error } = await admin.from("players").insert({ id, code, name: nick.a + " " + nick.b, farm, lv: 1 });
+    if (!error) break; code = newCode();
+  }
+  return { id, code };
+}
+const checkFarmNick = (b: Record<string, any>) => {
+  const farm = String(b.farm || "").replace(/\s+/g, " ").trim();
+  if (!FARM_OK.test(farm) || hasPII(farm)) return { err: "ciftlik_adi" };
+  const nick = b.nick || {};
+  if (!NICK_OK.test(nick.a || "") || !NICK_OK.test(nick.b || "")) return { err: "takma_ad" };
+  return { farm, nick };
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return fail("yontem", 405);
@@ -68,10 +122,8 @@ Deno.serve(async (req) => {
 
   try {
     if (b.op === "kayit") {
-      const farm = String(b.farm || "").replace(/\s+/g, " ").trim();
-      if (!FARM_OK.test(farm) || hasPII(farm)) return fail("ciftlik_adi");
-      const nick = b.nick || {};
-      if (!NICK_OK.test(nick.a || "") || !NICK_OK.test(nick.b || "")) return fail("takma_ad");
+      const fn_ = checkFarmNick(b); if (fn_.err) return fail(fn_.err);
+      const farm = fn_.farm!, nick = fn_.nick!;
       const e = pwErr(b.password, farm); if (e) return fail(e);
       let rs: string, rh: string;
       if (typeof b.words === "string") {
@@ -80,20 +132,58 @@ Deno.serve(async (req) => {
       } else if (/^[0-9a-f]{32}$/.test(b.rs || "") && /^[0-9a-f]{64}$/.test(b.rh || "")) { rs = b.rs; rh = b.rh; } // oyunun eski sürümünden taşınan özet
       else return fail("kelimeler");
       if (await accountByFarm(farm)) return fail("ciftlik_alinmis", 409);
+      const r = await createAccount(farm, nick, b.password, rs, rh);
+      if (r.err) return fail(r.err, r.st);
+      const s = await signIn(r.id!, b.password);
+      return s ? out({ ok: true, code: r.code, ...session(s) }) : fail("hesap_acilamadi", 500);
+    }
 
-      const email = crypto.randomUUID() + "@hesap.bereketvadisi.invalid";
-      const { data: cu, error: ce } = await admin.auth.admin.createUser({ email, password: b.password, email_confirm: true });
-      if (ce || !cu.user) return fail("hesap_acilamadi", 500);
-      const id = cu.user.id;
-      const { error: ae } = await admin.from("accounts").insert({ id, farm, farm_key: farmKey(farm), rs, rh });
-      if (ae) { await admin.auth.admin.deleteUser(id); return fail(ae.code === "23505" ? "ciftlik_alinmis" : "hesap_acilamadi", ae.code === "23505" ? 409 : 500); }
-      let code = newCode();
-      for (let i = 0; i < 5; i++) {
-        const { error } = await admin.from("players").insert({ id, code, name: nick.a + " " + nick.b, farm, lv: 1 });
-        if (!error) break; code = newCode();
+    // Google ile giriş: bağlı çiftlik varsa oturum açar, yoksa {yeni: true} döner (oyun çiftlik adı ister).
+    if (b.op === "google") {
+      if (!GIDS.length) return fail("google_kapali", 503);
+      const sub = await googleSub(b.id_token); if (!sub) return fail("google", 401);
+      const uid = await linkOf(sub);
+      if (!uid) return out({ ok: true, yeni: true });
+      const s = await sessionFor(uid); if (!s) return fail("sunucu", 500);
+      const { data: a } = await admin.from("accounts").select("farm").eq("id", uid).maybeSingle();
+      return out({ ok: true, farm: a?.farm || "", ...session(s) });
+    }
+
+    // Google ile yeni çiftlik. Şifre ve kurtarma kelimesi yok (rastgele, kullanılmaz); giriş Google ile.
+    if (b.op === "google_kayit") {
+      if (!GIDS.length) return fail("google_kapali", 503);
+      const sub = await googleSub(b.id_token); if (!sub) return fail("google", 401);
+      if (await linkOf(sub)) return fail("google_bagli", 409);
+      const fn_ = checkFarmNick(b); if (fn_.err) return fail(fn_.err);
+      if (await accountByFarm(fn_.farm!)) return fail("ciftlik_alinmis", 409);
+      const pw = hex(crypto.getRandomValues(new Uint8Array(24)).buffer);
+      const r = await createAccount(fn_.farm!, fn_.nick!, pw, salt(), hex(crypto.getRandomValues(new Uint8Array(32)).buffer));
+      if (r.err) return fail(r.err, r.st);
+      const { error: le } = await admin.from("google_links").insert({ sub, uid: r.id });
+      if (le) { await admin.auth.admin.deleteUser(r.id!); return fail("google_bagli", 409); }
+      const s = await signIn(r.id!, pw);
+      return s ? out({ ok: true, code: r.code, farm: fn_.farm, ...session(s) }) : fail("hesap_acilamadi", 500);
+    }
+
+    // Var olan çiftliğe Google hesabı bağlar (oturum gerekir).
+    if (b.op === "google_bagla") {
+      if (!GIDS.length) return fail("google_kapali", 503);
+      const u = await authUser(req); if (!u) return fail("oturum", 401);
+      const sub = await googleSub(b.id_token); if (!sub) return fail("google", 401);
+      const uid = await linkOf(sub);
+      if (uid && uid !== u.id) return fail("google_baska", 409);
+      if (!uid) {
+        await admin.from("google_links").delete().eq("uid", u.id);
+        const { error } = await admin.from("google_links").insert({ sub, uid: u.id });
+        if (error) return fail("google_baska", 409);
       }
-      const s = await signIn(id, b.password);
-      return s ? out({ ok: true, code, ...session(s) }) : fail("hesap_acilamadi", 500);
+      return out({ ok: true });
+    }
+
+    if (b.op === "google_durum") {
+      const u = await authUser(req); if (!u) return fail("oturum", 401);
+      const { data } = await admin.from("google_links").select("uid").eq("uid", u.id).maybeSingle();
+      return out({ ok: true, linked: !!data, available: GIDS.length > 0 });
     }
 
     if (b.op === "giris") {
@@ -128,13 +218,21 @@ Deno.serve(async (req) => {
       if (!a) return fail("oturum", 401);
       if (await locked(a)) return fail("bekle", 429);
       const e = pwErr(b.password, a.farm); if (e) return fail(e);
-      if (!(await signIn(a.id, String(b.old || "")))) { await noteFail(a, 30); return fail("hatali", 401); }
+      // Google ile giren oyuncu eski şifreyi bilmez: bağlı Google hesabıyla doğrulanınca yeni şifre koyabilir.
+      const viaGoogle = b.id_token ? (await linkOf((await googleSub(b.id_token)) || "")) === a.id : false;
+      if (!viaGoogle && !(await signIn(a.id, String(b.old || "")))) { await noteFail(a, 30); return fail("hatali", 401); }
       const { error } = await admin.auth.admin.updateUserById(a.id, { password: b.password });
       return error ? fail("degistirilemedi", 500) : out({ ok: true });
     }
 
     // Hesabı ve bütün oyun verisini kalıcı olarak siler (uygulamadan ya da web sayfasından).
     // Tablolar auth.users'a "on delete cascade" ile bağlı: kayıt, çiftlik, forum, pazar, canlandırmalar birlikte gider.
+    if (b.op === "sil" && b.id_token) {
+      const sub = await googleSub(b.id_token); if (!sub) return fail("google", 401);
+      const uid = await linkOf(sub); if (!uid) return fail("google_yok", 404);
+      const { error } = await admin.auth.admin.deleteUser(uid);
+      return error ? fail("silinemedi", 500) : out({ ok: true });
+    }
     if (b.op === "sil") {
       const a = await accountByFarm(String(b.farm || ""));
       if (!a) return fail("hatali", 401);

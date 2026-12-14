@@ -4,5 +4,7 @@ window.BV_CONFIG = {
   supabaseUrl: 'https://rugvwkwlclsxggqfgtnr.supabase.co',
   supabaseKey: 'sb_publishable_PNqWNtmcMEyP21fzOcAUqg_P8slrHOh',
   hosts: [],   // oyunu bir web adresinde yayınlarsan buraya ekle, ör. 'bereketvadisi.com'
-  hesapFn: 'https://rugvwkwlclsxggqfgtnr.supabase.co/functions/v1/hesap'
+  hesapFn: 'https://rugvwkwlclsxggqfgtnr.supabase.co/functions/v1/hesap',
+  // Google ile giriş: Google Cloud'daki "Web application" istemci kimliği (gizli değil). Boşsa düğme görünmez.
+  googleWebClientId: ''
 };

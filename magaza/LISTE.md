@@ -87,7 +87,11 @@ Toplanan veri türleri (hiçbiri **paylaşılmıyor**, hepsi **zorunlu**, işlem
 | Uygulama etkinliği → **Uygulama etkileşimleri** | Oyun ilerlemesi, pazar ilanları, canlandırmalar, oy | Uygulama işlevi |
 | Uygulama etkinliği → **Kullanıcı tarafından oluşturulan diğer içerikler** | Şikâyetler, engel listesi, çiftlik yerleşimi | Uygulama işlevi, dolandırıcılık önleme/güvenlik |
 
-İşaretlenMEYECEKler: konum, e-posta, telefon, adres, finansal bilgi, sağlık, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi, cihaz ya da diğer kimlikler, kilitlenme günlükleri, tanılama.
+| Kişisel bilgiler → **E-posta adresi** | Google ile girişte Google'ın kimlik belgesinde gelir, **saklanmaz**: "Geçici olarak işleniyor" = Evet, isteğe bağlı (yalnızca Google ile girenler) | Hesap yönetimi |
+
+Google ile giriş açıldığında "Ad" satırı da isteğe bağlı Google adı için geçerlidir (geçici işlenir, saklanmaz). Hesap oluşturma yöntemlerine **"OAuth"** (Google) da işaretlenir.
+
+İşaretlenMEYECEKler (e-posta hariç): konum, e-posta, telefon, adres, finansal bilgi, sağlık, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi, cihaz ya da diğer kimlikler, kilitlenme günlükleri, tanılama.
 
 ### Haber uygulaması / COVID / Devlet: Hayır. **Finansal özellikler:** Yok.
 

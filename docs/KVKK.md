@@ -34,6 +34,7 @@ Bu liste projenin kalıcı kuralıdır. Bu oyuna eklenen her özellik önce bu l
 | Bilgi | Nerede | Neden |
 |---|---|---|
 | Takma ad (uydurma ad + soyad) | ortak veritabanı (`players`) | Arkadaşların ve forumun görmesi |
+| Google hesap kimliği (yalnızca Google ile giren ya da bağlayan oyuncular) | `google_links` (doğrudan okunamaz) | Google ile giriş |
 | Arkadaş kodu (6 harf, oyuncu "Kod üret"e basınca üretilir, 5 dakika geçerli) | `friend_codes` (doğrudan okunamaz; kod yalnızca arama fonksiyonuyla, dakikada 10 deneme sınırıyla bulunur) | Arkadaş ekleme |
 | Kod arama denemelerinin zamanı (1 saat sonra silinir) | `friend_code_tries` | Kod tahmin etmeyi engelleme |
 | Çiftlik adı | `players` | Giriş ve arkadaş listesi |
@@ -54,7 +55,7 @@ Bildirimler (Ayarlar sekmesi) telefonun kendi yerel bildirim sistemiyle planlan�
 
 Giriş ekranı, bu cihazda girilen çiftlik adlarını (en çok 6, şifre değil) yalnızca cihazda (`bv-ciftlikler`) hatırlar; oyuncu listeden kaldırabilir. Sunucuya gitmez.
 
-**Google ile giriş yapılmaz** (14 Aralık 2026 kararı): Google girişi e-posta, ad ve fotoğraf getirir. Yeniden istenirse önce bu liste ve bir KVKK avukatı.
+**Google ile giriş** (14 Aralık 2026, geliştiricinin kararıyla eklendi): Google'ın kimlik belgesi `hesap` fonksiyonunda doğrulanır; yalnızca Google hesap kimliği (`sub`) `google_links` tablosuna yazılır. Belgedeki e-posta, ad ve fotoğraf sunucuya ulaşır ama hiçbir yere kaydedilmez. Gizlilik politikası ve Play Veri güvenliği formu buna göre güncellendi.
 
 ## Ekranda uygulanan korumalar
 - **Kayıt ekranı:** "Gerçek adını yazma" uyarısı var. Ad ve soyad yalnızca harften oluşur, 2–14 karakterdir, rakam ve işaret kabul edilmez. Böylece telefon numarası ya da e-posta yazılamaz. Ad elle yazılırsa "gerçek adım değil" onayı istenir.

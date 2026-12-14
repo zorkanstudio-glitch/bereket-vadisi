@@ -80,7 +80,8 @@
     sifre_ciftlik: 'Şifre çiftlik adınla aynı olamaz', kelimeler: 'Kurtarma kelimeleri eksik', oturum: 'Oturum kapanmış, yeniden giriş yap',
     canlandirma_kapali: 'Canlandırma kapalı: üretim yapmadan yalnızca canlandırma yapıyorsun', gunluk_sinir: 'Bugünlük canlandırma sınırına ulaştın',
     kisisel_bilgi: 'Mesajda telefon numarası ya da e-posta olamaz', silinemedi: 'Hesap silinemedi, biraz sonra tekrar dene',
-    kendi_kodun: 'Bu senin kodun'
+    kendi_kodun: 'Bu senin kodun', google: 'Google hesabı doğrulanamadı, tekrar dene', google_kapali: 'Google ile giriş henüz açık değil',
+    google_bagli: 'Bu Google hesabı zaten bir çiftliğe bağlı', google_baska: 'Bu Google hesabı başka bir çiftliğe bağlı', google_yok: 'Bu Google hesabına bağlı çiftlik yok'
   };
   const say = e => ERR[e && e.code] || (e && e.status === 0 ? 'Sunucuya ulaşılamadı' : 'Bir sorun oldu, tekrar dene');
   const ready = (async () => { try { return await refresh(); } catch (e) { return false; } })();
@@ -95,7 +96,25 @@
     async register(d) { const j = await fn('kayit', d); setSession(j, false); return j; },
     async login(farm, password, remember) { const j = await fn('giris', { farm, password }); setSession(j, remember); return j; },
     async recover(farm, words, password) { const j = await fn('kurtar', { farm, words, password }); setSession(j, false); return j; },
-    async changePassword(old, password) { await fn('sifre', { old, password }, true); },
+    async changePassword(old, password, idToken) { await fn('sifre', idToken ? { id_token: idToken, password } : { old, password }, true); },
+    /* ---- Google ile giriş (yalnızca telefon uygulamasında). Sunucu yalnızca Google hesap kimliğini saklar. ---- */
+    googleAvailable: () => !!(C.googleWebClientId && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SocialLogin),
+    async googleToken() {
+      const SL = Capacitor.Plugins.SocialLogin;
+      if (!this._gInit) { await SL.initialize({ google: { webClientId: C.googleWebClientId, mode: 'online' } }); this._gInit = true; }
+      const r = await SL.login({ provider: 'google', options: {} });
+      const t = r && r.result && r.result.idToken; if (!t) throw new ApiError('google', 401); return t;
+    },
+    /* {yeni:true, token} ise oyun çiftlik adı ister ve googleRegister çağırır */
+    async google() { const t = await this.googleToken(); const j = await fn('google', { id_token: t }); if (j.yeni) return { yeni: true, token: t }; setSession(j, true); return j; },
+    async googleRegister(token, farm, nick) { const j = await fn('google_kayit', { id_token: token, farm, nick }); setSession(j, true); return j; },
+    async googleLink() { await fn('google_bagla', { id_token: await this.googleToken() }, true); },
+    async googleStatus() { try { return await fn('google_durum', {}, true); } catch (e) { return { linked: false }; } },
+    async deleteWithGoogle() {
+      await fn('sil', { id_token: await this.googleToken() });
+      try { for (const k of Object.keys(localStorage)) if (k.startsWith('bereket-vadisi')) localStorage.removeItem(k); sessionStorage.clear(); } catch (e) {}
+      keepRT(null); at = rt = uid = null;
+    },
     /* Hesabı ve bütün oyun verisini sunucudan kalıcı olarak siler, bu cihazdaki kopyayı da temizler */
     async deleteAccount(farm, password) {
       await fn('sil', { farm, password });

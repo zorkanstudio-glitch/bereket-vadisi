@@ -8,6 +8,8 @@ const config: CapacitorConfig = {
   plugins: {
     SystemBars: { initialViewportFitValueHint: 'cover', style: 'DARK' },
     LocalNotifications: { smallIcon: 'ic_stat_bv', iconColor: '#4e9a2f' },
+    // Google ile giriş. Facebook/Apple/Twitter paketlenmez (reklam kimliği izni de gelmez).
+    SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
   },
 };
 

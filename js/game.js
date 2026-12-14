@@ -528,8 +528,13 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    <div class="warn"><b>Bu 4 kelimeyi bir kâğıda yaz.</b> Şifreni unutursan hesabını yalnızca bu kelimelerle kurtarabilirsin. Kelimeler <b>değiştirilemez</b> ve bir daha gösterilmez. Hem şifreni hem bu kelimeleri kaybedersen hesabın kurtarılamaz.</div>
    <label class="chk"><input type="checkbox" id="rwok"> Kelimeleri bir yere yazdım.</label>
    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px"><button class="btn g" data-a="regback">Geri</button><button class="btn" data-a="regdone">Kaydı tamamla</button></div>`}
+ else if(sheet==='gkayit'){h+=`<p>Google hesabın doğrulandı. Bu Google hesabına bağlı bir çiftlik yok; şimdi yenisini kuralım. Daha önce çiftlik adı ve şifreyle oynadıysan <b>Vazgeç</b>'e bas, o çiftliğe gir ve <b>Arkadaşlarım → Hesabım → Google hesabı → Bağla</b> ile Google'ı ona bağla.</p>
+   <h3 class="st">1. Takma adın <small>Arkadaşların ve forum bunu görür</small></h3>${nickHTML(regData&&regData.nick||{a:NICK_A[Math.random()*NICK_A.length|0],b:NICK_B[Math.random()*NICK_B.length|0]})}
+   <h3 class="st">2. Çiftlik adın</h3><input id="gfarm" class="inp wide" maxlength="20" placeholder="Örn. Kovan Çiftliği" autocomplete="off">
+   <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn g" data-a="gcancel">Vazgeç</button><button class="btn" data-a="gkayitdone">Çiftliği kur</button></div>`;el.innerHTML=h;regPrev();return}
  else if(sheet==='takma'){h+=nickHTML(S.nick||{a:NICK_A[0],b:NICK_B[0]})+`<div style="display:flex;justify-content:flex-end"><button class="btn" data-a="nicksave">Kaydet</button></div>`;el.innerHTML=h;regPrev();return}
  else if(sheet==='giris'&&RM){h+=`<p>Çiftliğine giriş yap. İlk kez oynuyorsan yeni bir çiftlik kur.</p>
+   ${Account.googleAvailable&&Account.googleAvailable()?`<button class="btn gbtn" data-a="gsignin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google ile giriş yap</button><div class="orline"><span>ya da çiftlik adınla</span></div>`:''}
    ${(()=>{const l=farmsGet();return l.length?`<div class="fchips"><span class="sub">Bu cihazda girdiğin çiftlikler:</span>${l.map(f=>`<span class="fchip"><button type="button" class="btn g" data-a="fpick" data-k="${esc(f)}">${esc(f)}</button><button type="button" class="fx" data-a="fforget" data-k="${esc(f)}" aria-label="${esc(f)} listeden kaldır" title="Listeden kaldır">×</button></span>`).join('')}</div>`:''})()}
    <form data-f="login" class="authf"><label>Çiftlik adı<input id="lfarm" class="inp wide" maxlength="20" autocomplete="username" required value="${esc(farmsGet()[0]||'')}"></label><label>Şifre<input id="lpw" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
    <label class="chk"><input type="checkbox" id="lrem" checked> Bu cihazda beni hatırla</label>
@@ -546,11 +551,11 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    <div class="authb"><button class="btn g" type="button" data-a="tologin">Girişe dön</button><button class="btn" type="submit">Şifreyi yenile</button></div></form>`}
  else if(sheet==='sifre'){h+=`<form data-f="pwchange" class="authf"><label>Şu anki şifre<input id="sp0" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
    <label>Yeni şifre<input id="sp1" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label><label>Yeni şifre (tekrar)<input id="sp2" class="inp wide" type="password" maxlength="64" autocomplete="new-password" required></label>
-   <div class="authb"><span></span><button class="btn" type="submit">Şifreyi değiştir</button></div></form>`}
+   <div class="authb">${gStat&&gStat.linked&&Account.googleAvailable()?'<button class="btn g" type="button" data-a="gpw">Şu anki şifremi bilmiyorum, Google ile doğrula</button>':'<span></span>'}<button class="btn" type="submit">Şifreyi değiştir</button></div></form>`}
  else if(sheet==='sikayet'&&repT){h+=`<p>${repT.kind==='mesaj'?'Bu mesajı':'<b>'+esc(repT.name||'Bu çiftlik')+'</b> çiftliğini'} neden şikâyet ediyorsun?</p><div class="replist">${REPS.map(([k,n])=>`<button class="btn g" data-a="repgo" data-k="${k}">${n}</button>`).join('')}</div><p class="note">Şikâyetin oyun yöneticisine gider. Şikâyet ettiğin oyuncuya kim olduğun gösterilmez. Üç farklı oyuncunun şikâyet ettiği mesaj incelenene kadar gizlenir.</p>`}
  else if(sheet==='hsil'){h+=`<form data-f="hsil" class="authf"><p><b>Bu işlem geri alınamaz.</b> Çiftliğin, ambarın, altının, arkadaş kodun, forum mesajların ve pazar ilanların sunucudan kalıcı olarak silinir. Aynı çiftlik adıyla yeniden kayıt olabilirsin ama eski çiftliğin geri gelmez.</p>
    <label>Çiftlik adın<input id="hs0" class="inp wide" value="${esc(S.farm||'')}" readonly></label><label>Şifren<input id="hs1" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
-   <label class="chk"><input type="checkbox" id="hs2" required> Anladım, hesabım ve bütün verilerim silinsin</label><div class="authb"><span></span><button class="btn r" type="submit">Hesabımı kalıcı olarak sil</button></div></form>`}
+   <label class="chk"><input type="checkbox" id="hs2" required> Anladım, hesabım ve bütün verilerim silinsin</label><div class="authb">${gStat&&gStat.linked&&Account.googleAvailable()?'<button class="btn g" type="button" data-a="gdel">Şifre yerine Google ile doğrula ve sil</button>':'<span></span>'}<button class="btn r" type="submit">Hesabımı kalıcı olarak sil</button></div></form>`}
  else if(sheet==='ask'){h+=`<p>${askCb.msg}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" data-a="close">Vazgeç</button><button class="btn" data-a="ok">${askCb.ok}</button></div>`}
  else if(sheet==='lvup'){h+=askCb.html}
  else if(sheet==='help'){h+=`<p><b>Bereket Vadisi'ne hoş geldin!</b> 20×20'lik bir araziyle başlıyorsun.</p>
@@ -636,8 +641,12 @@ const FL='bv-ciftlikler',fkey=f=>String(f||'').trim().toLocaleLowerCase('tr-TR')
 function farmsGet(){try{const l=JSON.parse(localStorage.getItem(FL)||'[]');return Array.isArray(l)?l.filter(x=>typeof x==='string'&&x.trim()).slice(0,6):[]}catch(e){return[]}}
 function farmRemember(f){f=String(f||'').replace(/\s+/g,' ').trim();if(!f)return;const l=farmsGet().filter(x=>fkey(x)!==fkey(f));l.unshift(f);try{localStorage.setItem(FL,JSON.stringify(l.slice(0,6)))}catch(e){}}
 function farmForget(f){try{localStorage.setItem(FL,JSON.stringify(farmsGet().filter(x=>fkey(x)!==fkey(f))))}catch(e){}}
+/* Google ile giriş durumu (Hesabım bölümü için) */
+let gStat=null,gTok=null;
+const gCancelled=e=>/cancel|iptal|vazgeç|16|aborted/i.test(String(e&&(e.message||e.code)||''));
+function gStatLoad(){if(RM&&Account.googleAvailable&&Account.googleAvailable()&&Account.signedIn())Account.googleStatus().then(st=>{gStat=st;if(tab==='arkadaslar')renderPage()})}
 const TABS=['ciftlik','arkadaslar','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
-function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
+function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n==='arkadaslar'&&!gStat)gStatLoad();if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.tab===n;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.body.classList.toggle('onpage',n!=='ciftlik');$('#page').hidden=n==='ciftlik';
  if(n==='arkadaslar')refreshFriends();else if(n==='forum'){fview=null;if(!fsub&&Social.ready()){fsub=true;Social.forumSubscribe(l=>{forum=l;names(l.map(p=>p.u));if(tab==='forum')renderPage()})}renderPage()}else renderPage()}
@@ -738,6 +747,7 @@ function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
  if(tab==='arkadaslar'){h+='<h1>Arkadaşlarım</h1>'+friendsHTML()+`<h2>Hesabım</h2>
   <div class="row"><div class="nm">Takma adın<small>Arkadaşların ve forum bunu görür</small></div><b>${esc(myName())}</b><button class="btn g" data-a="rename">Değiştir</button></div>
   <div class="row"><div class="nm">Çiftlik adın<small>Girişte kullanırsın</small></div><b>${esc(S.farm||'—')}</b></div>
+  ${RM&&Account.googleAvailable&&Account.googleAvailable()?`<div class="row"><div class="nm">Google hesabı<small>${gStat&&gStat.linked?'Bağlı. Bu çiftliğe Google ile girebilirsin.':'Bağlarsan çiftlik adını ve şifreni unutsan da Google ile girersin.'}</small></div>${gStat&&gStat.linked?'<b>Bağlı ✓</b>':'<button class="btn" data-a="glink">Bağla</button>'}</div>`:''}
   <div class="row"><div class="nm">Şifre<small>İstediğin zaman değiştirebilirsin</small></div><button class="btn g" data-a="pwopen">Değiştir</button></div>
   <div class="row"><div class="nm">Kurtarma kelimeleri<small>Kayıtta verilen 4 kelime. Değiştirilemez, bir daha gösterilmez.</small></div></div>
   <div class="row"><div class="nm">Çıkış yap<small>Bu cihazda bir dahaki girişte şifre sorulur</small></div><button class="btn r" data-a="logout">Çıkış yap</button></div>
@@ -826,6 +836,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='regcancel')return openLogin();
  if(a==='pwopen'){openSheet('sifre','Şifreyi değiştir');return}
  if(a==='hsilopen'){openSheet('hsil','Hesabımı sil');return}
+ if(a==='gsignin')return busy(t,async()=>{try{const r=await Account.google();if(r.yeni){gTok=r.token;regData=null;openSheet('gkayit','Yeni çiftlik');lockClose();return}
+   farmRemember(r.farm);toast('Çiftliğin yükleniyor…');location.reload()}catch(e){if(!gCancelled(e))toast(Account.message(e))}});
+ if(a==='gcancel'){gTok=null;openLogin();return}
+ if(a==='gkayitdone')return busy(t,async()=>{const nick=readNick();if(!nick)return;const farm=$('#gfarm').value.replace(/\s+/g,' ').trim();
+   if(!FARM_OK.test(farm))return toast('Çiftlik adı 3–20 karakter olmalı: harf, rakam ve boşluk');if(hasPII(farm))return toast('Çiftlik adına kişisel bilgi yazma');
+   try{await Account.googleRegister(gTok,farm,nick)}catch(e){return toast(Account.message(e))}
+   farmRemember(farm);S.nick=nick;S.farm=farm;S.auth={remote:1};S.intro=0;await Store.saveNow(S);toast('Çiftliğin kuruldu!');location.reload()});
+ if(a==='glink')return busy(t,async()=>{try{await Account.googleLink();gStat={linked:true};toast('Google hesabın bağlandı. Artık Google ile girebilirsin');renderPage()}catch(e){if(!gCancelled(e))toast(Account.message(e))}});
+ if(a==='gpw')return busy(t,async()=>{const p1=$('#sp1').value,p2=$('#sp2').value;if(!p1)return toast('Önce yeni şifreyi yaz');if(p1!==p2)return toast('Yeni şifreler aynı değil');const er=pwErr(p1,S.farm);if(er)return toast(er);
+   try{await Account.changePassword(null,p1,await Account.googleToken());closeSheet();toast('Şifren değiştirildi')}catch(e){if(!gCancelled(e))toast(Account.message(e))}});
+ if(a==='gdel')return busy(t,async()=>{if(!$('#hs2').checked)return toast('Önce onay kutusunu işaretle');
+   try{await Account.deleteWithGoogle()}catch(e){if(!gCancelled(e))toast(Account.message(e));return}
+   farmForget(S.farm);SQ=[];clearTimeout(sqT);try{sessionStorage.setItem('bv-silindi','1')}catch(e){}location.reload()});
  if(a==='fpick'){$('#lfarm').value=k;$('#lpw').value='';$('#lpw').focus();return}
  if(a==='fforget'){farmForget(k);if($('#lfarm')&&fkey($('#lfarm').value)===fkey(k))$('#lfarm').value='';return renderSheet()}
  if(a==='nperm')return busy(t,async()=>{await nAsk();renderPage()});
