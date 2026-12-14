@@ -1,0 +1,194 @@
+/* Bereket Vadisi — Supabase bağlantısı (APK ve web sürümü).
+ * Claude sayfasında (window.claude varken) kullanılmaz; orada js/storage.js'teki Claude veritabanı çalışır.
+ * Kütüphane yok: Supabase'in REST, Auth ve Edge Function uçlarıyla düz fetch.
+ * Kişisel veri gönderilmez: yalnızca çiftlik adı, takma ad, şifre (TLS içinde, sunucuda bcrypt) ve kurtarma kelimeleri (sunucuda PBKDF2 özeti).
+ */
+(() => {
+  const C = window.BV_CONFIG;
+  /* Yalnızca APK (Capacitor: https://localhost), yerel deneme ve config'te adı geçen web adreslerinde açılır; Claude sayfasında kapalı kalır. */
+  const ON = C && !window.claude && (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'capacitor:' || (C.hosts || []).includes(location.hostname));
+  if (!ON) return;
+  window.GameData0 = window.GameData;
+  const KEY = C.supabaseKey, U = C.supabaseUrl;
+  const RT = 'bv-rt';
+  let at = null, rt = null, exp = 0, uid = null, refreshing = null;
+
+  const readRT = () => { try { return sessionStorage.getItem(RT) || localStorage.getItem(RT); } catch (e) { return null; } };
+  const keepRT = (t, remember) => {
+    try {
+      const persistent = remember == null ? !!localStorage.getItem(RT) : remember;
+      sessionStorage.removeItem(RT); localStorage.removeItem(RT);
+      if (t) (persistent ? localStorage : sessionStorage).setItem(RT, t);
+    } catch (e) {}
+  };
+  const jwtSub = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch (e) { return null; } };
+  function setSession(s, remember) {
+    at = s.access_token; rt = s.refresh_token; exp = Date.now() + ((s.expires_in || 3600) - 120) * 1000; uid = jwtSub(at);
+    keepRT(rt, remember);
+  }
+  async function refresh() {
+    if (refreshing) return refreshing;
+    refreshing = (async () => {
+      const t = rt || readRT(); if (!t) return false;
+      const r = await fetch(U + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: t }) });
+      if (!r.ok) { if (r.status === 400 || r.status === 401) { keepRT(null); at = rt = uid = null; } return false; }
+      setSession(await r.json()); return true;
+    })().finally(() => { refreshing = null; });
+    return refreshing;
+  }
+  async function token() { if (!at || Date.now() > exp) await refresh(); return at; }
+
+  /* Oyun verisi Supabase'deki game_config tablosundan gelir; çevrimdışıyken son okunan kopya kullanılır. */
+  window.GameData = {
+    async load() {
+      const G = window.GameData0 || {};
+      try {
+        const r = await fetch(U + '/rest/v1/game_config?id=eq.1&select=data', { headers: { apikey: KEY } });
+        if (r.ok) { const j = await r.json(); if (j[0] && j[0].data) return G.keepConfig ? G.keepConfig(j[0].data) : j[0].data; }
+      } catch (e) { console.warn('oyun verisi', e); }
+      return G.cachedConfig ? G.cachedConfig() : null;
+    }
+  };
+
+  class ApiError extends Error { constructor(code, status) { super(code); this.code = code; this.status = status; } }
+  async function api(path, opt = {}) {
+    const go = async () => fetch(U + '/rest/v1/' + path, {
+      method: opt.method || 'GET',
+      headers: Object.assign({ apikey: KEY, Authorization: 'Bearer ' + (await token()), 'Content-Type': 'application/json' }, opt.prefer ? { Prefer: opt.prefer } : {}),
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    });
+    let r = await go();
+    if (r.status === 401 && await refresh()) r = await go();
+    const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!r.ok) throw new ApiError((j && (j.message || j.error)) || 'hata', r.status);
+    return j;
+  }
+  async function fn(op, body, auth) {
+    const h = { 'Content-Type': 'application/json', apikey: KEY };
+    if (auth) h.Authorization = 'Bearer ' + (await token());
+    const r = await fetch(C.hesapFn, { method: 'POST', headers: h, body: JSON.stringify(Object.assign({ op }, body)) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok && j.free === undefined) throw new ApiError(j.error || 'sunucu', r.status);
+    return j;
+  }
+
+  /* ---------- Hesap ---------- */
+  const ERR = {
+    hatali: 'Çiftlik adı ya da şifre yanlış', bekle: 'Çok fazla deneme. Biraz bekleyip tekrar dene',
+    ciftlik_alinmis: 'Bu çiftlik adı alınmış, başka bir ad dene', ciftlik_adi: 'Çiftlik adı 3–20 karakter olmalı: harf, rakam ve boşluk',
+    takma_ad: 'Takma ad geçersiz', sifre_kisa: 'Şifre en az 6 karakter olmalı', sifre_uzun: 'Şifre en fazla 64 karakter olabilir',
+    sifre_ciftlik: 'Şifre çiftlik adınla aynı olamaz', kelimeler: 'Kurtarma kelimeleri eksik', oturum: 'Oturum kapanmış, yeniden giriş yap',
+    canlandirma_kapali: 'Canlandırma kapalı: üretim yapmadan yalnızca canlandırma yapıyorsun', gunluk_sinir: 'Bugünlük canlandırma sınırına ulaştın',
+    kisisel_bilgi: 'Mesajda telefon numarası ya da e-posta olamaz', silinemedi: 'Hesap silinemedi, biraz sonra tekrar dene'
+  };
+  const say = e => ERR[e && e.code] || (e && e.status === 0 ? 'Sunucuya ulaşılamadı' : 'Bir sorun oldu, tekrar dene');
+  const ready = (async () => { try { return await refresh(); } catch (e) { return false; } })();
+
+  window.Account = {
+    remote: true,
+    message: say,
+    ready: () => ready,
+    signedIn: () => !!uid,
+    uid: () => uid,
+    async farmFree(farm) { return (await fn('ciftlik_bos', { farm })).free; },
+    async register(d) { const j = await fn('kayit', d); setSession(j, false); return j; },
+    async login(farm, password, remember) { const j = await fn('giris', { farm, password }); setSession(j, remember); return j; },
+    async recover(farm, words, password) { const j = await fn('kurtar', { farm, words, password }); setSession(j, false); return j; },
+    async changePassword(old, password) { await fn('sifre', { old, password }, true); },
+    /* Hesabı ve bütün oyun verisini sunucudan kalıcı olarak siler, bu cihazdaki kopyayı da temizler */
+    async deleteAccount(farm, password) {
+      await fn('sil', { farm, password });
+      try { for (const k of Object.keys(localStorage)) if (k.startsWith('bereket-vadisi')) localStorage.removeItem(k); sessionStorage.clear(); } catch (e) {}
+      keepRT(null); at = rt = uid = null;
+    },
+    async logout() {
+      try { if (at) await fetch(U + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + at } }); } catch (e) {}
+      keepRT(null); at = rt = uid = null;
+    }
+  };
+
+  /* ---------- Oyun kaydı: sunucu + cihazda önbellek ---------- */
+  const cacheKey = () => 'bereket-vadisi-sb-' + uid;
+  let saveTimer = null, pending = null;
+  const flush = async () => { if (!pending || !uid) return; const s = pending; pending = null;
+    try { await api('saves', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { id: uid, data: s, updated_at: new Date().toISOString() } }); } catch (e) { pending = pending || s; } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearTimeout(saveTimer); flush(); } });
+  window.addEventListener('pagehide', () => { if (pending && uid && at) navigator.sendBeacon && fetch(U + '/rest/v1/saves', { method: 'POST', keepalive: true, headers: { apikey: KEY, Authorization: 'Bearer ' + at, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id: uid, data: pending, updated_at: new Date().toISOString() }) }).catch(() => {}); });
+  window.Store = {
+    async load() {
+      await ready; if (!uid) return null;
+      try { const r = await api('saves?select=data&id=eq.' + uid); if (r && r[0]) return r[0].data; } catch (e) {}
+      try { return JSON.parse(localStorage.getItem(cacheKey())); } catch (e) { return null; }
+    },
+    async save(state) {
+      if (!uid) return;
+      try { localStorage.setItem(cacheKey(), JSON.stringify(state)); } catch (e) {}
+      pending = state; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1500);
+    },
+    async saveNow(state) { if (state) this.save(state); clearTimeout(saveTimer); await flush(); }
+  };
+
+  /* ---------- Oylar ---------- */
+  window.Ratings = (() => {
+    let cb = null, last = { n: 0, avg: 0, mine: 0 }, on = false;
+    const pull = async () => {
+      if (!uid) return;
+      try {
+        const [sum] = await api('rpc/rating_summary', { method: 'POST', body: {} });
+        const mine = await api('ratings?select=s&id=eq.' + uid);
+        last = { n: +(sum && sum.n) || 0, avg: +(sum && sum.avg) || 0, mine: mine && mine[0] ? mine[0].s : 0 }; on = true;
+        if (cb) cb(last);
+      } catch (e) {}
+    };
+    ready.then(() => { pull(); setInterval(pull, 60000); });
+    return {
+      ready: () => on && !!uid,
+      connect(f) { cb = f; f(last); },
+      async vote(v) { await api('ratings', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { id: uid, s: v } }); await pull(); }
+    };
+  })();
+
+  /* ---------- Arkadaşlar, canlandırma, forum ---------- */
+  window.Social = (() => {
+    let code = '';
+    const ok = (async () => { await ready; if (!uid) return false;
+      try { const r = await api('players?select=code&id=eq.' + uid); code = r && r[0] ? r[0].code : ''; } catch (e) {} return !!uid; })();
+    const clean = v => String(v == null ? '' : v).slice(0, 40);
+    const poll = (f, ms) => { f(); return setInterval(f, ms); };
+    const wrap = p => p.catch(e => { throw Object.assign(new Error(say(e)), { code: e.code }); });
+    return {
+      wait: () => ok,
+      ready: () => !!uid,
+      me: () => ({ uid, code }),
+      async setProfile(p) { await api('players?id=eq.' + uid, { method: 'PATCH', prefer: 'return=minimal', body: { name: clean(p.name), lv: +p.lv || 1, t: new Date().toISOString() } }); },
+      async findFarm() { return null; },            // çiftlik adı benzersizliğini sunucu denetler (Account.farmFree)
+      async saveAccount() {},                        // şifre ve kelimeler sunucuda; cihazda özet tutulmaz
+      async publishFarm(snap) { await api('farms', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { id: uid, snap, t: new Date().toISOString() } }); },
+      async findByCode(c) { const r = await api('players?select=id,name,lv,code&code=eq.' + encodeURIComponent(String(c).toUpperCase().trim())); const x = r && r[0]; return x ? { uid: x.id, name: clean(x.name), lv: x.lv, code: x.code } : null; },
+      async profiles(ids) { const r = {}; if (!ids.length) return r; const rows = await api('players?select=id,name,farm,lv,code&id=in.(' + ids.map(encodeURIComponent).join(',') + ')');
+        for (const x of rows || []) r[x.id] = { name: clean(x.name), farm: clean(x.farm), lv: x.lv, code: x.code }; return r; },
+      async getFarm(id) { const r = await api('farms?select=snap&id=eq.' + encodeURIComponent(id)); return r && r[0] ? r[0].snap : null; },
+      sendRevive(owner, f, pt) { return wrap(api('revives', { method: 'POST', prefer: 'return=minimal', body: { to_id: owner, field: f, pt } })); },
+      onRevives(cb) { poll(async () => { if (!uid) return; try {
+        const r = await api('revives?select=from_id,field,pt,t&to_id=eq.' + uid + '&order=t.desc&limit=300');
+        cb((r || []).map(x => ({ from: x.from_id, f: x.field, pt: +x.pt, t: Date.parse(x.t), v: false })));
+      } catch (e) {} }, 30000); },
+      mktRows() { return api('market_listings?select=id,seller,item,q,price,t,exp,status,buyer,paid,seen&or=(status.eq.open,seller.eq.' + uid + ',buyer.eq.' + uid + ')&order=t.desc&limit=300').then(r => (r || []).map(x => Object.assign(x, { t: Date.parse(x.t), exp: Date.parse(x.exp) }))); },
+      act(ops) { return api('rpc/act', { method: 'POST', body: { ops } }); },
+      reportProd(n) { return api('rpc/report_prod', { method: 'POST', body: { n } }).catch(() => {}); },
+      async reviveStatus() { try { return await api('rpc/revive_status', { method: 'POST', body: {} }); } catch (e) { return null; } },
+      forumSubscribe(cb) { const pull = async () => { try {
+          const r = await api('forum_posts?select=id,author,parent,title,body,t&order=t.desc&limit=500');
+          cb((r || []).map(x => ({ id: String(x.id), title: x.title || '', body: x.body, re: x.parent ? String(x.parent) : null, t: Date.parse(x.t), u: x.author })));
+        } catch (e) {} };
+        pull(); setInterval(pull, 20000); this._forumPull = pull; },
+      async forumPost(p) { await wrap(api('forum_posts', { method: 'POST', prefer: 'return=minimal', body: { title: p.re ? null : String(p.title || '').slice(0, 80), body: String(p.body || '').slice(0, 1000), parent: p.re ? +p.re : null } })); if (this._forumPull) this._forumPull(); },
+      /* Şikâyet ve engelleme. Şikâyeti yalnızca oyunun sahibi görür; engellenen oyuncunun mesajları sunucudan hiç gelmez. */
+      report(d) { return api('reports', { method: 'POST', prefer: 'return=minimal', body: { target: d.target, post: d.post ? +d.post : null, kind: d.kind, reason: d.reason } }).catch(e => { if (e.status === 409) return; throw Object.assign(new Error(say(e)), { code: e.code }); }); },
+      async blocks() { const r = await api('blocks?select=blocked'); return (r || []).map(x => x.blocked); },
+      async block(id) { await api('blocks', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal', body: { blocked: id } }); if (this._forumPull) this._forumPull(); },
+      async unblock(id) { await api('blocks?blocked=eq.' + encodeURIComponent(id), { method: 'DELETE', prefer: 'return=minimal' }); if (this._forumPull) this._forumPull(); },
+      async forumDelete(id) { await api('forum_posts?id=eq.' + (+id), { method: 'DELETE', prefer: 'return=minimal' }); if (this._forumPull) this._forumPull(); }
+    };
+  })();
+})();

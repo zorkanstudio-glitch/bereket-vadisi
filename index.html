@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bereket Vadisi</title>
+<meta name="claude:search" content="Bereket Vadisi, tarayıcıda oynanan izometrik bir çiftlik oyunu. 20x20 tarlayla başlar; ekin ekip hasat eder, yem fabrikası, kümes, ahır, fırın gibi binalar kurar, siparişleri teslim edip seviye atlarsın. Seviye arttıkça marketten yeni tarla, bina ve arazi genişletmesi alınır. Farm simulation, çiftlik kurma oyunu.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Çiftlik alanı"></canvas>
+
+<nav class="topnav" id="topnav" aria-label="Bölümler"><a href="#ciftlik" data-tab="ciftlik">Çiftliğim</a><a href="#arkadaslar" data-tab="arkadaslar">Arkadaşlarım</a><a href="#kayitlar" data-tab="kayitlar">Kayıtlar</a><a href="#forum" data-tab="forum">Forum</a></nav>
+<main class="page" id="page" hidden></main>
+<div class="hud">
+  <div class="pill" id="lvpill" title="Seviye">
+    <div class="lv"><svg viewBox="0 0 46 46"><path d="M23 2l6.2 13.4 14.6 1.6-10.9 9.9 3.1 14.4L23 34l-13 7.3 3.1-14.4L2.2 17l14.6-1.6z" fill="#4aa8ec" stroke="#1d5a8a" stroke-width="2.5" stroke-linejoin="round"/></svg><b id="lvn">1</b></div>
+    <div><div class="xpbar"><i id="xpi"></i></div><div class="xptxt" id="xpt">0/12</div></div>
+  </div>
+  <div class="pill"><img id="coinimg" alt=""><span id="coins">0</span></div>
+  <div class="pill" id="stpill" title="Ambar"><img id="stimg" alt=""><span id="stor">0/50</span></div>
+  <div class="pill rate" id="rate" title="Oyuna puan ver"><div class="stars"><div class="sb"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></div><div class="sf" id="sf"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></div><div class="sbtn" id="sbtn"><button data-v="1" aria-label="1 yıldız ver"></button><button data-v="2" aria-label="2 yıldız ver"></button><button data-v="3" aria-label="3 yıldız ver"></button><button data-v="4" aria-label="4 yıldız ver"></button><button data-v="5" aria-label="5 yıldız ver"></button></div></div><span id="rcnt">(0)</span></div>
+  <div class="sp"></div>
+  <button class="ibtn" id="helpb" aria-label="Nasıl oynanır">?</button>
+</div>
+
+<div class="banner" id="banner"><img id="bnimg" alt=""><span id="bntxt"></span><button class="btn g" id="bnrep" hidden>Şikâyet</button><button class="btn g" id="bnx">Bitti</button></div>
+
+<div class="zoom">
+  <button class="ibtn" id="zin" aria-label="Yakınlaştır">+</button>
+  <button class="ibtn" id="zout" aria-label="Uzaklaştır">−</button>
+</div>
+
+<nav class="bar">
+  <button id="b-market"><svg viewBox="0 0 24 24"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6M3 9c0 2 4 2 4 0 0 2 5 2 5 0 0 2 5 2 5 0 0 2 4 2 4 0"/></svg>Market</button>
+  <button id="b-ambar"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3zM8 20v-7h8v7M8 13l8 7M16 13l-8 7"/></svg>Ambar</button>
+  <button id="b-ord"><svg viewBox="0 0 24 24"><path d="M8 3h8v3H8zM6 4.5H5V21h14V4.5h-1M8 11h8M8 15h6"/></svg>Sipariş<span class="dot" id="orddot"></span></button>
+  <button id="b-pazar"><svg viewBox="0 0 24 24"><path d="M4 21V10M20 21V10M2 21h20M3 10l2-6h14l2 6zM3 10c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0M8 21v-5h8v5"/></svg>Pazar</button>
+</nav>
+<div class="tools" role="toolbar" aria-label="Araçlar">
+  <button title="Normal mod" id="b-hand" class="on" aria-label="Normal mod"><svg viewBox="0 0 24 24"><path d="M6 3l13 7.5-5.6 1.6L10.5 18z"/><path d="M13.4 12.1L18 18.5"/></svg></button>
+  <button title="Düzenle (taşı)" aria-label="Düzenle (taşı)" id="b-move"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+  <button title="Döndür" aria-label="Döndür" id="b-rot"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button title="Sil" aria-label="Sil" id="b-del"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+  <button id="b-seed" title="Ekim modu — tekrar basınca tohum seç" aria-label="Ekim modu"><img id="seedimg" alt=""><i class="car">▾</i></button>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="veil" id="veil"><div class="sheet" role="dialog" aria-modal="true"><div class="sh-h"><h2 id="shT"></h2><button class="ibtn" data-a="close" aria-label="Kapat">×</button></div><div class="tabs" id="shTabs" hidden></div><div class="sh-b" id="shB"></div></div></div>
+
+<div id="boot">Çiftlik yükleniyor…</div>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/remote.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

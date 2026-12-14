@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hesap ve veri silme — Bereket Vadisi</title><link rel="stylesheet" href="stil.css"></head>
+<body><main>
+<h1>Hesap ve veri silme</h1>
+<p class="t">Bereket Vadisi</p>
+<p>Hesabını iki yoldan silebilirsin:</p>
+<ol><li><b>Oyunda:</b> Arkadaşlarım → Hesabım → <b>Hesabımı sil</b>.</li><li><b>Bu sayfada:</b> aşağıya çiftlik adını ve şifreni yaz.</li></ol>
+<p><b>Silinenler:</b> çiftliğin, oyun kaydın (altın, deneyim, ambar, siparişler), takma adın, arkadaş kodun, arkadaş listen, forum mesajların, pazar ilanların, oyun puanın, şikâyetlerin ve engel listen. Silme hemen yapılır ve geri alınamaz; hiçbir veri saklanmaz. Başka oyunculardan satın aldığın ilanlarda alıcı bilgisi boşaltılır.</p>
+<div class="box"><form id="f">
+<label for="farm">Çiftlik adı</label><input type="text" id="farm" maxlength="20" autocomplete="username" required>
+<label for="pw">Şifre</label><input type="password" id="pw" maxlength="64" autocomplete="current-password" required>
+<label class="chk"><input type="checkbox" id="ok" required> Anladım, hesabım ve bütün verilerim kalıcı olarak silinsin</label>
+<button type="submit" id="go">Hesabımı kalıcı olarak sil</button><div id="sonuc" role="status"></div></form></div>
+<p>Şifreni unuttuysan önce oyundaki "Şifremi unuttum" ekranından kurtarma kelimelerinle yeni şifre belirle. <a href="gizlilik.html">Gizlilik politikası</a></p>
+<script>
+const FN='https://rugvwkwlclsxggqfgtnr.supabase.co/functions/v1/hesap',KEY='sb_publishable_PNqWNtmcMEyP21fzOcAUqg_P8slrHOh';
+const MSG={hatali:'Çiftlik adı ya da şifre yanlış.',bekle:'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',silinemedi:'Hesap silinemedi, biraz sonra tekrar dene.'};
+const f=document.getElementById('f'),out=document.getElementById('sonuc'),go=document.getElementById('go');
+f.addEventListener('submit',async e=>{e.preventDefault();go.disabled=true;out.textContent='Siliniyor…';
+ try{const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({op:'sil',farm:document.getElementById('farm').value.trim(),password:document.getElementById('pw').value})});
+  let j={};try{j=await r.json()}catch(_){}
+  if(r.ok&&j.ok){f.reset();out.textContent='Hesabın ve bütün verilerin silindi.';}else out.textContent=MSG[j.error]||'Bir sorun oldu, tekrar dene.';
+ }catch(_){out.textContent='Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.'}
+ go.disabled=false});
+</script>
+</main></body></html>

@@ -1,0 +1,8 @@
+/* Sunucu ayarı. Bu iki değer gizli değildir; her oyuncunun tarayıcısında zaten görünür.
+   Gizli "service role" anahtarı ASLA buraya ya da oyunun herhangi bir dosyasına yazılmaz. */
+window.BV_CONFIG = {
+  supabaseUrl: 'https://rugvwkwlclsxggqfgtnr.supabase.co',
+  supabaseKey: 'sb_publishable_PNqWNtmcMEyP21fzOcAUqg_P8slrHOh',
+  hosts: [],   // oyunu bir web adresinde yayınlarsan buraya ekle, ör. 'bereketvadisi.com'
+  hesapFn: 'https://rugvwkwlclsxggqfgtnr.supabase.co/functions/v1/hesap'
+};

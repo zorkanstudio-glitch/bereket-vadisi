@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bereket Vadisi</string>
+    <string name="title_activity_main">Bereket Vadisi</string>
+    <string name="package_name">com.bereketvadisi.app</string>
+    <string name="custom_url_scheme">com.bereketvadisi.app</string>
+</resources>
