@@ -7,6 +7,7 @@ const config: CapacitorConfig = {
   webDir: 'www',
   plugins: {
     SystemBars: { initialViewportFitValueHint: 'cover', style: 'DARK' },
+    LocalNotifications: { smallIcon: 'ic_stat_bv', iconColor: '#4e9a2f' },
   },
 };
 

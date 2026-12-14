@@ -596,8 +596,42 @@ function doBlock(u){return Social.block(u).then(()=>{blk.add(u);toast('Engellend
 let fcode=null;
 const cleft=exp=>{const s=Math.max(0,Math.ceil((exp-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function codeTick(){if(!fcode)return;if(fcode.exp<=Date.now()){fcode=null;if(tab==='arkadaslar')renderPage();return}document.querySelectorAll('[data-cexp]').forEach(e=>e.textContent=cleft(+e.dataset.cexp))}
-const TABS=['ciftlik','arkadaslar','kayitlar','forum'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
-function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
+/* ---------- Bildirimler ----------
+   Yalnızca telefon uygulamasında. Telefonun kendisinde planlanır: sunucuya cihaz kimliği ya da başka bilgi gitmez.
+   Ekin hazır olunca, ekin çürümeden 30 dakika önce ve üretim binasında ürün hazır olunca. */
+const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications,NK='bv-bildirim',ROTWARN=30*60000;
+let NS=(()=>{const d={ready:1,rot:1,bld:1};try{return Object.assign(d,JSON.parse(localStorage.getItem(NK)||'{}'))}catch(e){return d}})(),nPerm=null;
+const nSave=()=>{try{localStorage.setItem(NK,JSON.stringify(NS))}catch(e){}};
+async function nCheck(){if(!LN)return null;try{nPerm=(await LN.checkPermissions()).display}catch(e){nPerm=null}return nPerm}
+async function nAsk(){if(!LN)return null;try{nPerm=(await LN.requestPermissions()).display}catch(e){}return nPerm}
+function nEvents(st,n){const ev=[];
+ for(const o of st.objs||[]){if(o.t==='field'&&o.crop&&CROPS[o.crop]){const ready=o.pt+CROPS[o.crop].t*1000,warn=ready+rotMs(o.crop)-ROTWARN;
+   if(NS.ready&&ready>n)ev.push({k:'ready',t:ready,i:o.crop,q:1});if(NS.rot&&warn>n)ev.push({k:'rot',t:warn,i:o.crop,q:1})}
+  if(NS.bld&&o.jobs&&B[o.t])for(const j of o.jobs)if(j.end>n)ev.push({k:'bld',t:j.end,i:j.o,q:j.q,b:B[o.t].n})}
+ ev.sort((a,b)=>a.t-b.t);const out=[];
+ for(const e of ev){const g=out.find(x=>x.k===e.k&&e.t-x.t0<=5*60000);if(g){g.t=e.k==='rot'?g.t:e.t;g.m[e.i]=(g.m[e.i]||0)+e.q;if(e.b)g.b.add(e.b)}else out.push({k:e.k,t0:e.t,t:e.t,m:{[e.i]:e.q},b:new Set(e.b?[e.b]:[])})}
+ const list=m=>Object.entries(m).map(([k,q])=>q+' '+(ITEMS[k]?ITEMS[k].n:k)).join(', ');
+ return out.slice(0,60).map((g,i)=>({id:1000+i,at:g.t,title:g.k==='ready'?'Hasat zamanı':g.k==='rot'?'Ekinlerin çürümek üzere!':'Ürünün hazır',
+  body:g.k==='ready'?list(g.m)+' toplanmayı bekliyor.':g.k==='rot'?'30 dakika içinde hasat etmezsen '+list(g.m)+' çürüyecek.':[...g.b].join(', ')+': '+list(g.m)+' hazır.'}))}
+async function nClear(){if(!LN)return;try{const p=await LN.getPending();if(p.notifications&&p.notifications.length)await LN.cancel({notifications:p.notifications.map(x=>({id:x.id}))})}catch(e){}}
+async function nPlan(){if(!LN)return;await nClear();if(nPerm!=='granted'&&(await nCheck())!=='granted')return;
+ const st=visit?visit.me:S;if(!st||(RM&&!Account.signedIn()))return;const evs=nEvents(st,now()+15000);if(!evs.length)return;
+ try{await LN.schedule({notifications:evs.map(e=>({id:e.id,title:e.title,body:e.body,schedule:{at:new Date(e.at),allowWhileIdle:true},isExactNotification:false}))})}catch(e){}}
+if(LN){const CA=Capacitor.Plugins.App;if(CA){CA.addListener('pause',()=>{nPlan()});CA.addListener('resume',()=>{nClear()})}
+ nCheck().then(p=>{if(p==='prompt'&&(NS.ready||NS.rot||NS.bld)&&!localStorage.getItem(NK+'-soruldu'))setTimeout(()=>{if(RM&&!Account.signedIn())return;try{localStorage.setItem(NK+'-soruldu','1')}catch(e){}nAsk()},4000)})}
+function settingsHTML(){const sw=(k,t,d)=>`<label class="sw"><div class="nm">${t}<small>${d}</small></div><input type="checkbox" data-n="${k}"${NS[k]?' checked':''}${LN&&nPerm==='denied'?' disabled':''}></label>`;
+ let h='<h1>Ayarlar</h1><h2>Bildirimler</h2>';
+ if(!LN)h+='<p class="note">Bildirimler yalnızca telefon uygulamasında çalışır. Buradaki seçimler telefonda da geçerli olur.</p>';
+ else if(nPerm==='denied')h+='<div class="warn">Bildirim izni kapalı. Açmak için telefonunun <b>Ayarlar → Uygulamalar → Bereket Vadisi → Bildirimler</b> bölümüne gir.</div>';
+ else if(nPerm!=='granted')h+='<div class="row"><div class="nm">Bildirim izni<small>Bildirim gönderebilmemiz için telefonun izin vermesi gerekiyor.</small></div><button class="btn" data-a="nperm">İzin ver</button></div>';
+ h+=sw('ready','Ekin hazır olduğunda','Hasat zamanı gelince haber verir.')+sw('rot','Ekin çürümeden 30 dakika önce','Arkadaşın canlandırmadan önce kendin kurtar.')+sw('bld','Üretim binasında ürün hazır olduğunda','Fırın, değirmen gibi binalarda iş bitince haber verir.');
+ h+='<p class="note">Bildirimler telefonunun içinde planlanır, sunucuya bilgi gönderilmez. Oyun açıkken bildirim gelmez. Telefonun pil tasarrufu bildirimleri birkaç dakika geciktirebilir.</p>';
+ h+='<h2>Hakkında</h2><div class="row"><div class="nm">Gizlilik politikası<small>Hangi bilgilerin tutulduğu ve nasıl silindiği</small></div><a class="btn g" href="https://zorkanstudio-glitch.github.io/bereket-vadisi/gizlilik.html" target="_blank" rel="noopener">Aç</a></div>';
+ return h}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.n;if(!k)return;NS[k]=e.target.checked?1:0;nSave();
+ if(e.target.checked&&LN&&nPerm!=='granted')nAsk().then(()=>{if(tab==='ayarlar')renderPage()})});
+const TABS=['ciftlik','arkadaslar','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
+function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.tab===n;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.body.classList.toggle('onpage',n!=='ciftlik');$('#page').hidden=n==='ciftlik';
  if(n==='arkadaslar')refreshFriends();else if(n==='forum'){fview=null;if(!fsub&&Social.ready()){fsub=true;Social.forumSubscribe(l=>{forum=l;names(l.map(p=>p.u));if(tab==='forum')renderPage()})}renderPage()}else renderPage()}
@@ -718,6 +752,7 @@ function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
     const parts=Object.keys(e.rev).filter(c=>ITEMS[c]).map(c=>e.rev[c]+' ölü '+ITEMS[c].n.toLocaleLowerCase('tr-TR'));const tot=Object.values(e.rev).reduce((a,b)=>a+b,0);
     const txt=' ziyaret etti ve '+(parts.length>1?parts.slice(0,-1).join(', ')+' ve '+parts[parts.length-1]:parts[0])+' hasadını canlandırdı';
     h+=`<div class="row">${img(Object.keys(e.rev).find(c=>ITEMS[c])||'box','ic')}<div class="nm"><b>${esc(who(e.u))}</b>${txt}<small>${new Date(e.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}}}
+ else if(tab==='ayarlar'){h+=settingsHTML()}
  else if(tab==='forum'){h+='<h1>Forum</h1>';const FV=forum.filter(p=>!blk.has(p.u));
   if(!Social.ready())h+='<p>Forum için çevrimiçi bağlantı gerekiyor. Oyunu Claude üzerinden açtığında konulara katılabilirsin.</p>';
   else if(!fview){const tops=FV.filter(p=>!p.re),rep={};for(const p of FV)if(p.re)(rep[p.re]=rep[p.re]||[]).push(p);
@@ -784,6 +819,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='regcancel')return openLogin();
  if(a==='pwopen'){openSheet('sifre','Şifreyi değiştir');return}
  if(a==='hsilopen'){openSheet('hsil','Hesabımı sil');return}
+ if(a==='nperm')return busy(t,async()=>{await nAsk();renderPage()});
  if(a==='frep'){const p=forum.find(x=>x.id===k);if(!p)return;repT={kind:'mesaj',post:p.id,target:p.u};return openSheet('sikayet','Şikâyet et')}
  if(a==='repgo'){const d={kind:repT.kind,post:repT.post,target:repT.target,reason:k};return busy(t,async()=>{try{await Social.report(d)}catch(e){return toast(e.message||'Gönderilemedi, tekrar dene')}
   closeSheet(true);toast(Social.local?'Bu sürümde şikâyet kaydedilmez; telefon uygulamasında yöneticiye gider':'Şikâyetin alındı, teşekkürler');

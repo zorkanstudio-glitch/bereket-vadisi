@@ -50,6 +50,8 @@ Bu liste projenin kalıcı kuralıdır. Bu oyuna eklenen her özellik önce bu l
 
 Platform kullanıcı kimliği (Claude, ileride Supabase) yalnızca kimin hangi kaydı yazdığını ayırmak için kullanılır. Ekranda gösterilmez.
 
+Bildirimler (Ayarlar sekmesi) telefonun kendi yerel bildirim sistemiyle planlanır. Uzaktan bildirim (FCM) kullanılmaz; bu yüzden cihaz kimliği ya da bildirim anahtarı hiçbir yerde saklanmaz. Bildirim seçimleri yalnızca cihazda (`bv-bildirim`) durur.
+
 ## Ekranda uygulanan korumalar
 - **Kayıt ekranı:** "Gerçek adını yazma" uyarısı var. Ad ve soyad yalnızca harften oluşur, 2–14 karakterdir, rakam ve işaret kabul edilmez. Böylece telefon numarası ya da e-posta yazılamaz. Ad elle yazılırsa "gerçek adım değil" onayı istenir.
 - **Forum:** E-posta ya da 10 ve daha fazla rakamdan oluşan metin (telefon, TC kimlik numarası) içeren mesaj gönderilemez. Formda kişisel bilgi paylaşmama uyarısı vardır.

@@ -26,4 +26,4 @@ Her Play Store yüklemesinde `android/app/build.gradle` içindeki `versionCode` 
 `assets/` içindeki görsellerden üretilir: `npx capacitor-assets generate --android --iconBackgroundColor '#7cc35a' --splashBackgroundColor '#9fdcf5'`
 
 ## İzinler
-Yalnızca internet. Konum, kişiler, kamera, reklam kimliği yok (bkz. ../docs/KVKK.md).
+İnternet ve bildirim (cihazda planlanan yerel bildirimler; kesin zamanlı alarm izni bilerek kaldırıldı). Konum, kişiler, kamera, reklam kimliği yok (bkz. ../docs/KVKK.md).
