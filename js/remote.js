@@ -79,7 +79,8 @@
     takma_ad: 'Takma ad geçersiz', sifre_kisa: 'Şifre en az 6 karakter olmalı', sifre_uzun: 'Şifre en fazla 64 karakter olabilir',
     sifre_ciftlik: 'Şifre çiftlik adınla aynı olamaz', kelimeler: 'Kurtarma kelimeleri eksik', oturum: 'Oturum kapanmış, yeniden giriş yap',
     canlandirma_kapali: 'Canlandırma kapalı: üretim yapmadan yalnızca canlandırma yapıyorsun', gunluk_sinir: 'Bugünlük canlandırma sınırına ulaştın',
-    kisisel_bilgi: 'Mesajda telefon numarası ya da e-posta olamaz', silinemedi: 'Hesap silinemedi, biraz sonra tekrar dene'
+    kisisel_bilgi: 'Mesajda telefon numarası ya da e-posta olamaz', silinemedi: 'Hesap silinemedi, biraz sonra tekrar dene',
+    kendi_kodun: 'Bu senin kodun'
   };
   const say = e => ERR[e && e.code] || (e && e.status === 0 ? 'Sunucuya ulaşılamadı' : 'Bir sorun oldu, tekrar dene');
   const ready = (async () => { try { return await refresh(); } catch (e) { return false; } })();
@@ -150,23 +151,25 @@
 
   /* ---------- Arkadaşlar, canlandırma, forum ---------- */
   window.Social = (() => {
-    let code = '';
-    const ok = (async () => { await ready; if (!uid) return false;
-      try { const r = await api('players?select=code&id=eq.' + uid); code = r && r[0] ? r[0].code : ''; } catch (e) {} return !!uid; })();
+    const ok = (async () => { await ready; return !!uid; })();
+    const fc = r => r && r.code ? { code: r.code, exp: Date.now() + (+r.left || 0) * 1000 } : null;
     const clean = v => String(v == null ? '' : v).slice(0, 40);
     const poll = (f, ms) => { f(); return setInterval(f, ms); };
     const wrap = p => p.catch(e => { throw Object.assign(new Error(say(e)), { code: e.code }); });
     return {
       wait: () => ok,
       ready: () => !!uid,
-      me: () => ({ uid, code }),
+      me: () => ({ uid }),
+      /* Süreli arkadaş kodu (5 dakika): {code, exp(ms)} */
+      async newCode() { return fc(await wrap(api('rpc/friend_code_new', { method: 'POST', body: {} }))); },
+      async myCode() { try { return fc(await api('rpc/friend_code_mine', { method: 'POST', body: {} })); } catch (e) { return null; } },
       async setProfile(p) { await api('players?id=eq.' + uid, { method: 'PATCH', prefer: 'return=minimal', body: { name: clean(p.name), lv: +p.lv || 1, t: new Date().toISOString() } }); },
       async findFarm() { return null; },            // çiftlik adı benzersizliğini sunucu denetler (Account.farmFree)
       async saveAccount() {},                        // şifre ve kelimeler sunucuda; cihazda özet tutulmaz
       async publishFarm(snap) { await api('farms', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { id: uid, snap, t: new Date().toISOString() } }); },
-      async findByCode(c) { const r = await api('players?select=id,name,lv,code&code=eq.' + encodeURIComponent(String(c).toUpperCase().trim())); const x = r && r[0]; return x ? { uid: x.id, name: clean(x.name), lv: x.lv, code: x.code } : null; },
-      async profiles(ids) { const r = {}; if (!ids.length) return r; const rows = await api('players?select=id,name,farm,lv,code&id=in.(' + ids.map(encodeURIComponent).join(',') + ')');
-        for (const x of rows || []) r[x.id] = { name: clean(x.name), farm: clean(x.farm), lv: x.lv, code: x.code }; return r; },
+      async findByCode(c) { const x = await wrap(api('rpc/friend_code_find', { method: 'POST', body: { c: String(c).toUpperCase().trim() } })); return x && x.uid ? { uid: x.uid, name: clean(x.name), lv: x.lv } : null; },
+      async profiles(ids) { const r = {}; if (!ids.length) return r; const rows = await api('players?select=id,name,farm,lv&id=in.(' + ids.map(encodeURIComponent).join(',') + ')');
+        for (const x of rows || []) r[x.id] = { name: clean(x.name), farm: clean(x.farm), lv: x.lv }; return r; },
       async getFarm(id) { const r = await api('farms?select=snap&id=eq.' + encodeURIComponent(id)); return r && r[0] ? r[0].snap : null; },
       sendRevive(owner, f, pt) { return wrap(api('revives', { method: 'POST', prefer: 'return=minimal', body: { to_id: owner, field: f, pt } })); },
       onRevives(cb) { poll(async () => { if (!uid) return; try {

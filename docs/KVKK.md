@@ -34,7 +34,8 @@ Bu liste projenin kalıcı kuralıdır. Bu oyuna eklenen her özellik önce bu l
 | Bilgi | Nerede | Neden |
 |---|---|---|
 | Takma ad (uydurma ad + soyad) | ortak veritabanı (`players`) | Arkadaşların ve forumun görmesi |
-| Arkadaş kodu (6 harf, platform kimliğinden türetilir) | `players` | Arkadaş ekleme |
+| Arkadaş kodu (6 harf, oyuncu "Kod üret"e basınca üretilir, 5 dakika geçerli) | `friend_codes` (doğrudan okunamaz; kod yalnızca arama fonksiyonuyla, dakikada 10 deneme sınırıyla bulunur) | Arkadaş ekleme |
+| Kod arama denemelerinin zamanı (1 saat sonra silinir) | `friend_code_tries` | Kod tahmin etmeyi engelleme |
 | Çiftlik adı | `players` | Giriş ve arkadaş listesi |
 | Seviye | `players` | Arkadaş listesinde gösterme |
 | Şifre ve kurtarma kelimelerinin özetleri (hash + tuz) | `accounts` (yalnızca oyuncunun kendisi okur) ve oyuncunun cihazı | Yetkisiz girişi engelleme, şifre kurtarma |

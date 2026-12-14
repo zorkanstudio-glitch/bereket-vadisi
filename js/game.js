@@ -68,7 +68,7 @@ async function load(){const j=await Store.load();if(j&&j.v===1){S=j;S.fences=S.f
 function save(){if(visit){Store.save(visit.me);return}Store.save(S);pubFarm()}
 let visit=null,lastPub=0,lastProf='',pendingRev=null,fcache={};
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const myName=()=>S.nick?S.nick.a+' '+S.nick.b:('Çiftçi '+(Social.me().code||''));
+const myName=()=>S.nick?S.nick.a+' '+S.nick.b:'Çiftçi';
 /* Takma ad listesi: gerçek kişi adı değil, çiftlik temalı uydurma ad ve soyadlar. */
 const NICK_A=['Pamuk','Fındık','Zeytin','Badem','Leylek','Gelincik','Papatya','Karabaş','Tosun','Mercan','Ayva','Çınar','Kiraz','Lavanta','Sumak','Defne','Keklik','Kumru','Nane','Haşhaş','Fesleğen','Yonca'];
 const NICK_B=['Tarlacı','Harmancı','Bostancı','Değirmenci','Bağcı','Arıcı','Çobanoğlu','Ekinci','Sulucu','Samancı','Kuyucu','Bahçıvan','Fidancı','Yaylacı','Pınarlı','Tohumcu','Kovancı','Dereli','Ambarcı','Çiftçioğlu'];
@@ -579,10 +579,11 @@ document.addEventListener('input',e=>{if(e.target.id==='rn1'||e.target.id==='rn2
 function openHelp(){openSheet('help','Nasıl oynanır')}
 function friendsHTML(){let h='';if(!Social.ready())h+='<p>Arkadaşlık için çevrimiçi bağlantı gerekiyor. Oyunu Claude üzerinden açtığında arkadaş ekleyebilirsin.</p>';else{const me=Social.me();S.friends=S.friends||[];
   h+=`<p class="sub">Arkadaşının ekinleri çürüdüyse çiftliğini ziyaret edip canlandırabilirsin. Canlandırdığın her ekin için +${E.reviveCoins} altın, +${E.reviveXp} XP. Üretim yapmadan yalnızca canlandırma yapan oyuncunun ${AB.noRewardDay}. günde ödülü kesilir, ${AB.banDay}. günde canlandırması kapanır.</p>${abuseHTML()}
-  <div class="row"><div class="nm">Senin kodun<small>Arkadaşına bunu ver</small></div><b class="fcode">${esc(me.code)}</b><button class="btn g" data-a="copycode">Kopyala</button></div>
+  ${fcode&&fcode.exp>Date.now()?`<div class="row"><div class="nm">Arkadaş kodun<small>Arkadaşına ver. <span data-cexp="${fcode.exp}">${cleft(fcode.exp)}</span> sonra geçersiz olur</small></div><b class="fcode">${esc(fcode.code)}</b><button class="btn g" data-a="copycode">Kopyala</button><button class="btn g" data-a="newcode">Yeni kod</button></div>`
+   :`<div class="row"><div class="nm">Arkadaş kodun<small>Kod 5 dakika geçerlidir. Arkadaşın bu sürede girmezse yeni kod üret.</small></div><button class="btn" data-a="newcode">Kod üret</button></div>`}
 
   <div class="row"><div class="nm">Arkadaş ekle<small>6 harfli kod</small></div><input id="fadd" class="inp" maxlength="6" placeholder="ABC123" autocomplete="off"><button class="btn" data-a="addfriend">Ekle</button></div>`;
-  h+=S.friends.length?S.friends.map(id=>{const f=fcache[id]||{};return`<div class="row"><img class="ic" src="${prev.field}" alt=""><div class="nm">${esc(f.name||'…')}<small>${f.lv?'Seviye '+(+f.lv):''}${f.rot!=null?' · '+(f.rot?f.rot+' çürümüş ekin':'çürümüş ekin yok'):''}</small></div><button class="btn${f.rot?' y':''}" data-a="visit" data-k="${esc(id)}">Ziyaret et</button><button class="btn g" data-a="unfriend" data-k="${esc(id)}" aria-label="Arkadaşı sil">Sil</button></div>`}).join(''):'<p style="margin-top:10px">Henüz arkadaşın yok. Kodunu paylaş ya da bir arkadaş kodu gir.</p>'};return h}
+  h+=S.friends.length?S.friends.map(id=>{const f=fcache[id]||{};return`<div class="row"><img class="ic" src="${prev.field}" alt=""><div class="nm">${esc(f.name||'…')}<small>${f.lv?'Seviye '+(+f.lv):''}${f.rot!=null?' · '+(f.rot?f.rot+' çürümüş ekin':'çürümüş ekin yok'):''}</small></div><button class="btn${f.rot?' y':''}" data-a="visit" data-k="${esc(id)}">Ziyaret et</button><button class="btn g" data-a="unfriend" data-k="${esc(id)}" aria-label="Arkadaşı sil">Sil</button></div>`}).join(''):'<p style="margin-top:10px">Henüz arkadaşın yok. Kod üretip arkadaşına ver ya da onun kodunu gir.</p>'};return h}
 async function refreshFriends(){renderPage();if(!Social.ready())return;S.friends=S.friends||[];const ids=S.friends.slice();if(!ids.length)return;
  const ps=await Social.profiles(ids).catch(()=>({}));for(const id of ids)fcache[id]=Object.assign(fcache[id]||{},ps[id]||{});renderPage();
  await Promise.all(ids.map(async id=>{try{const f=await Social.getFarm(id);if(!f)return;let n=0;for(const o of f.objs||[])if(o&&o.t==='field'&&o.crop&&CROPS[o.crop]&&cropStage(o)===4)n++;fcache[id].rot=n}catch(e){}}));if(tab==='arkadaslar')renderPage()}
@@ -591,6 +592,10 @@ async function refreshFriends(){renderPage();if(!Social.ready())return;S.friends
 let blk=new Set(),repT=null;
 const REPS=[['kufur','Küfür ya da hakaret'],['taciz','Taciz ya da zorbalık'],['kisisel','Kişisel bilgi paylaşıyor'],['uygunsuz','Uygunsuz içerik (cinsel, şiddet, nefret)'],['spam','Reklam ya da spam'],['diger','Başka bir sebep']];
 function doBlock(u){return Social.block(u).then(()=>{blk.add(u);toast('Engellendi. Mesajlarını artık görmeyeceksin');if(tab!=='ciftlik')renderPage()}).catch(()=>toast('Engellenemedi, tekrar dene'))}
+/* Süreli arkadaş kodu (sunucuda 5 dakika) */
+let fcode=null;
+const cleft=exp=>{const s=Math.max(0,Math.ceil((exp-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function codeTick(){if(!fcode)return;if(fcode.exp<=Date.now()){fcode=null;if(tab==='arkadaslar')renderPage();return}document.querySelectorAll('[data-cexp]').forEach(e=>e.textContent=cleft(+e.dataset.cexp))}
 const TABS=['ciftlik','arkadaslar','kayitlar','forum'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
 function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.tab===n;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -753,7 +758,8 @@ function levelUp(){const L=S.lv,u=[];for(const k in CROPS)if(CROPS[k].lv===L)u.p
  askCb={html:`<div class="lvup"><div class="big">Seviye ${L}</div><p>Tebrikler! +${lvRow(L).coins} altın ödül.</p>${u.length?'<p class="sub">Yeni açılanlar</p>':''}<div class="unl">${u.map(([s,n])=>`<div><img src="${s}" alt="">${n}</div>`).join('')}</div><button class="btn y" data-a="close">Harika!</button></div>`};openSheet('lvup','Seviye atladın!');save()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,k=t.dataset.k;
  if(a==='close')return closeSheet();
- if(a==='copycode'){const c=Social.me().code;try{navigator.clipboard.writeText(c).then(()=>toast('Kod kopyalandı: '+c),()=>toast('Kodun: '+c))}catch(er){toast('Kodun: '+c)}return}
+ if(a==='newcode')return busy(t,async()=>{try{fcode=await Social.newCode();renderPage();toast('Yeni kodun: '+fcode.code+' · 5 dakika geçerli')}catch(e){toast(e.message||'Kod üretilemedi, tekrar dene')}});
+ if(a==='copycode'){if(!fcode||fcode.exp<=Date.now())return toast('Kodun süresi doldu, yeni kod üret');const c=fcode.code;try{navigator.clipboard.writeText(c).then(()=>toast('Kod kopyalandı: '+c),()=>toast('Kodun: '+c))}catch(er){toast('Kodun: '+c)}return}
  if(a==='rename'){openSheet('takma','Takma adını değiştir');return}
  if(a==='regmode'){regMode=k;if(sheet==='kayit'&&regStep===1){regData=Object.assign(regData||{},{farm:$('#rfarm').value,pw:$('#rpw').value})}return renderSheet()}
  if(a==='regdice'){$('#rn1').value=NICK_A[Math.random()*NICK_A.length|0];$('#rn2').value=NICK_B[Math.random()*NICK_B.length|0];return regPrev()}
@@ -785,8 +791,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='fblock')return ask('Oyuncu engellensin mi?','<b>'+esc(who(k))+'</b> adlı oyuncunun forum mesajlarını artık görmeyeceksin. Hesabım bölümünden engeli kaldırabilirsin.',()=>doBlock(k),'Engelle');
  if(a==='unblock')return busy(t,async()=>{try{await Social.unblock(k);blk.delete(k);toast('Engel kaldırıldı');renderPage()}catch(e){toast('Kaldırılamadı, tekrar dene')}});
  if(a==='logout'){if(RM)return busy(t,async()=>{await Store.saveNow();await Account.logout();location.reload()});clearOpen();return openLogin()}
- if(a==='addfriend'){const c=$('#fadd').value.trim().toUpperCase();if(c.length<6)return toast('Kod 6 karakter olmalı');if(c===Social.me().code)return toast('Bu senin kodun');
-  Social.findByCode(c).then(r=>{if(!r)return toast('Bu kodla oyuncu bulunamadı');S.friends=S.friends||[];if(S.friends.includes(r.uid))return toast('Zaten arkadaşsınız');S.friends.push(r.uid);fcache[r.uid]={name:r.name,lv:r.lv};save();toast(r.name+' eklendi');refreshFriends()}).catch(()=>toast('Arama başarısız'));return}
+ if(a==='addfriend'){const c=$('#fadd').value.trim().toUpperCase();if(c.length<6)return toast('Kod 6 karakter olmalı');if(fcode&&c===fcode.code)return toast('Bu senin kodun');
+  Social.findByCode(c).then(r=>{if(!r)return toast('Bu kodla oyuncu bulunamadı ya da kodun süresi dolmuş');S.friends=S.friends||[];if(S.friends.includes(r.uid))return toast('Zaten arkadaşsınız');S.friends.push(r.uid);fcache[r.uid]={name:r.name,lv:r.lv};save();toast(r.name+' eklendi');$('#fadd').value='';refreshFriends()}).catch(e=>toast(e&&e.message&&e.message!=='hata'?e.message:'Arama başarısız'));return}
  if(a==='visit'){location.hash='ciftlik';return startVisit(k)}
  if(a==='ksub'){ksub=k;return renderPage()}
  if(a==='ftopic'){fview=k;return renderPage()}
@@ -852,13 +858,13 @@ function frame(){const t=T();tickJobs();updTip();if(tab!=='ciftlik'){requestAnim
 await load();rebuild();for(const k in B)if(B[k].cat||k==='ambar')makePrev(k);
 resize();z=Math.max(.5,Math.min(1.1,Math.min(vw/1000,vh/620)));centerOn(18,17);
 addEventListener('resize',resize);hud();updBanner();setBar();
-setInterval(()=>{hud();if(sheet==='bld')renderQueue();ordTick()},1000);
+setInterval(()=>{hud();if(sheet==='bld')renderQueue();ordTick();codeTick()},1000);
 setInterval(save,5000);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 if(RM){if(!Account.signedIn())openLogin();else if(!S.nick){regStep=1;openReg()}else if(!S.intro){S.intro=1;save();openHelp()}}
 else if(!S.auth){regStep=1;openReg()}else if(!isOpen())openLogin();else if(!S.intro){S.intro=1;save();openHelp()}
 showTab(location.hash.slice(1));
 try{if(sessionStorage.getItem('bv-silindi')){sessionStorage.removeItem('bv-silindi');setTimeout(()=>toast('Hesabın ve bütün verilerin silindi'),800)}}catch(e){}
-Social.wait().then(ok=>{if(ok&&Social.blocks)Social.blocks().then(l=>{blk=new Set(l);if(tab==='forum')renderPage()}).catch(()=>{});if(tab!=='ciftlik')showTab(tab);if(!ok)return;if(RM0&&Social.act){const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}Social.onRevives(applyRevives);pubFarm(true);mkLoad();setInterval(()=>{if(sheet==='pazar'||++mkTick%6===0)mkLoad()},15000)});
+Social.wait().then(ok=>{if(ok&&Social.myCode)Social.myCode().then(c=>{fcode=c;if(c&&tab==='arkadaslar')renderPage()});if(ok&&Social.blocks)Social.blocks().then(l=>{blk=new Set(l);if(tab==='forum')renderPage()}).catch(()=>{});if(tab!=='ciftlik')showTab(tab);if(!ok)return;if(RM0&&Social.act){const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}Social.onRevives(applyRevives);pubFarm(true);mkLoad();setInterval(()=>{if(sheet==='pazar'||++mkTick%6===0)mkLoad()},15000)});
 document.getElementById('boot').remove();requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SQ.length){clearTimeout(sqT);sqFlush()}});
 if(document.fonts)document.fonts.ready.then(()=>{});

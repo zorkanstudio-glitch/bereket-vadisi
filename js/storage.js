@@ -62,15 +62,16 @@
    *   forumSubscribe(cb(posts)), forumPost({title, body, re}), forumDelete(id)
    */
   const artifactSocial = (() => {
-    let db = null, uid = null, code = '', out = null, chain = Promise.resolve();
-    const codeOf = id => { let h = 2166136261; for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
-      const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; h >>>= 0; for (let i = 0; i < 6; i++) { r += A[h % 32]; h = Math.floor(h / 32) ^ (i * 7919); h >>>= 0; } return r; };
+    let db = null, uid = null, code = '', cexp = 0, out = null, chain = Promise.resolve();
+    const CL = 5 * 60000, rndCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = new Uint8Array(6); crypto.getRandomValues(b); return Array.from(b, x => A[x % 32]).join(''); };
     const ok = (async () => {
       try {
         if (!window.claude || !claude.use) return false;
         const d = await claude.use('db'), us = await claude.use('user');
         if (!d || !us) return false;
-        uid = await us.id(); db = d; code = codeOf(uid); return true;
+        uid = await us.id(); db = d;
+        try { const sn = await db.doc('players/' + uid).get(); if (sn.exists && +sn.data().cexp > Date.now()) { code = sn.data().code; cexp = +sn.data().cexp; } } catch (e) {}
+        return true;
       } catch (e) { return false; }
     })();
     let mine = null, fchain = Promise.resolve();
@@ -87,18 +88,22 @@
     return {
       wait: () => ok,
       ready: () => !!(db && uid),
-      me: () => ({ uid, code }),
-      async setProfile(p) { const farm = clean(p.farm); await db.doc('players/' + uid).set({ u: uid, code, name: clean(p.name), farm, fk: farm.toLocaleLowerCase('tr-TR'), lv: +p.lv || 1, t: Date.now() }); },
+      me: () => ({ uid }),
+      async myCode() { return code && cexp > Date.now() ? { code, exp: cexp } : null; },
+      async newCode() { const sn = await db.doc('players/' + uid).get(); const x = sn.exists ? sn.data() : { u: uid };
+        code = rndCode(); cexp = Date.now() + CL; await db.doc('players/' + uid).set(Object.assign({}, x, { u: uid, code, cexp })); return { code, exp: cexp }; },
+      async setProfile(p) { const farm = clean(p.farm); await db.doc('players/' + uid).set({ u: uid, code: cexp > Date.now() ? code : '', cexp, name: clean(p.name), farm, fk: farm.toLocaleLowerCase('tr-TR'), lv: +p.lv || 1, t: Date.now() }); },
       async findFarm(key) { const qs = await db.collection('players').where('fk', '==', String(key)).get(); const d = qs.docs[0]; if (!d) return null; const x = d.data(); return { uid: x.u || d.id, name: clean(x.name) }; },
       /* Şifre ve kurtarma kelimelerinin yalnızca özetleri; bu belgeyi oyuncunun kendisinden başkası okuyamaz. */
       async saveAccount(a) { await db.doc('accounts/' + uid).set({ ps: a.ps, ph: a.ph, rs: a.rs, rh: a.rh, t: a.t || Date.now() }); },
       async publishFarm(snap) { await db.doc('farms/' + uid).set({ u: uid, t: Date.now(), s: JSON.stringify(snap) }); },
       async findByCode(c) {
         const qs = await db.collection('players').where('code', '==', String(c).toUpperCase().trim()).get();
-        const d = qs.docs[0]; if (!d) return null; const x = d.data(); return { uid: x.u || d.id, name: clean(x.name), lv: +x.lv || 1, code: x.code };
+        const d = qs.docs.find(d => +d.data().cexp > Date.now()); if (!d) return null; const x = d.data();
+        if ((x.u || d.id) === uid) throw new Error('Bu senin kodun'); return { uid: x.u || d.id, name: clean(x.name), lv: +x.lv || 1 };
       },
       async profiles(ids) {
-        const r = {}; await Promise.all(ids.map(async id => { try { const sn = await db.doc('players/' + id).get(); if (sn.exists) { const x = sn.data(); r[id] = { name: clean(x.name), farm: clean(x.farm), lv: +x.lv || 1, code: x.code }; } } catch (e) {} })); return r;
+        const r = {}; await Promise.all(ids.map(async id => { try { const sn = await db.doc('players/' + id).get(); if (sn.exists) { const x = sn.data(); r[id] = { name: clean(x.name), farm: clean(x.farm), lv: +x.lv || 1 }; } } catch (e) {} })); return r;
       },
       async getFarm(id) { const sn = await db.doc('farms/' + id).get(); if (!sn.exists) return null; try { return JSON.parse(sn.data().s); } catch (e) { return null; } },
       sendRevive(owner, f, pt) { return push({ to: owner, f, pt, t: Date.now() }); },

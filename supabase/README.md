@@ -18,6 +18,7 @@ Proje: `rugvwkwlclsxggqfgtnr` · bölge `eu-west-1` (İrlanda)
 | `migrations/011_rotate.sql` | Döndürme: nesnede `r = 1` ise eni ile boyu yer değiştirir; `act()` içinde `rot` işlemi, taşıma döndürülmüş boyutla denetlenir |
 | `migrations/012_orders9.sql` | Sipariş panosu 9 yer; teslim edilen ya da değiştirilen siparişin yeri ödülü kadar bekler (`economy.orderWaitCoin` sn/altın, `economy.orderWaitXp` sn/XP). Balya açıklaması |
 | `migrations/013_reports_blocks.sql` | Google Play kullanıcı içeriği kuralları: `reports` (şikâyet, günde 30, 3 farklı şikâyette mesaj gizlenir), `blocks` (engelleme; engellenenin mesajları sunucudan hiç gelmez), `forum_posts.hidden`. Hesap silme `functions/hesap` içindeki `sil` işlemidir |
+| `migrations/014_friend_codes.sql` | Süreli arkadaş kodu: `friend_code_new` (5 dakikalık kod), `friend_code_mine`, `friend_code_find` (dakikada 10 deneme). `players.code` artık okunamaz |
 | `functions/hesap` | Kayıt, giriş, şifre kurtarma, şifre değiştirme, çiftlik adı boş mu |
 
 ## Hesap akışı
