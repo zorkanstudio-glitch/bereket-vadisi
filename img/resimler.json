@@ -1,4 +1,16 @@
 {
+ "ag_armut": {
+  "delik": 1
+ },
+ "ag_armut_olgun": {
+  "delik": 1
+ },
+ "ag_elma": {
+  "delik": 1
+ },
+ "ag_elma_olgun": {
+  "delik": 1
+ },
  "agil": {
   "aci": 1,
   "delik": 1
@@ -31,6 +43,9 @@
  },
  "ambar.modern": {
   "aci": 1
+ },
+ "curuk": {
+  "delik": 1
  },
  "dokuma": {
   "aci": 1
