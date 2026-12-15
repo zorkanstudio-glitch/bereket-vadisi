@@ -10,6 +10,9 @@ Kullanım:  python3 araclar/gorsel.py            (gorsel/ham içindeki her şey)
 - Boş kenarlar kırpılır, boyut küçültülür (ikonlar en çok 128 px, diğerleri en çok 512 px genişlik).
 - img/<ad>.png yazılır, img/resimler.json güncellenir (önceden elle girilen k, dx, dy korunur).
 - img/kontrol.png: işlenen resimlerin damalı zemin üstünde toplu görünümü.
+- --aci: yapının duvar alt kenarlarını oyunun 2:1 izometrik açısına (26,6°) getirir. Görsel araçları bu açıyı
+  çoğu zaman tutturamıyor; resim ön köşeden ikiye ayrılır, her yarı dikey olarak kaydırılır (dikey çizgiler
+  dikey kalır). Bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
 Gerekenler: Pillow, numpy.
 """
 import json, sys
@@ -53,8 +56,45 @@ def arka_sil(im):
     return Image.fromarray(out, 'RGBA')
 
 
-def isle(ad, yol):
+def aci_duzelt(im):
+    a = np.asarray(im).astype(np.float32)
+    al = a[..., 3] > 128
+    H, W = al.shape
+    alt = np.full(W, -1)
+    for x in range(W):
+        ys = np.nonzero(al[:, x])[0]
+        if len(ys): alt[x] = ys[-1]
+    xs = np.nonzero(alt >= 0)[0]
+    if len(xs) < 20: return im, None
+    x0, x1 = xs[0], xs[-1]
+    xc = int(xs[np.argmax(alt[xs])])            # ön köşe: en alttaki nokta
+    def egim(yon):                               # ön köşeden dışarı yürü, ilk sıçramada (saçak) dur
+        q, x = [], xc
+        while 0 < x < W - 1 and alt[x] >= 0 and alt[x + yon] >= 0 and abs(int(alt[x + yon]) - int(alt[x])) <= 6:
+            x += yon; q.append(x)
+        q = np.array(q[len(q) // 12:])               # köşenin yuvarlak kısmını at
+        return abs(np.polyfit(q, alt[q], 1)[0]) if len(q) > 10 else 0.5
+    sl, sr = egim(-1), egim(1)
+    dl, dr = .5 - sl, .5 - sr                    # her iki yanda eklenecek eğim
+    yuk = int(max(dl * (xc - x0), dr * (x1 - xc), 0)) + 4
+    out = np.zeros((H + yuk, W, 4), np.float32)
+    for x in range(W):
+        k = dl * (xc - x) if x < xc else dr * (x - xc)   # ön köşeden uzaklaştıkça yukarı kaydır
+        y0 = yuk - k
+        i0 = int(np.floor(y0)); f = y0 - i0
+        col = a[:, x]
+        for i, w in ((i0, 1 - f), (i0 + 1, f)):
+            lo, hi = max(0, i), min(H + yuk, i + H)
+            if hi > lo: out[lo:hi, x] += col[lo - i:hi - i] * w
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+    return img, (round(float(sl), 3), round(float(sr), 3))
+
+
+def isle(ad, yol, aci=False):
     im = arka_sil(Image.open(yol))
+    if aci:
+        im, e = aci_duzelt(im)
+        print('  açı düzeltildi, eski eğimler (sol, sağ):', e, '-> 0.5')
     kutu = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
     if not kutu:
         print('  boş resim, atlandı:', ad); return None
@@ -91,13 +131,16 @@ def main():
     js = CIKTI / 'resimler.json'
     man = json.loads(js.read_text('utf-8')) if js.exists() else {}
     hamlar = {p.stem: p for p in sorted(HAM.glob('*')) if p.suffix.lower() in UZ}
-    adlar = sys.argv[1:] or list(hamlar)
+    arg = [a for a in sys.argv[1:] if not a.startswith('--')]
+    aci = '--aci' in sys.argv
+    adlar = arg or list(hamlar)
     for ad in adlar:
         if ad not in hamlar:
             print('bulunamadı:', ad); continue
         print('işleniyor:', ad)
-        if isle(ad, hamlar[ad]) is not None:
-            e = man.get(ad, {})
+        e = man.get(ad, {})
+        if aci: e['aci'] = 1
+        if isle(ad, hamlar[ad], bool(e.get('aci'))) is not None:
             if 'k' not in e and ad in VARS_K:
                 e['k'] = VARS_K[ad]
             man[ad] = e

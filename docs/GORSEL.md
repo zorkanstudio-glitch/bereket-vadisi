@@ -34,6 +34,8 @@ Plain solid flat magenta background (#FF00FF).
 **Neden magenta arka plan:** Resim işleme aracı arka planı otomatik siler. Magenta, oyundaki hiçbir
 nesnede olmayan bir renk. Araç şeffaf arka planlı PNG verebiliyorsa o daha da iyi.
 
+**Açı:** Görsel araçları oyunun tam izometrik açısını (26,6°) genellikle tutturamıyor, duvarlar biraz daha yatık çıkıyor. Bunu dert etme: hazırlama aracı yapıların açısını kendisi düzeltiyor (`--aci`). Önemli olan iki duvarın da görünmesi ve kapının solda olması.
+
 **Dikkat:**
 - Resimde **yazı, logo, imza ya da filigran** olmasın.
 - Bilinen bir oyunun karakterlerine, binalarına ya da tarzına benzetme isteme ("… gibi" deme). Tarz bizim olsun.
@@ -195,5 +197,5 @@ Her ağaç için iki resim: meyvesiz (büyürken) ve meyve dolu (toplamaya hazı
 - Yapı resmi alttan ortalanır: alt kenarı kapladığı alanın ön köşesine oturur.
 - Ağaçta meyve hazırsa `<ad>_olgun`, tarlada `<ekin>_<aşama>` (yoksa ilk aşamada `filiz`), çürükte `curuk` aranır.
 - İkonlar `ikon_<ad>`; resmi olanın ikonu her yerde (ambar, pazar, sipariş, balon) değişir.
-- Hazırlama aracı: `python3 araclar/gorsel.py [ad …]`. İşlenen bütün resimler `img/kontrol.png` içinde
+- Hazırlama aracı: `python3 araclar/gorsel.py [ad …] [--aci]`. Yapılarda `--aci` duvar alt kenarlarını 2:1 açıya getirir (ön köşeden ikiye ayırıp dikey kaydırarak); bir kez verilince `resimler.json` içinde kalır. İşlenen bütün resimler `img/kontrol.png` içinde
   toplu görünür.
