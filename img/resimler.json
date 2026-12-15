@@ -1,4 +1,16 @@
 {
+ "ahir": {
+  "aci": 1,
+  "delik": 1
+ },
+ "ahir.koy": {
+  "aci": 1,
+  "delik": 1
+ },
+ "ahir.modern": {
+  "aci": 1,
+  "delik": 1
+ },
  "ambar": {
   "aci": 1
  },
@@ -36,6 +48,14 @@
   "aci": 1
  },
  "kumes": {
+  "aci": 1,
+  "delik": 1
+ },
+ "kumes.koy": {
+  "aci": 1,
+  "delik": 1
+ },
+ "kumes.modern": {
   "aci": 1,
   "delik": 1
  },

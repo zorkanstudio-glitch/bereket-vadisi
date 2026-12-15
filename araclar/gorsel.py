@@ -57,6 +57,10 @@ def arka_sil(im, delik=False):
     m = (alfa > 0) & (alfa < 1)
     aa = np.maximum(alfa[..., None], 1e-3)
     rgb = np.where(m[..., None], np.clip((rgb - (1 - aa) * key) / aa, 0, 255), rgb)
+    if delik:  # çitli alanlarda mor yoktur: kenarlarda kalan mor hareyi griye çek, çok morsa şeffaflaştır
+        fazla = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, None)
+        rgb = rgb - np.stack([fazla, np.zeros_like(fazla), fazla], -1)
+        alfa = alfa * (1 - np.clip((fazla - 40) / 60, 0, 1))
     out = np.dstack([rgb, al * alfa]).astype(np.uint8)
     return Image.fromarray(out, 'RGBA')
 
