@@ -14,6 +14,7 @@ Kullanım:  python3 araclar/gorsel.py            (gorsel/ham içindeki her şey)
   çoğu zaman tutturamıyor (duvarlar daha yatık çıkıyor). Alt kenarların eğimi ölçülür, resim yatayda daraltılır;
   L biçimli yapılarda da çalışır, dikey çizgiler dikey kalır.
 - --duz: önden çizilmiş düz nesneyi (pano) oyunun çapraz eksenine yatırır.
+- --bosluk: yalnızca kapalı boşlukları siler, renklere dokunmaz (mor nesneler: erik, üzüm...).
 - --delik: çit tahtaları arası gibi nesnenin içinde kapalı kalan arka plan boşluklarını da siler (ağıllar, kümesler).
   Bunlar bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
 Gerekenler: Pillow, numpy.
@@ -43,7 +44,7 @@ def arka_sil(im, delik=False):
     # kenardan bağlantılı bölge (yalnızca arka plan; nesnenin içindeki benzer renkler kalır)
     bag = np.zeros_like(gevsek)
     bag[0], bag[-1], bag[:, 0], bag[:, -1] = gevsek[0], gevsek[-1], gevsek[:, 0], gevsek[:, -1]
-    if delik:  # kapalı boşluklar (çit tahtaları arası): arka plan rengine çok yakın her nokta da başlangıç olur
+    if delik:  # kapalı boşluklar (delik=True ya da 'bosluk') (çit tahtaları arası): arka plan rengine çok yakın her nokta da başlangıç olur
         bag |= d < 25
     while True:
         y = bag.copy()
@@ -57,7 +58,7 @@ def arka_sil(im, delik=False):
     m = (alfa > 0) & (alfa < 1)
     aa = np.maximum(alfa[..., None], 1e-3)
     rgb = np.where(m[..., None], np.clip((rgb - (1 - aa) * key) / aa, 0, 255), rgb)
-    if delik:  # çitli alanlarda mor yoktur: kenarlarda kalan mor hareyi griye çek, çok morsa şeffaflaştır
+    if delik is True:  # çitli alanlarda mor yoktur: kenarlarda kalan mor hareyi griye çek, çok morsa şeffaflaştır
         fazla = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, None)
         rgb = rgb - np.stack([fazla, np.zeros_like(fazla), fazla], -1)
         alfa = alfa * (1 - np.clip((fazla - 40) / 60, 0, 1))
@@ -104,6 +105,15 @@ def duz_yatir(im):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
 
 
+def kirp_kutu(im):
+    """Kırpma kutusu: belirgin piksellere göre (soluk hale ve dağınık noktalar kutuyu büyütmesin), 2 px pay ile."""
+    a = np.asarray(im.getchannel('A'))
+    ys, xs = np.nonzero(a > 100)
+    if not len(xs):
+        return None
+    return (max(xs.min() - 2, 0), max(ys.min() - 2, 0), min(xs.max() + 3, a.shape[1]), min(ys.max() + 3, a.shape[0]))
+
+
 def isle(ad, yol, aci=False, duz=False, delik=False):
     im = arka_sil(Image.open(yol), delik)
     if duz:
@@ -112,7 +122,7 @@ def isle(ad, yol, aci=False, duz=False, delik=False):
     elif aci:
         im, e = aci_duzelt(im)
         print('  açı düzeltildi, ölçülen eğim:', e, '-> 0.5')
-    kutu = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+    kutu = kirp_kutu(im)
     if not kutu:
         print('  boş resim, atlandı:', ad); return None
     im = im.crop(kutu)
@@ -159,7 +169,8 @@ def main():
         if aci: e['aci'] = 1
         if '--duz' in sys.argv: e['duz'] = 1
         if '--delik' in sys.argv: e['delik'] = 1
-        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), bool(e.get('delik'))) is not None:
+        if '--bosluk' in sys.argv: e['bosluk'] = 1
+        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), True if e.get('delik') else ('bosluk' if e.get('bosluk') else False)) is not None:
             if 'k' not in e and ad in VARS_K:
                 e['k'] = VARS_K[ad]
             man[ad] = e
