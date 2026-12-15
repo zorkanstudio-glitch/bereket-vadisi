@@ -235,8 +235,14 @@ const IC={
  xp(){poly([[0,-26],[7,-9],[25,-8],[11,4],[16,22],[0,12],[-16,22],[-11,4],[-25,-8],[-7,-9]],'#4aa8ec','#1d5a8a',3)},
  box(){rr(-20,-12,40,32,4,'#c08a4e','#7a4a26',2);rr(-22,-18,44,10,3,'#d9a36a','#7a4a26',2);rr(-4,-18,8,38,0,'#9c6236')}
 };
+/* Resimler: img/resimler.json varsa oradaki her ad için img/<ad>.png yüklenir ve kod çiziminin yerine geçer; olmayan resim için kod çizimi kalır.
+   resimler.json: {"ad": {"k": genişlik katı (varsayılan 1), "dx": yatay kaydırma, "dy": dikey kaydırma}}. Adlar: docs/GORSEL.md */
+const SPR={};let SPRM={};
+try{const r=await fetch('img/resimler.json',{cache:'no-cache'});if(r.ok){SPRM=await r.json();await Promise.all(Object.keys(SPRM).map(k=>new Promise(res=>{const im=new Image();im.onload=()=>{SPR[k]=im;res()};im.onerror=()=>res();im.src='img/'+k+'.png'})))}}catch(e){}
+/* resmi, alt ortası (cx, by) noktasına gelecek ve fw genişliğinde (× k) çizer */
+function spr(k,cx,by,fw){const im=SPR[k];if(!im)return false;const m=SPRM[k]||{},w=fw*(m.k||1),h=w*im.height/im.width;g.drawImage(im,cx-w/2+(m.dx||0),by-h+(m.dy||0),w,h);return true}
 const icons={},iconURL={};
-for(const k in IC){const c=document.createElement('canvas');c.width=c.height=64;g=c.getContext('2d');g.translate(32,32);IC[k]();icons[k]=c;iconURL[k]=c.toDataURL()}
+for(const k in IC){const c=document.createElement('canvas');c.width=c.height=64;g=c.getContext('2d');g.translate(32,32);if(SPR['ikon_'+k]){const im=SPR['ikon_'+k],q=56/Math.max(im.width,im.height);g.drawImage(im,-im.width*q/2,-im.height*q/2,im.width*q,im.height*q)}else IC[k]();icons[k]=c;iconURL[k]=c.toDataURL()}
 g=main;
 const img=(k,cl='')=>`<img class="${cl}" src="${iconURL[k]}" alt="">`;
 
@@ -294,10 +300,22 @@ function drawBale(x,y,c,k=1){const x0=x+.17*k,y0=y+.27*k,W_=.66*k,D_=.46*k,H=18*
  for(const u of[.3,.7]){const p=iso(x0+W_*u,y0),q=iso(x0+W_*u,y0+D_);ln(...up(p,H),...up(q,H),tw,1.6);ln(...up(q,H),...q,tw,1.6)}
  for(let k=0;k<7;k++){const u=.12+k*.12,v=.2+((k*37)%5)*.14,p=iso(x0+W_*u,y0+D_*v);ln(...up(p,H),p[0]+3,p[1]-H-1.2,tint(c,.35),1)}
  for(let k=0;k<5;k++){const u=.15+k*.17,p=iso(x0+W_*u,y0+D_);ln(p[0],p[1]-H*.2-(k%2)*5,p[0]+2,p[1]-H*.2-(k%2)*5-3,tint(c,-.4),1)}}
+/* resimli nesne: yapı adı (tarza göre ad.koy / ad.modern önce), ağaçta ad_olgun, tarlada ekin_1/2/3 ve curuk */
+function sprObj(o,t){const b=B[o.t];if(!Object.keys(SPR).length||b.mini)return false;const w=b.w,h=b.h,cx=iso(o.x+w/2,o.y+h/2)[0],by=iso(o.x+w,o.y+h)[1],fw=(w+h)*TW/2;
+ if(o.t==='field'){const st=cropStage(o);if(st<0)return true;let k=st===4?'curuk':o.crop+'_'+Math.max(1,st);if(!SPR[k]&&st<2&&SPR.filiz)k='filiz';if(!SPR[k])return false;spr(k,cx,by-4,fw*.9);
+  if(st===3){const c=iso(o.x+.5,o.y+.5),s=(t/400+o.x*1.3+o.y)%6;if(s<1){const a=s*Math.PI;circ(c[0]+10,c[1]-18-s*4,2.2*Math.sin(a)+.1,'#fff')}}return true}
+ if(b.fruit){const st=o.pv?3:treeStage(o),k=st===3&&SPR[o.t+'_olgun']?o.t+'_olgun':o.t;if(!spr(k,cx,by,fw))return false;
+  if(st===3&&!o.pv){const c=iso(o.x+.5,o.y+.5),s=(t/400+o.x*1.3+o.y)%6;if(s<1){const a=s*Math.PI;circ(c[0]+12,c[1]-56-s*4,2.2*Math.sin(a)+.1,'#fff')}}return true}
+ const st=STY(),k=st&&SPR[o.t+'.'+st]?o.t+'.'+st:o.t;if(!spr(k,cx,by,fw))return false;
+ if(b.pen){const busy=busyJob(o);for(let i=0;i<3;i++){const sp=busy?1:.35;const fx=o.x+1.9+Math.sin(t*.0004*sp*(i+1)+i*2.1)*.6,fy=o.y+1.7+i*.35+Math.cos(t*.0003*sp*(i+1.3)+i)*.35,q=iso(fx,fy);animal(b.pen,q[0],q[1],t,i,busy)}}
+ if(b.R_){const ctr=iso(o.x+w/2,o.y+h/2),top=ctr[1]-(b.H||30)-(b.R||0)-26;if(o.done&&o.done.length)bubble(ctr[0],top,o.done[0].i);else if(o.jobs&&o.jobs.length){const j=o.jobs[0];if(j.st<=now())pbar(ctr[0],top+10,(now()-j.st)/(j.end-j.st))}}
+ if(o.t==='pano'){const r=S.orders.filter(canDeliver).length;if(r){const q=up(iso(o.x+1,o.y+.5),58);circ(q[0],q[1]+Math.sin(t/260)*2,10,'#d9443b','#fff',2);g.fillStyle='#fff';g.font='800 13px "Baloo 2",sans-serif';g.textAlign='center';ftxt(r,q[0],q[1]+5+Math.sin(t/260)*2)}}
+ return true}
 function drawObj(o,t){
  if(o.r&&!o._m){g.save();g.scale(-1,1);MIR=1;try{drawObj(Object.assign({},o,{x:o.y,y:o.x,_m:1}),t)}finally{MIR=0;g.restore()}return}
  const b=B[o.t],x=o.x,y=o.y,w=b.w,h=b.h,ctr=iso(x+w/2,y+h/2);
  if(b.col){if(!b.mini||o.pv)return drawBale(x,y,b.col);const[dx,dy]=SUB(o);return drawBale(x+dx,y+dy,b.col,.5)}
+ if(sprObj(o,t))return;
  if(b.fruit)return drawTree(o,t);
  switch(o.t){
  case'field':{const st=cropStage(o);if(st<0)return;const ps=[[0,-7],[-13,0],[13,0],[0,7]];for(const[a,c]of ps)plant(o.crop,ctr[0]+a,ctr[1]+c+2,st);
@@ -944,14 +962,15 @@ function kervanHTML(){const kv=S.kervan;
  <div class="kvb">Hepsini yükleme bonusu: ${img('coin')}<b>+${kv.b.c}</b> · <b>+${kv.b.xp} XP</b></div>`}
 /* kervan çizimi: çiftliğin sağ kenarının hemen dışında, yalnızca kervan buradayken */
 const kvPos=()=>{const o0=off();return[o0+S.size+1.1,o0+S.size*.45]};
-function drawKervan(t,X,Y,pv){const x=X-.8,y=Y-.45;
+function drawKervan(t,X,Y,pv){const x=X-.8,y=Y-.45;if(SPR.kervan){const q=iso(X,Y);spr('kervan',q[0],q[1]+20,110)}else{
  ell(...iso(X,Y),40,14,0,'rgba(0,0,0,.18)'); for(const[a,b]of[[x+.25,y+.9],[x+1.35,y+.9]]){const q=iso(a,b);ell(q[0],q[1]-8,8,9,0,'#6b4426','#3b2412',2);circ(q[0],q[1]-8,2,'#3b2412')}
  const p=box(x,y,1.6,.9,16,'#a0623a','#8a5230','#b07a46');planks(p,16);
  const H=16,R=20;roof(x,y,1.6,.9,H,R,'#e8ddc4','#f4ecd8','#efe6d0');
  for(let k=1;k<4;k++){const a=up(iso(x+k*.4,y-.14),H),b=up(iso(x+k*.4,y+.45),H+R),c=up(iso(x+k*.4,y+1.04),H);ln(...a,...b,'rgba(150,120,80,.45)',1.5);ln(...b,...c,'rgba(150,120,80,.45)',1.5)}
  for(const[a,b,cc]of[[x+1.75,y+.05,'#c08a4e'],[x+1.75,y+.45,'#b07a46']]){const q=box(a,b,.35,.35,10,tint(cc,-.1),tint(cc,-.25),cc);ln(...lerp(q.d,q.c,0,5),...lerp(q.d,q.c,1,5),'rgba(0,0,0,.25)',1)}
  {const q=iso(x+.75,y+1.55);ln(...iso(x+.75,y+.9),q[0]+4,q[1]-6,'#6b4426',2.5);animal('inek',q[0],q[1],t,0,!pv)}
- const fp=up(iso(x+.8,y+.45),H+R);ln(...fp,fp[0],fp[1]-18,'#6b4426',2);const w=Math.sin(t/300)*2;poly([[fp[0],fp[1]-18],[fp[0]+14,fp[1]-14+w],[fp[0],fp[1]-10]],'#d9443b');
+ const fp=up(iso(x+.8,y+.45),H+R);ln(...fp,fp[0],fp[1]-18,'#6b4426',2);const w=Math.sin(t/300)*2;poly([[fp[0],fp[1]-18],[fp[0]+14,fp[1]-14+w],[fp[0],fp[1]-10]],'#d9443b')}
+ const H=16,R=20;
  if(!pv&&kvReady()){const q=up(iso(X,Y),H+R+40),b=Math.sin(t/260)*3;circ(q[0],q[1]+b,12,'#d9443b','#fff',2.5);g.fillStyle='#fff';g.font='800 15px "Baloo 2",sans-serif';g.textAlign='center';ftxt(kvReady(),q[0],q[1]+b+5)}}
 function kvHit(px,py){const k=S.kervan;if(!k||!k.here||!KV()||S.lv<KV().lv)return false;const[wx,wy]=toWorld(px,py),[X,Y]=kvPos(),q=iso(X,Y);return Math.abs(wx-q[0])<48&&wy<q[1]+14&&wy>q[1]-70}
 let kvImg=null;const KVIMG=()=>{if(kvImg)return kvImg;const c=document.createElement('canvas');c.width=180;c.height=130;g=c.getContext('2d');g.translate(80,66);drawKervan(0,.8,.45,1);g=main;return kvImg=c.toDataURL()};

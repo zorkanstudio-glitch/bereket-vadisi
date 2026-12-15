@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Görsel üretme aracından gelen ham resimleri oyuna hazırlar.
+
+Kullanım:  python3 araclar/gorsel.py            (gorsel/ham içindeki her şey)
+           python3 araclar/gorsel.py ev ambar   (yalnızca bu adlar)
+
+- gorsel/ham/<ad>.png|jpg|jpeg|webp okunur. <ad>, docs/GORSEL.md listesindeki addır (ev, ev.koy, ikon_elma ...).
+- Arka plan silinir: resmin kenarlarındaki renk (düz magenta önerilir) kenardan başlayarak şeffaf yapılır,
+  kenarlardaki renk taşması temizlenir. Resim zaten şeffafsa dokunulmaz.
+- Boş kenarlar kırpılır, boyut küçültülür (ikonlar en çok 128 px, diğerleri en çok 512 px genişlik).
+- img/<ad>.png yazılır, img/resimler.json güncellenir (önceden elle girilen k, dx, dy korunur).
+- img/kontrol.png: işlenen resimlerin damalı zemin üstünde toplu görünümü.
+Gerekenler: Pillow, numpy.
+"""
+import json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+KOK = Path(__file__).resolve().parent.parent
+HAM, CIKTI = KOK / 'gorsel' / 'ham', KOK / 'img'
+UZ = ('.png', '.jpg', '.jpeg', '.webp')
+# varsayılan genişlik katı: resim, nesnenin kapladığı karelerin genişliğine göre çizilir
+VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9}
+
+
+def arka_sil(im):
+    a = np.asarray(im.convert('RGBA')).astype(np.float32)
+    rgb, al = a[..., :3], a[..., 3]
+    kenar = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    if np.median(kenar[:, 3]) < 20:          # zaten şeffaf
+        return im.convert('RGBA')
+    key = np.median(kenar[:, :3], axis=0)
+    d = np.sqrt(((rgb - key) ** 2).sum(-1))
+    t1, t2 = 40.0, 120.0
+    gevsek = d < t2
+    # kenardan bağlantılı bölge (yalnızca arka plan; nesnenin içindeki benzer renkler kalır)
+    bag = np.zeros_like(gevsek)
+    bag[0], bag[-1], bag[:, 0], bag[:, -1] = gevsek[0], gevsek[-1], gevsek[:, 0], gevsek[:, -1]
+    while True:
+        y = bag.copy()
+        y[1:] |= bag[:-1]; y[:-1] |= bag[1:]; y[:, 1:] |= bag[:, :-1]; y[:, :-1] |= bag[:, 1:]
+        y &= gevsek
+        if (y == bag).all():
+            break
+        bag = y
+    alfa = np.where(bag, np.clip((d - t1) / (t2 - t1), 0, 1), 1.0)
+    # renk taşmasını temizle: yarı şeffaf kenarlardan arka plan rengini çıkar
+    m = (alfa > 0) & (alfa < 1)
+    aa = np.maximum(alfa[..., None], 1e-3)
+    rgb = np.where(m[..., None], np.clip((rgb - (1 - aa) * key) / aa, 0, 255), rgb)
+    out = np.dstack([rgb, al * alfa]).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+
+def isle(ad, yol):
+    im = arka_sil(Image.open(yol))
+    kutu = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+    if not kutu:
+        print('  boş resim, atlandı:', ad); return None
+    im = im.crop(kutu)
+    enc = 128 if ad.startswith('ikon_') else 512
+    oran = enc / (max(im.size) if ad.startswith('ikon_') else im.width)
+    if oran < 1:
+        im = im.resize((max(1, round(im.width * oran)), max(1, round(im.height * oran))), Image.LANCZOS)
+    im.save(CIKTI / (ad + '.png'), optimize=True)
+    return im
+
+
+def kontrol(adlar):
+    ims = [(a, Image.open(CIKTI / (a + '.png'))) for a in adlar if (CIKTI / (a + '.png')).exists()]
+    if not ims:
+        return
+    hc, n = 200, 6
+    sat = (len(ims) + n - 1) // n
+    zem = Image.new('RGBA', (hc * n, hc * sat), (255, 255, 255, 255))
+    for y in range(0, zem.height, 16):
+        for x in range(0, zem.width, 16):
+            if (x // 16 + y // 16) % 2:
+                zem.paste((225, 225, 225, 255), (x, y, x + 16, y + 16))
+    for i, (a, im) in enumerate(ims):
+        o = min(180 / im.width, 180 / im.height)
+        k = im.resize((max(1, int(im.width * o)), max(1, int(im.height * o))), Image.LANCZOS)
+        x, y = (i % n) * hc + (hc - k.width) // 2, (i // n) * hc + (hc - k.height) // 2
+        zem.alpha_composite(k, (x, y))
+    zem.convert('RGB').save(CIKTI / 'kontrol.png')
+
+
+def main():
+    CIKTI.mkdir(exist_ok=True)
+    js = CIKTI / 'resimler.json'
+    man = json.loads(js.read_text('utf-8')) if js.exists() else {}
+    hamlar = {p.stem: p for p in sorted(HAM.glob('*')) if p.suffix.lower() in UZ}
+    adlar = sys.argv[1:] or list(hamlar)
+    for ad in adlar:
+        if ad not in hamlar:
+            print('bulunamadı:', ad); continue
+        print('işleniyor:', ad)
+        if isle(ad, hamlar[ad]) is not None:
+            e = man.get(ad, {})
+            if 'k' not in e and ad in VARS_K:
+                e['k'] = VARS_K[ad]
+            man[ad] = e
+    js.write_text(json.dumps(dict(sorted(man.items())), ensure_ascii=False, indent=1), 'utf-8')
+    kontrol(sorted(man))
+    print(len(man), 'resim kayıtlı:', js)
+
+
+if __name__ == '__main__':
+    main()
