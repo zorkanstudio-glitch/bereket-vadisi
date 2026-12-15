@@ -50,6 +50,9 @@
  "ev.modern": {
   "aci": 1
  },
+ "filiz": {
+  "delik": 1
+ },
  "firin": {
   "aci": 1
  },
@@ -72,6 +75,9 @@
   "delik": 1
  },
  "ikon_bogurtlen": {
+  "delik": 1
+ },
+ "ikon_box": {
   "delik": 1
  },
  "ikon_bugday": {
@@ -130,6 +136,9 @@
   "delik": 1
  },
  "ikon_tereyagi": {
+  "delik": 1
+ },
+ "ikon_xp": {
   "delik": 1
  },
  "ikon_yabanmersini": {
