@@ -40,7 +40,7 @@ function srvSync(r,t0){if(!r)return;const t1=Date.now();SKEW=r.t-(t0+t1)/2;lastR
  if(mr)toast(REJ[mr.why]||'Pazar işlemi yapılamadı');
  else if(r.rej&&r.rej.length){console.warn('Sunucu bazı işlemleri kabul etmedi',r.rej);if(r.rej.some(x=>/ambar|altin|olmadi|curudu|seviye|yok|yer|sinir/.test(x.why)))toast('Bazı işlemler sunucuda geçersiz sayıldı; çiftliğin sunucudaki hâline döndü')}
  if(SQ.length||visit)return;
- S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('kervan' in r)S.kervan=r.kervan||null;if('bv' in r)S.bv=+r.bv||0;if('daily' in r){S.daily=r.daily||null;gSynced=true}if(r.stats)S.stats=r.stats;if(r.ach)S.ach=r.ach;if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
+ S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('kervan' in r)S.kervan=r.kervan||null;if('bv' in r)S.bv=+r.bv||0;if('ads' in r)S.ads=r.ads||null;if('daily' in r){S.daily=r.daily||null;gSynced=true}if(r.stats)S.stats=r.stats;if(r.ach)S.ach=r.ach;if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
  if(r.objs){/* yerleşimin tek sahibi veritabanı: nesneler, çitler, arazi ve ambar sunucudan */
   S.objs=r.objs;S.fences=r.fences||[];S.size=+r.size||S.size;S.cap=+r.cap||S.cap;S.ups=+r.ups||0;if(r.nid)S.nid=+r.nid;
   const byId=id=>S.objs.find(o=>o.id===id);if(place&&place.obj)place.obj=byId(place.obj.id)||(place=null,null);if(curB)curB=byId(curB.id)||curB;if(typeof rebuild==='function')rebuild()}
@@ -481,6 +481,21 @@ function rushLeft(o){const n=now();if(o.t==='field'||TREE(o)){if(o.t==='field'&&
 const rushCost=o=>Math.max(1,Math.ceil(rushLeft(o)/1000/BVC().rush));
 function rushAsk(o){const i=cropInfo(o),c=rushCost(o),h=S.bv||0;if(rushLeft(o)<=3000)return toast(i.n+' — '+i.t);
  ask(i.n+' — '+i.t,(o.t==='field'?'Ekini':'Meyveleri')+' beklemeden hemen olgunlaştır: '+c+' BV. Sende '+h+' BV var.',()=>rush(o),'Hızlandır · '+c+' BV')}
+/* Ödüllü reklam: yalnızca telefon uygulamasında ve oyuncu isterse. Günlük sınır game_config > ads > max (sunucu da denetler). */
+const ADS={ok:false,busy:false,pl:()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AdMob,cfg:()=>window.BV_CONFIG&&BV_CONFIG.admob||{},
+ max:()=>+(DATA.ads&&DATA.ads.max)||0,left(){const a=S.ads||{};return Math.max(0,this.max()-(a.d===trDay()?+a.n||0:0))},
+ avail(){return !!(RM&&!visit&&this.pl()&&this.cfg().rewardId&&this.max()>0)},
+ async init(){if(this.ok)return true;const A=this.pl();await A.initialize({});
+  try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm()}catch(e){}this.ok=true;return true},
+ async show(){const A=this.pl(),c=this.cfg();await this.init();await A.prepareRewardVideoAd({adId:c.rewardId,isTesting:!!c.testing});
+  let got=false;const hs=[];let done;const fin=new Promise(r=>done=r);
+  hs.push(await A.addListener('onRewardedVideoAdReward',()=>{got=true}));hs.push(await A.addListener('onRewardedVideoAdDismissed',()=>done()));hs.push(await A.addListener('onRewardedVideoAdFailedToShow',()=>done()));
+  try{await A.showRewardVideoAd();await Promise.race([fin,new Promise(r=>setTimeout(r,120000))])}finally{hs.forEach(h=>h&&h.remove&&h.remove())}
+  return got}};
+async function adrev(o){if(ADS.busy||cropStage(o)!==4)return;if(!ADS.left())return toast('Bugünkü reklam hakkın bitti. Yarın yine izleyebilirsin.');
+ ADS.busy=true;let got=false;try{got=await ADS.show()}catch(e){toast('Şu an reklam yok, biraz sonra tekrar dene')}ADS.busy=false;
+ if(!got||cropStage(o)!==4)return;const d=trDay(),a=S.ads&&S.ads.d===d?S.ads:{d,n:0};S.ads={d,n:a.n+1};o.pt=now()-growOf(o);srv({op:'adrev',id:o.id});
+ const q=iso(o.x+.5,o.y+.5);floatTxt(q[0],q[1]-30,'Canlandı!','#5fdc9f');save();hud()}
 function brev(o){const c=BVC().revive;if(cropStage(o)!==4)return;if((S.bv||0)<c)return toast('Yeterli BV yok. BV seviye atlayınca ve kervanı tamamlayınca kazanılır.');
  S.bv-=c;o.pt=now()-growOf(o);srv({op:'brev',id:o.id});const q=iso(o.x+.5,o.y+.5);floatTxt(q[0],q[1]-30,'-'+c+' BV','#5fdc9f');save();hud()}
 function rush(o){const c=rushCost(o);if(rushLeft(o)<=3000)return;if((S.bv||0)<c)return toast('Yeterli BV yok. BV seviye atlayınca ve kervanı tamamlayınca kazanılır.');
@@ -571,7 +586,8 @@ function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='no
  if(!o){if(!owned(tx,ty)&&tx>=0&&ty>=0&&tx<W&&ty<W)toast('Bu arazi henüz senin değil — Market › Arazi');return}
  const b=B[o.t];
  if(o.t==='field'){const st=cropStage(o);if(st===3)return harvest(o)&&save();
-  if(st===4){const c=BVC().revive;return ask(ITEMS[o.crop].n+' çürüdü','Hemen canlandırırsan ekin yeniden hasada hazır olur: <b>'+c+' BV</b> (sende '+(S.bv||0)+' BV var). Temizlersen ekin gider ve tarla boşalır. Arkadaşların da ziyaret edip ücretsiz canlandırabilir.',()=>brev(o),'Canlandır · '+c+' BV',{ok:'Temizle',cb:()=>{o.crop=null;delete o.pt;srv({op:'clean',id:o.id});save()}})}if(st<0){if(seed){plantAt(o,seed)&&save();return}return openSeeds(o)}
+  if(st===4){const c=BVC().revive;return ask(ITEMS[o.crop].n+' çürüdü','Hemen canlandırırsan ekin yeniden hasada hazır olur: <b>'+c+' BV</b> (sende '+(S.bv||0)+' BV var)'+(ADS.avail()?', ya da kısa bir reklam izleyerek ücretsiz (bugün '+ADS.left()+' hakkın kaldı)':'')+'. Temizlersen ekin gider ve tarla boşalır. Arkadaşların da ziyaret edip ücretsiz canlandırabilir.',()=>brev(o),'Canlandır · '+c+' BV',
+   [{ok:'Temizle',cls:'r',cb:()=>{o.crop=null;delete o.pt;srv({op:'clean',id:o.id});save()}}].concat(ADS.avail()&&ADS.left()?[{ok:'▶ Reklam izle',cb:()=>adrev(o)}]:[]))}if(st<0){if(seed){plantAt(o,seed)&&save();return}return openSeeds(o)}
   return rushAsk(o)}
  if(TREE(o)){const st=treeStage(o);if(st===3)return pickFruit(o)&&save();
   return rushAsk(o)}
@@ -738,7 +754,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
  else if(sheet==='hsil'){h+=`<form data-f="hsil" class="authf"><p><b>Bu işlem geri alınamaz.</b> Çiftliğin, ambarın, altının, arkadaş kodun, forum mesajların ve pazar ilanların sunucudan kalıcı olarak silinir. Aynı çiftlik adıyla yeniden kayıt olabilirsin ama eski çiftliğin geri gelmez.</p>
    <label>Çiftlik adın<input id="hs0" class="inp wide" value="${esc(S.farm||'')}" readonly></label><label>Şifren<input id="hs1" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
    <label class="chk"><input type="checkbox" id="hs2" required> Anladım, hesabım ve bütün verilerim silinsin</label><div class="authb">${gStat&&gStat.linked&&Account.googleAvailable()?'<button class="btn g" type="button" data-a="gdel">Şifre yerine Google ile doğrula ve sil</button>':'<span></span>'}<button class="btn r" type="submit">Hesabımı kalıcı olarak sil</button></div></form>`}
- else if(sheet==='ask'){h+=`<p>${askCb.msg}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" data-a="close">Vazgeç</button>${askCb.alt?`<button class="btn r" data-a="ok2">${askCb.alt.ok}</button>`:''}<button class="btn" data-a="ok">${askCb.ok}</button></div>`}
+ else if(sheet==='ask'){h+=`<p>${askCb.msg}</p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn g" data-a="close">Vazgeç</button>${(askCb.alt||[]).map((x,i)=>`<button class="btn ${x.cls||'g'}" data-a="ok2" data-k="${i}">${x.ok}</button>`).join('')}<button class="btn" data-a="ok">${askCb.ok}</button></div>`}
  else if(sheet==='lvup'){h+=askCb.html}
  else if(sheet==='yol'){const SS=DATA.styles||{};h+=`<div class="yol"><p>Çiftliğin büyüdü, vadi seni konuşuyor! Bundan sonra çiftliğini hangi yolda kuracağını seç.</p>
   <p class="note">Seçimin yalnızca binalarının görünüşünü değiştirir. Ürünler, süreler ve kazançlar iki yolda da aynıdır. <b>Seçim kalıcıdır, sonradan değiştirilemez.</b></p>
@@ -755,7 +771,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Başarımlar:</b> Sağ alttaki kupa düğmesinde hasat, ağaç dikimi, süt ve yumurta başarımları var. Her başarımın 5 kademesi vardır; hedefe ulaşınca ödülünü (altın, XP, üst kademelerde BV) alırsın.</p>
   <p><b>BV:</b> Premium paradır, altının yanında görünür. Her seviye atlayışta 1 BV, 5'in katı seviyelerde 5 BV, kervanın bütün sandıklarını yükleyince ${BVC().kervan} BV kazanırsın. BV ile büyüyen ekini, meyveyi ya da bir binanın üretim sırasını beklemeden bitirirsin (kalan her ${Math.round(BVC().rush/60)} dakika 1 BV) ve yalnızca BV ile satılan süsleri alırsın.</p>
   <p><b>Büyü:</b> Tarla sayısı, binalar ve arazi seviyeye bağlıdır. Marketin Arazi sekmesinden çiftliğini genişlet, ağaç ve kayaları temizle.</p>
-  <p><b>Çürüme:</b> Olgunlaşan ekin, yetişme süresi kadar taze kalır, sonra çürür. Çürümüş ekine dokunup ya temizlersin ya da ${BVC().revive} BV ile hemen canlandırırsın. Arkadaşların da çiftliğini ziyaret edip ücretsiz canlandırabilir; sen de onlarınkini.</p>
+  <p><b>Çürüme:</b> Olgunlaşan ekin, yetişme süresi kadar taze kalır, sonra çürür. Çürümüş ekine dokunup ya temizlersin ya da ${BVC().revive} BV ile hemen canlandırırsın. Telefon uygulamasında günde birkaç kez kısa bir reklam izleyerek ücretsiz de canlandırabilirsin. Arkadaşların da çiftliğini ziyaret edip ücretsiz canlandırabilir; sen de onlarınkini.</p>
   <p><b>Adil oyun:</b> Kendi çiftliğinde hiç üretmeden her gün yalnızca canlandırma yapan oyuncunun ${AB.noRewardDay}. günde canlandırma ödülü kesilir, ${AB.banDay}. günde canlandırması kapanır. Bir günde ${AB.prodMin} üretim (hasat, bina ürünü, sipariş) yapınca sayaç sıfırlanır.</p>
   <p><b>Gizlilik:</b> Oyun gerçek adını, telefonunu, e-postanı ya da adresini istemez. Arkadaşlarının gördüğü tek şey seçtiğin takma ad, seviyen ve çiftliğinin görüntüsüdür.</p>
   <p><b>Kamera:</b> Sürükleyerek gez, tekerlek ya da iki parmakla yakınlaştır.</p>
@@ -1170,7 +1186,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='deliver')return deliver(+k);
  if(a==='trash'){const od=S.orders[+k];if(!od||!od.i)return;S.orders[+k]={w:now()+orderWait(od)};srv({op:'trash',k:+k});save();hud();return renderSheet()}
  if(a==='ok'){const cb=askCb.cb;closeSheet();return cb()}
- if(a==='ok2'){const cb=askCb.alt&&askCb.alt.cb;closeSheet();return cb&&cb()}
+ if(a==='ok2'){const x=(askCb.alt||[])[+k];closeSheet();return x&&x.cb()}
  if(a==='yolsec'){const st=DATA.styles&&DATA.styles[k];if(!st)return;return ask('Emin misin?','<b>'+esc(st.n)+'</b> yolunu seçiyorsun. Binaların bu tarzda görünecek. Seçim kalıcıdır, sonradan değiştirilemez.',()=>chooseStyle(k),'Evet, seç')}
  if(a==='reset'){return ask('Oyun sıfırlansın mı?','Tüm ilerleme silinecek.',()=>{fresh();save();hud();rebuild();updBanner();setBar();centerOn(18,17)})}
 });
