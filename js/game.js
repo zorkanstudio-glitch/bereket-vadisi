@@ -459,14 +459,14 @@ function giftsHTML(){const dn=dailyNext(),D=GF().daily;let h=`<p class="sub">Her
  return h}
 /* Başarımlar: game_config > ach (5 kademe), achR (kademe ödülleri). İlerleme S.stats sayaçlarından; ödül elle alınır (act > ach). */
 const ACH=()=>DATA.ach||[],ACHR=()=>DATA.achR||[];
-function stat(k,n){S.stats=S.stats||{};S.stats[k]=(S.stats[k]||0)+n}
-const achLv=a=>(S.ach||{})[a.k]||0,achVal=a=>(S.stats||{})[a.s]||0;
+function stat(k,n){S.stats=Object.assign({},jobj(S.stats));S.stats[k]=(S.stats[k]||0)+n}
+const jobj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},achLv=a=>+jobj(S.ach)[a.k]||0,achVal=a=>+jobj(S.stats)[a.s]||0;
 const achReady=()=>ACH().filter(a=>achLv(a)<a.t.length&&achVal(a)>=a.t[achLv(a)]).length;
 function openAch(){place=null;seed=null;mode='normal';updBanner();setBar();openSheet('ach','Başarımlar')}
 function rwTxt(e){const p=[];if(e.c)p.push(img('coin')+e.c);if(e.bv)p.push(img('bv')+e.bv);if(e.xp)p.push(img('xp')+e.xp);return p.join(' ')}
 async function claimAch(k){const a=ACH().find(x=>x.k===k);if(!a)return;const n=achLv(a);if(n>=a.t.length||achVal(a)<a.t[n])return;let g;
  if(RM0){try{g=(await gAct([{op:'ach',k}]))[0]}catch(e){return toast(e.message)}}
- else{const e=ACHR()[n]||{};g={};act(()=>{if(e.c){money(e.c,'Başarım: '+a.n,'xp');g.c=e.c}if(e.bv){S.bv=(S.bv||0)+e.bv;g.bv=e.bv}if(e.xp){addXP(e.xp);g.xp=e.xp}});S.ach=Object.assign({},S.ach,{[k]:n+1})}
+ else{const e=ACHR()[n]||{};g={};act(()=>{if(e.c){money(e.c,'Başarım: '+a.n,'xp');g.c=e.c}if(e.bv){S.bv=(S.bv||0)+e.bv;g.bv=e.bv}if(e.xp){addXP(e.xp);g.xp=e.xp}});S.ach=Object.assign({},jobj(S.ach),{[k]:n+1})}
  if(g)toast(a.n+' '+(n+1)+'. kademe! '+gotTxt(g));save();hud();renderSheet()}
 function achHTML(){let h=`<p class="sub">Her başarımın 5 kademesi var. Hedefe ulaşınca ödülünü al, sıradaki kademe açılır.</p>`;
  for(const a of ACH()){const n=achLv(a),v=achVal(a),done=n>=a.t.length,goal=done?a.t[a.t.length-1]:a.t[n],ok=!done&&v>=goal,pr=Math.min(1,v/goal);
