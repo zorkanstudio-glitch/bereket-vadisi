@@ -550,6 +550,7 @@ $('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$(
 $('#b-hand').onclick=()=>{place=null;seed=null;mode='normal';updBanner();setBar()};
 $('#b-move').onclick=()=>{place=null;seed=null;mode='move';updBanner();setBar()};
 $('#b-del').onclick=()=>{place=null;seed=null;mode='del';updBanner();setBar()};
+$('#b-oto').onclick=()=>{if(!visit)openOto()};
 $('#b-rot').onclick=()=>{place=null;seed=null;mode='rot';updBanner();setBar()};
 $('#b-seed').onclick=()=>{if(seed)return openSeeds(null);place=null;mode='normal';seed=curSeed();updBanner();setBar()};
 
@@ -576,6 +577,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   h+=`<p class="sub" style="margin-top:12px">Ambardan doğrudan satış yok: ürünlerini Pazar yerinde başka oyunculara satarsın, siparişlere de teslim edebilirsin.</p>`}
  else if(sheet==='pazar')h+=pazarHTML();
  else if(sheet==='orders'){h+=`<p class="sub">Siparişleri teslim et, altın ve XP kazan. Beğenmediğini değiştir. Teslim ettiğin ya da değiştirdiğin siparişin yerine, ödülü kadar süre sonra yenisi gelir.</p><div class="orders">${S.orders.map((od,k)=>{if(!od||!od.i)return`<div class="ord wait"><div class="wt">Yeni sipariş geliyor</div><div class="cd" data-w="${od&&od.w||0}">${fmt(((od&&od.w||0)-now())/1000)}</div></div>`;const ok=canDeliver(od);return`<div class="ord ${ok?'ok':''}"><div class="its">${Object.keys(od.i).map(i=>`<span class="req ${have(i)<od.i[i]?'no':''}" title="${ITEMS[i].n}">${img(i)}${have(i)}/${od.i[i]}</span>`).join('')}</div><div class="rw"><span class="price">${img('coin')}${od.c}</span><span class="price">${img('xp')}${od.xp}</span></div><div class="act"><button class="btn" data-a="deliver" data-k="${k}" ${ok?'':'disabled'}>Teslim et</button><button class="btn g" data-a="trash" data-k="${k}" aria-label="Siparişi değiştir">Değiştir</button></div></div>`}).join('')}</div>`}
+ else if(sheet==='oto'){h+=otoHTML();otoSig=otoSign()}
  else if(sheet==='bld'){const o=curB,b=B[o.t];h+=`<p class="sub">${b.d}. En fazla 3 iş sıraya alınır.</p><div class="q" id="qq"></div>`;
   h+=b.R_.map((r,i)=>{const lock=r.lv>S.lv,ok=!lock&&Object.keys(r.i).every(k=>have(k)>=r.i[k]);return`<div class="row" style="${lock?'opacity:.55':''}">${img(r.o,'ic')}<div class="nm">${ITEMS[r.o].n}${r.q>1?' ×'+r.q:''}<small>${lock?'Seviye '+r.lv:fmt(r.t)+' · +'+r.xp+' XP'}</small></div><div>${Object.keys(r.i).map(k=>`<span class="req ${have(k)<r.i[k]?'no':''}" title="${ITEMS[k].n}">${img(k)}${have(k)}/${r.i[k]}</span>`).join('')}</div><button class="btn" data-a="make" data-k="${i}" ${ok?'':'disabled'}>Üret</button></div>`}).join('');
   el.innerHTML=h;renderQueue();return}
@@ -647,6 +649,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Ek ve hasat et:</b> Boş tarlaya dokun, tohum seç. Ekinler olgunlaşınca dokun ya da parmağını sürükleyerek topla. Ürünler ambara gider.</p>
   <p><b>Üret:</b> Marketten yem fabrikası, kümes, fırın gibi binalar al. Binaya dokun, tarif seç. Hazır olunca üstünde balon çıkar, dokunup topla.</p>
   <p><b>Kazan:</b> Sipariş panosundaki siparişleri teslim et ya da ürünlerini Pazar yerinde öbür oyunculara sat. Pazarda fiyatı sen koyarsın (en az tohum fiyatı); ${MK.hours} saatte satılmayan ürünü tüccar düşük fiyattan alır. XP topladıkça seviye atlarsın.</p>
+  <p><b>Otomasyon:</b> Sağ alttaki fabrika düğmesi, çiftliğindeki bütün üretim binalarını tek sayfada toplar. Malzemen yetiyorsa oradan üretim başlatır, hazır ürünleri tek tuşla toplarsın. Bina çiftliğinde yerleşik olmalı; istersen yine binaya dokunarak da üretebilirsin.</p>
   <p><b>Yol seçimi:</b> 10. seviyede iki yoldan birini seçersin: <b>Köy Birliği</b> (taş, ahşap, kiremit) ya da <b>Vadi Tarım A.Ş.</b> (çelik, cam, güneş paneli). Yalnızca binalarının görünüşü değişir, kazançlar aynıdır. Seçim kalıcıdır; arkadaşların çiftliğini ziyaret edince de bu tarzı görür.</p>
   <p><b>Meyve ağaçları:</b> 5. seviyeden başlayarak her 5 seviyede yeni bir ağaç türü açılır (Market › Ağaçlar). 5. seviyede 1 ağaç hakkın olur, sonra her seviyede 1 hak daha. Ağaç bir kez dikilir ve ömür boyu kalır; düzenli aralıklarla meyve verir. Meyveler çürümez, sen toplayana kadar ağaçta bekler.</p>
   <p><b>Büyü:</b> Tarla sayısı, binalar ve arazi seviyeye bağlıdır. Marketin Arazi sekmesinden çiftliğini genişlet, ağaç ve kayaları temizle.</p>
@@ -656,11 +659,26 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Kamera:</b> Sürükleyerek gez, tekerlek ya da iki parmakla yakınlaştır.</p>
   <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><button class="btn r" data-a="reset">Oyunu sıfırla</button><button class="btn" data-a="close">Hadi başlayalım</button></div>`}
  el.innerHTML=h}
-function renderQueue(){const q=$('#qq');if(!q||sheet!=='bld')return;const o=curB;tickJobs();let h='';const n=now();
+function qHTML(o,ca){let h='';const n=now();
  for(const d of o.done||[])h+=`<div class="qs done">${img(d.i)}<span>Hazır</span></div>`;
  for(const j of o.jobs||[]){const u=Math.max(0,Math.min(1,(n-j.st)/(j.end-j.st)));h+=`<div class="qs">${img(j.o)}<span>${j.st>n?'Sırada':fmt((j.end-n)/1000)}</span><i><b style="width:${u*100}%"></b></i></div>`}
  for(let k=(o.done||[]).length+(o.jobs||[]).length;k<3;k++)h+='<div class="qs"></div>';
- if((o.done||[]).length)h+=`<button class="btn y" data-a="collect" style="align-self:center">Topla</button>`;q.innerHTML=h}
+ if((o.done||[]).length)h+=`<button class="btn y" ${ca} style="align-self:center">Topla</button>`;return h}
+let otoSig='';const otoSign=()=>JSON.stringify([S.inv,S.lv,S.objs.filter(o=>B[o.t].R_).map(o=>[o.id,(o.jobs||[]).length,(o.done||[]).length])]);
+function renderQueue(){tickJobs();if(sheet==='oto'){if(otoSign()!==otoSig){const el=$('#shB'),st=el.scrollTop;renderSheet();el.scrollTop=st;return}for(const o of S.objs)if(B[o.t].R_){const q=document.getElementById('oq'+o.id);if(q)q.innerHTML=qHTML(o,'data-a="ocol" data-k="'+o.id+'"')}return}
+ const q=$('#qq');if(!q||sheet!=='bld')return;q.innerHTML=qHTML(curB,'data-a="collect"')}
+/* Otomasyon sayfası: çiftlikteki bütün üretim binaları tek yerde. Binaya dokunmakla aynı işlemler (sunucuda make / collect). */
+const PRODS=()=>Object.keys(B).filter(k=>B[k].R_);
+function openOto(){place=null;seed=null;mode='normal';updBanner();setBar();openSheet('oto','Otomasyon')}
+function otoHTML(){tickJobs();const mine=S.objs.filter(o=>B[o.t].R_),ready=mine.reduce((n,o)=>n+(o.done||[]).length,0);
+ let h=`<p class="sub">Çiftliğindeki üretim binalarını buradan yönet. Malzemen yetiyorsa üretim hemen başlar. Binanın çiftliğinde yerleşik olması gerekir; istersen yine binaya dokunarak da üretebilirsin.</p>`;
+ if(ready)h+=`<div style="text-align:right;margin-bottom:8px"><button class="btn y" data-a="ocolall">Hepsini topla (${ready})</button></div>`;
+ for(const k of PRODS()){const b=B[k],list=mine.filter(o=>o.t===k);
+  if(!list.length){const lock=(b.lv||0)>S.lv;h+=`<div class="oto off"><div class="oh"><img src="${prev[k]}" alt=""><div><b>${b.n}</b><small>${lock?'Seviye '+b.lv+' açılır':'Çiftliğinde yok. Marketten al ve yerleştir'}</small></div>${lock?'':`<button class="btn g" data-a="obuy" data-k="${k}">Markete git</button>`}</div></div>`;continue}
+  list.forEach((o,ix)=>{const busy=(o.jobs||[]).length+(o.done||[]).length;
+   h+=`<div class="oto"><div class="oh"><img src="${prev[k]}" alt=""><div><b>${b.n}${list.length>1?' '+(ix+1):''}</b><small>${busy}/3 sıra dolu</small></div><button class="btn g" data-a="ogo" data-k="${o.id}">Göster</button></div><div class="q" id="oq${o.id}">${qHTML(o,'data-a="ocol" data-k="'+o.id+'"')}</div>`;
+   h+=b.R_.filter(r=>r.lv<=S.lv+1).map(r=>{const i=b.R_.indexOf(r),lock=r.lv>S.lv,ok=!lock&&busy<3&&Object.keys(r.i).every(q=>have(q)>=r.i[q]);return`<div class="row" style="${lock?'opacity:.55':''}">${img(r.o,'ic')}<div class="nm">${ITEMS[r.o].n}${r.q>1?' ×'+r.q:''}<small>${lock?'Seviye '+r.lv:fmt(r.t)+' · +'+r.xp+' XP'}</small></div><div>${Object.keys(r.i).map(q=>`<span class="req ${have(q)<r.i[q]?'no':''}" title="${ITEMS[q].n}">${img(q)}${have(q)}/${r.i[q]}</span>`).join('')}</div><button class="btn" data-a="omake" data-k="${o.id}:${i}" ${ok?'':'disabled'}>Üret</button></div>`}).join('')+'</div>'})}
+ return h}
 function openMarket(){openSheet('market','Market','x')}
 function openStore(){openSheet('store','Ambar')}
 function openOrders(){openSheet('orders','Sipariş panosu')}
@@ -994,6 +1012,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='mkcancel')return busy(t,()=>mkCancel(k));
  if(a==='seed'){const o=seedFor;closeSheet();seed=k;S.lastSeed=k;place=null;mode='normal';if(o&&plantAt(o,k))save();save();updBanner();setBar();return}
  if(a==='make')return queueJob(curB,+k);
+ if(a==='omake'){const[id,ri]=k.split(':').map(Number),o=S.objs.find(q=>q.id===id);if(o)queueJob(o,ri);return}
+ if(a==='ocol'){const o=S.objs.find(q=>q.id===+k);if(o)collect(o);return renderSheet()}
+ if(a==='ocolall'){for(const o of S.objs)if(B[o.t].R_&&(o.done||[]).length){collect(o);if(o.done.length)break}return renderSheet()}
+ if(a==='ogo'){const o=S.objs.find(q=>q.id===+k);if(!o)return;closeSheet();centerOn(o.x+OW(o)/2,o.y+OH(o)/2);return}
+ if(a==='obuy'){const c=B[k].cat;closeSheet();openMarket();mtab=c;return renderSheet()}
  if(a==='collect'){collect(curB);return renderSheet()}
  if(a==='deliver')return deliver(+k);
  if(a==='trash'){const od=S.orders[+k];if(!od||!od.i)return;S.orders[+k]={w:now()+orderWait(od)};srv({op:'trash',k:+k});save();hud();return renderSheet()}
@@ -1042,7 +1065,7 @@ function frame(){const t=T();tickJobs();updTip();if(tab!=='ciftlik'){requestAnim
 await load();rebuild();for(const k in B)if(B[k].cat||k==='ambar')makePrev(k);
 resize();z=Math.max(.5,Math.min(1.1,Math.min(vw/1000,vh/620)));centerOn(18,17);
 addEventListener('resize',resize);hud();updBanner();setBar();
-setInterval(()=>{hud();if(sheet==='bld')renderQueue();ordTick();codeTick();if(needStyle()&&!sheet&&!place)openYol()},1000);
+setInterval(()=>{hud();if(sheet==='bld'||sheet==='oto')renderQueue();ordTick();codeTick();if(needStyle()&&!sheet&&!place)openYol()},1000);
 setInterval(save,5000);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 if(RM&&Account.signedIn()&&S.farm)farmRemember(S.farm);
 if(RM){if(!Account.signedIn())openLogin();else if(!S.nick){regStep=1;openReg()}else if(!S.intro){S.intro=1;save();openHelp()}}

@@ -205,3 +205,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ycard p{margin:0;font-size:13px;line-height:1.3;flex:1}
 .yimg{display:flex;justify-content:center;align-items:flex-end;gap:4px;min-height:84px}
 .yimg img{width:30%;max-width:96px;height:auto}
+/* otomasyon */
+.oto{border:2px solid #e6d3b0;border-radius:12px;padding:8px;margin-bottom:10px;background:#fffaf0}
+.oto.off{opacity:.75}
+.oto .oh{display:flex;align-items:center;gap:10px}
+.oto .oh img{width:56px;height:48px;object-fit:contain}
+.oto .oh>div{flex:1;display:flex;flex-direction:column}
+.oto .oh small{color:#8a6a48;font-weight:700}
+.oto .q{margin:6px 0}
