@@ -6,5 +6,5 @@ window.BV_CONFIG = {
   hosts: [],   // oyunu bir web adresinde yayınlarsan buraya ekle, ör. 'bereketvadisi.com'
   hesapFn: 'https://rugvwkwlclsxggqfgtnr.supabase.co/functions/v1/hesap',
   // Google ile giriş: Google Cloud'daki "Web application" istemci kimliği (gizli değil). Boşsa düğme görünmez.
-  googleWebClientId: ''
+  googleWebClientId: '1063989480713-dat7jmjqph03ig295ffghdg8brii752e.apps.googleusercontent.com'
 };

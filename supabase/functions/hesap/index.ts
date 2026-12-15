@@ -67,7 +67,7 @@ const session = (s: { access_token: string; refresh_token: string }) => ({ acces
 
 // ---------- Google ----------
 // GOOGLE_CLIENT_IDS: Google Cloud'daki "Web application" istemci kimliği (virgülle birden çok olabilir).
-const GIDS = (Deno.env.get("GOOGLE_CLIENT_IDS") || "").split(",").map((x) => x.trim()).filter(Boolean);
+const GIDS = (Deno.env.get("GOOGLE_CLIENT_IDS") || "1063989480713-dat7jmjqph03ig295ffghdg8brii752e.apps.googleusercontent.com,1063989480713-h7ta8dg4vissbjvtuebji1pgookd8sdd.apps.googleusercontent.com").split(",").map((x) => x.trim()).filter(Boolean);
 const GJWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 async function googleSub(tok: unknown): Promise<string | null> {
   try {
