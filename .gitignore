@@ -12,3 +12,4 @@ cikti/
 local.properties
 .gradle/
 build/
+__pycache__/
