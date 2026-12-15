@@ -11,16 +11,40 @@
  "ag_elma_olgun": {
   "delik": 1
  },
+ "ag_erik": {
+  "delik": 1
+ },
+ "ag_erik_olgun": {
+  "bosluk": 1
+ },
  "ag_kiraz": {
   "delik": 1
  },
  "ag_kiraz_olgun": {
   "delik": 1
  },
+ "ag_nar": {
+  "delik": 1
+ },
+ "ag_nar_olgun": {
+  "delik": 1
+ },
+ "ag_portakal": {
+  "delik": 1
+ },
+ "ag_portakal_olgun": {
+  "delik": 1
+ },
  "ag_seftali": {
   "delik": 1
  },
  "ag_seftali_olgun": {
+  "delik": 1
+ },
+ "ag_zeytin": {
+  "delik": 1
+ },
+ "ag_zeytin_olgun": {
   "delik": 1
  },
  "agil": {

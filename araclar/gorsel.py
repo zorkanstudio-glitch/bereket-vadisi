@@ -14,7 +14,7 @@ Kullanım:  python3 araclar/gorsel.py            (gorsel/ham içindeki her şey)
   çoğu zaman tutturamıyor (duvarlar daha yatık çıkıyor). Alt kenarların eğimi ölçülür, resim yatayda daraltılır;
   L biçimli yapılarda da çalışır, dikey çizgiler dikey kalır.
 - --duz: önden çizilmiş düz nesneyi (pano) oyunun çapraz eksenine yatırır.
-- --bosluk: yalnızca kapalı boşlukları siler, renklere dokunmaz (mor nesneler: erik, üzüm...).
+- --bosluk: kapalı boşlukları siler; mor hareyi yalnızca dış kenardaki ince şeritte temizler (mor nesneler: erik, üzüm...).
 - --delik: çit tahtaları arası gibi nesnenin içinde kapalı kalan arka plan boşluklarını da siler (ağıllar, kümesler).
   Bunlar bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
 Gerekenler: Pillow, numpy.
@@ -58,8 +58,15 @@ def arka_sil(im, delik=False):
     m = (alfa > 0) & (alfa < 1)
     aa = np.maximum(alfa[..., None], 1e-3)
     rgb = np.where(m[..., None], np.clip((rgb - (1 - aa) * key) / aa, 0, 255), rgb)
-    if delik is True:  # çitli alanlarda mor yoktur: kenarlarda kalan mor hareyi griye çek, çok morsa şeffaflaştır
+    if delik:  # kenarlarda kalan mor hareyi griye çek, çok morsa şeffaflaştır
         fazla = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, None)
+        if delik == 'bosluk':  # mor nesne: yalnızca dış kenara yakın ince şeritte (içteki mor meyveler kalır)
+            bant = alfa < 0.5
+            for _ in range(max(4, im.width // 150)):
+                b2 = bant.copy()
+                b2[1:] |= bant[:-1]; b2[:-1] |= bant[1:]; b2[:, 1:] |= bant[:, :-1]; b2[:, :-1] |= bant[:, 1:]
+                bant = b2
+            fazla = np.where(bant, fazla, 0)
         rgb = rgb - np.stack([fazla, np.zeros_like(fazla), fazla], -1)
         alfa = alfa * (1 - np.clip((fazla - 40) / 60, 0, 1))
     out = np.dstack([rgb, al * alfa]).astype(np.uint8)
