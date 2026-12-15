@@ -2,6 +2,12 @@
  "ambar": {
   "aci": 1
  },
+ "ambar.koy": {
+  "aci": 1
+ },
+ "ambar.modern": {
+  "aci": 1
+ },
  "ev": {
   "aci": 1
  },
@@ -15,5 +21,14 @@
   "duz": 1,
   "k": 0.8,
   "dy": -8
+ },
+ "yem": {
+  "aci": 1
+ },
+ "yem.koy": {
+  "aci": 1
+ },
+ "yem.modern": {
+  "aci": 1
  }
 }
