@@ -11,8 +11,10 @@ Kullanım:  python3 araclar/gorsel.py            (gorsel/ham içindeki her şey)
 - img/<ad>.png yazılır, img/resimler.json güncellenir (önceden elle girilen k, dx, dy korunur).
 - img/kontrol.png: işlenen resimlerin damalı zemin üstünde toplu görünümü.
 - --aci: yapının duvar alt kenarlarını oyunun 2:1 izometrik açısına (26,6°) getirir. Görsel araçları bu açıyı
-  çoğu zaman tutturamıyor; resim ön köşeden ikiye ayrılır, her yarı dikey olarak kaydırılır (dikey çizgiler
-  dikey kalır). Bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
+  çoğu zaman tutturamıyor (duvarlar daha yatık çıkıyor). Alt kenarların eğimi ölçülür, resim yatayda daraltılır;
+  L biçimli yapılarda da çalışır, dikey çizgiler dikey kalır.
+- --duz: önden çizilmiş düz nesneyi (pano) oyunun çapraz eksenine yatırır.
+  İkisi de bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
 Gerekenler: Pillow, numpy.
 """
 import json, sys
@@ -56,45 +58,53 @@ def arka_sil(im):
     return Image.fromarray(out, 'RGBA')
 
 
-def aci_duzelt(im):
-    a = np.asarray(im).astype(np.float32)
-    al = a[..., 3] > 128
-    H, W = al.shape
-    alt = np.full(W, -1)
-    for x in range(W):
+def alt_profil(im):
+    al = np.asarray(im)[..., 3] > 128
+    alt = np.full(al.shape[1], -1)
+    for x in range(al.shape[1]):
         ys = np.nonzero(al[:, x])[0]
         if len(ys): alt[x] = ys[-1]
-    xs = np.nonzero(alt >= 0)[0]
-    if len(xs) < 20: return im, None
-    x0, x1 = xs[0], xs[-1]
-    xc = int(xs[np.argmax(alt[xs])])            # ön köşe: en alttaki nokta
-    def egim(yon):                               # ön köşeden dışarı yürü, ilk sıçramada (saçak) dur
-        q, x = [], xc
-        while 0 < x < W - 1 and alt[x] >= 0 and alt[x + yon] >= 0 and abs(int(alt[x + yon]) - int(alt[x])) <= 6:
-            x += yon; q.append(x)
-        q = np.array(q[len(q) // 12:])               # köşenin yuvarlak kısmını at
-        return abs(np.polyfit(q, alt[q], 1)[0]) if len(q) > 10 else 0.5
-    sl, sr = egim(-1), egim(1)
-    dl, dr = .5 - sl, .5 - sr                    # her iki yanda eklenecek eğim
-    yuk = int(max(dl * (xc - x0), dr * (x1 - xc), 0)) + 4
-    out = np.zeros((H + yuk, W, 4), np.float32)
+    return alt
+
+
+def aci_duzelt(im):
+    """Duvar alt kenarlarının eğimini ölçer (her yönde, L biçimli yapılarda da), resmi yatayda daraltıp
+    eğimi 0,5'e (2:1 izometrik) getirir."""
+    alt = alt_profil(im)
+    W, r = len(alt), 20
+    es = []
+    for x in range(r, W - r):
+        p = alt[x - r:x + r + 1]
+        if (p < 0).any() or np.abs(np.diff(p)).max() > 6: continue
+        e = abs(p[-1] - p[0]) / (2 * r)
+        if .15 < e < .9: es.append(e)
+    if len(es) < 20: return im, None
+    m = float(np.median(es))
+    yeni = max(1, round(im.width * m / .5))
+    return im.resize((yeni, im.height), Image.LANCZOS), round(m, 3)
+
+
+def duz_yatir(im):
+    """Önden çizilmiş düz nesneyi (pano gibi) oyunun x eksenine yatırır: sağa gidildikçe aşağı (eğim 0,5)."""
+    a = np.asarray(im).astype(np.float32)
+    H, W = a.shape[:2]
+    ek = int(W * .5) + 2
+    out = np.zeros((H + ek, W, 4), np.float32)
     for x in range(W):
-        k = dl * (xc - x) if x < xc else dr * (x - xc)   # ön köşeden uzaklaştıkça yukarı kaydır
-        y0 = yuk - k
-        i0 = int(np.floor(y0)); f = y0 - i0
-        col = a[:, x]
+        y0 = x * .5; i0 = int(y0); f = y0 - i0
         for i, w in ((i0, 1 - f), (i0 + 1, f)):
-            lo, hi = max(0, i), min(H + yuk, i + H)
-            if hi > lo: out[lo:hi, x] += col[lo - i:hi - i] * w
-    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
-    return img, (round(float(sl), 3), round(float(sr), 3))
+            out[i:i + H, x] += a[:, x] * w
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
 
 
-def isle(ad, yol, aci=False):
+def isle(ad, yol, aci=False, duz=False):
     im = arka_sil(Image.open(yol))
-    if aci:
+    if duz:
+        kutu = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+        im = duz_yatir(im.crop(kutu)); print('  düz nesne x eksenine yatırıldı')
+    elif aci:
         im, e = aci_duzelt(im)
-        print('  açı düzeltildi, eski eğimler (sol, sağ):', e, '-> 0.5')
+        print('  açı düzeltildi, ölçülen eğim:', e, '-> 0.5')
     kutu = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
     if not kutu:
         print('  boş resim, atlandı:', ad); return None
@@ -140,7 +150,8 @@ def main():
         print('işleniyor:', ad)
         e = man.get(ad, {})
         if aci: e['aci'] = 1
-        if isle(ad, hamlar[ad], bool(e.get('aci'))) is not None:
+        if '--duz' in sys.argv: e['duz'] = 1
+        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz'))) is not None:
             if 'k' not in e and ad in VARS_K:
                 e['k'] = VARS_K[ad]
             man[ad] = e

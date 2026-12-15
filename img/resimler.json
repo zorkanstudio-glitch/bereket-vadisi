@@ -1,5 +1,19 @@
 {
+ "ambar": {
+  "aci": 1
+ },
  "ev": {
   "aci": 1
+ },
+ "ev.koy": {
+  "aci": 1
+ },
+ "ev.modern": {
+  "aci": 1
+ },
+ "pano": {
+  "duz": 1,
+  "k": 0.8,
+  "dy": -8
  }
 }
