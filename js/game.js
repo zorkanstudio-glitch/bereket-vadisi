@@ -830,8 +830,12 @@ async function nPlan(){if(!LN)return;await nClear();if(nPerm!=='granted'&&(await
  try{await LN.schedule({notifications:evs.map(e=>({id:e.id,title:e.title,body:e.body,schedule:{at:new Date(e.at),allowWhileIdle:true},isExactNotification:false}))})}catch(e){}}
 if(LN){const CA=Capacitor.Plugins.App;if(CA){CA.addListener('pause',()=>{nPlan()});CA.addListener('resume',()=>{nClear()})}
  nCheck().then(p=>{if(p==='prompt'&&(NS.ready||NS.rot||NS.bld)&&!localStorage.getItem(NK+'-soruldu'))setTimeout(()=>{if(RM&&!Account.signedIn())return;try{localStorage.setItem(NK+'-soruldu','1')}catch(e){}nAsk()},4000)})}
+function loginWaysHTML(){if(!RM||!Account.signedIn||!Account.signedIn())return '';const g=Account.googleAvailable&&Account.googleAvailable(),em=feat.eposta||eStat&&eStat.linked;
+ const r=`${RM&&Account.googleAvailable&&Account.googleAvailable()?`<div class="row"><div class="nm">Google hesabı<small>${gStat&&gStat.linked?'Bağlı. Bu çiftliğe Google ile girebilirsin.':'Bağlarsan çiftlik adını ve şifreni unutsan da Google ile girersin.'}</small></div>${gStat&&gStat.linked?'<b>Bağlı ✓</b>':'<button class="btn" data-a="glink">Bağla</button>'}</div>`:''}
+${RM&&(feat.eposta||eStat&&eStat.linked)?`<div class="row"><div class="nm">E-posta<small>${eStat&&eStat.linked?'Bağlı. E-postan ve şifrenle girebilir, şifreni unutursan e-postayla yenileyebilirsin. Adresin sunucuda açık hâliyle saklanmaz.':'Bağlarsan çiftlik adını unutsan da e-postan ve şifrenle girersin; şifreni unutursan e-postayla yenilersin.'}</small></div>${eStat&&eStat.linked?'<b>Bağlı ✓</b>'+(feat.eposta?'<button class="btn g" data-a="elink">Değiştir</button>':'')+'<button class="btn g" data-a="eunlink">Kaldır</button>':'<button class="btn" data-a="elink">Bağla</button>'}</div>`:''}`;
+ return '<h2>Giriş yolları</h2>'+(g||em?r:'<p class="note">Google hesabı bağlama telefon uygulamasında çalışır.</p>')+'<p class="note">Çiftlik adın ve şifrenle girmeye her zaman devam edebilirsin.</p>'}
 function settingsHTML(){const sw=(k,t,d)=>`<label class="sw"><div class="nm">${t}<small>${d}</small></div><input type="checkbox" data-n="${k}"${NS[k]?' checked':''}${LN&&nPerm==='denied'?' disabled':''}></label>`;
- let h='<h1>Ayarlar</h1><h2>Bildirimler</h2>';
+ let h='<h1>Ayarlar</h1>'+loginWaysHTML()+'<h2>Bildirimler</h2>';
  if(!LN)h+='<p class="note">Bildirimler yalnızca telefon uygulamasında çalışır. Buradaki seçimler telefonda da geçerli olur.</p>';
  else if(nPerm==='denied')h+='<div class="warn">Bildirim izni kapalı. Açmak için telefonunun <b>Ayarlar → Uygulamalar → Bereket Vadisi → Bildirimler</b> bölümüne gir.</div>';
  else if(nPerm!=='granted')h+='<div class="row"><div class="nm">Bildirim izni<small>Bildirim gönderebilmemiz için telefonun izin vermesi gerekiyor.</small></div><button class="btn" data-a="nperm">İzin ver</button></div>';
@@ -849,12 +853,12 @@ function farmForget(f){try{localStorage.setItem(FL,JSON.stringify(farmsGet().fil
 /* Google ile giriş durumu (Hesabım bölümü için) */
 let gStat=null,gTok=null,eStat=null,eF=null,feat={};
 function ekeep(){if(sheet==='ekod'&&eF&&eF.sent){if($('#ecode'))eF.code=$('#ecode').value;if($('#rn1'))eF.nick={a:$('#rn1').value.trim(),b:$('#rn2').value.trim()};if($('#efarm'))eF.farm=$('#efarm').value}}
-function eStatLoad(){if(RM&&feat.eposta&&Account.signedIn())Account.emailStatus().then(st=>{eStat=st;if(tab==='arkadaslar')renderPage()})}
-if(RM&&Account.feats)Account.feats().then(f=>{feat=f||{};if(sheet==='giris'||sheet==='kurtar'){const v=['lfarm','lpw','kfarm','kw'].map(i=>$('#'+i)&&$('#'+i).value);renderSheet();['lfarm','lpw','kfarm','kw'].forEach((i,k)=>{if($('#'+i)&&v[k]!=null)$('#'+i).value=v[k]})}if(tab==='arkadaslar'){eStatLoad();renderPage()}});
+function eStatLoad(){if(RM&&feat.eposta&&Account.signedIn())Account.emailStatus().then(st=>{eStat=st;if(tab==='arkadaslar'||tab==='ayarlar')renderPage()})}
+if(RM&&Account.feats)Account.feats().then(f=>{feat=f||{};if(sheet==='giris'||sheet==='kurtar'){const v=['lfarm','lpw','kfarm','kw'].map(i=>$('#'+i)&&$('#'+i).value);renderSheet();['lfarm','lpw','kfarm','kw'].forEach((i,k)=>{if($('#'+i)&&v[k]!=null)$('#'+i).value=v[k]})}if(tab==='arkadaslar'||tab==='ayarlar'){eStatLoad();renderPage()}});
 const gCancelled=e=>/cancel|iptal|vazgeç|16|aborted/i.test(String(e&&(e.message||e.code)||''));
-function gStatLoad(){if(RM&&Account.googleAvailable&&Account.googleAvailable()&&Account.signedIn())Account.googleStatus().then(st=>{gStat=st;if(tab==='arkadaslar')renderPage()})}
+function gStatLoad(){if(RM&&Account.googleAvailable&&Account.googleAvailable()&&Account.signedIn())Account.googleStatus().then(st=>{gStat=st;if(tab==='arkadaslar'||tab==='ayarlar')renderPage()})}
 const TABS=['ciftlik','arkadaslar','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
-function showTab(n){if(!TABS.includes(n))n='ciftlik';if(n==='arkadaslar'&&!gStat)gStatLoad();if(n==='arkadaslar'&&!eStat)eStatLoad();if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
+function showTab(n){if(!TABS.includes(n))n='ciftlik';if((n==='arkadaslar'||n==='ayarlar')&&!gStat)gStatLoad();if((n==='arkadaslar'||n==='ayarlar')&&!eStat)eStatLoad();if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.tab===n;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.body.classList.toggle('onpage',n!=='ciftlik');$('#page').hidden=n==='ciftlik';
  if(n==='arkadaslar')refreshFriends();else if(n==='forum'){fview=null;if(!fsub&&Social.ready()){fsub=true;Social.forumSubscribe(l=>{forum=l;names(l.map(p=>p.u));if(tab==='forum')renderPage()})}renderPage()}else renderPage()}
@@ -955,8 +959,6 @@ function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
  if(tab==='arkadaslar'){h+='<h1>Arkadaşlarım</h1>'+friendsHTML()+`<h2>Hesabım</h2>
   <div class="row"><div class="nm">Takma adın<small>Arkadaşların ve forum bunu görür</small></div><b>${esc(myName())}</b><button class="btn g" data-a="rename">Değiştir</button></div>
   <div class="row"><div class="nm">Çiftlik adın<small>Girişte kullanırsın</small></div><b>${esc(S.farm||'—')}</b></div>
-  ${RM&&Account.googleAvailable&&Account.googleAvailable()?`<div class="row"><div class="nm">Google hesabı<small>${gStat&&gStat.linked?'Bağlı. Bu çiftliğe Google ile girebilirsin.':'Bağlarsan çiftlik adını ve şifreni unutsan da Google ile girersin.'}</small></div>${gStat&&gStat.linked?'<b>Bağlı ✓</b>':'<button class="btn" data-a="glink">Bağla</button>'}</div>`:''}
-  ${RM&&(feat.eposta||eStat&&eStat.linked)?`<div class="row"><div class="nm">E-posta<small>${eStat&&eStat.linked?'Bağlı. E-postan ve şifrenle girebilir, şifreni unutursan e-postayla yenileyebilirsin. Adresin sunucuda açık hâliyle saklanmaz.':'Bağlarsan çiftlik adını unutsan da e-postan ve şifrenle girersin; şifreni unutursan e-postayla yenilersin.'}</small></div>${eStat&&eStat.linked?'<b>Bağlı ✓</b>'+(feat.eposta?'<button class="btn g" data-a="elink">Değiştir</button>':'')+'<button class="btn g" data-a="eunlink">Kaldır</button>':'<button class="btn" data-a="elink">Bağla</button>'}</div>`:''}
   <div class="row"><div class="nm">Şifre<small>İstediğin zaman değiştirebilirsin</small></div><button class="btn g" data-a="pwopen">Değiştir</button></div>
   <div class="row"><div class="nm">Kurtarma kelimeleri<small>Kayıtta verilen 4 kelime. Değiştirilemez, bir daha gösterilmez.</small></div></div>
   <div class="row"><div class="nm">Çıkış yap<small>Bu cihazda bir dahaki girişte şifre sorulur</small></div><button class="btn r" data-a="logout">Çıkış yap</button></div>
