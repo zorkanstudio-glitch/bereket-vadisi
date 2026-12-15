@@ -205,6 +205,9 @@
       async profiles(ids) { const r = {}; if (!ids.length) return r; const rows = await api('players?select=id,name,farm,lv&id=in.(' + ids.map(encodeURIComponent).join(',') + ')');
         for (const x of rows || []) r[x.id] = { name: clean(x.name), farm: clean(x.farm), lv: x.lv }; return r; },
       async getFarm(id) { const r = await api('farms?select=snap&id=eq.' + encodeURIComponent(id)); return r && r[0] ? r[0].snap : null; },
+      /* Hediyeler: son günlerin gelen ve giden hediyeleri (yazma yalnızca act > gsend / gopen) */
+      async gifts(since) { const r = await api('gifts?select=id,from_id,to_id,day,opened,t&or=(to_id.eq.' + uid + ',from_id.eq.' + uid + ')&day=gte.' + encodeURIComponent(since) + '&order=t.desc&limit=300');
+        return (r || []).map(x => ({ id: +x.id, from: x.from_id, to: x.to_id, day: x.day, opened: !!x.opened, t: Date.parse(x.t) })); },
       sendRevive(owner, f, pt) { return wrap(api('revives', { method: 'POST', prefer: 'return=minimal', body: { to_id: owner, field: f, pt } })); },
       onRevives(cb) { poll(async () => { if (!uid) return; try {
         const r = await api('revives?select=from_id,field,pt,t&to_id=eq.' + uid + '&order=t.desc&limit=300');
