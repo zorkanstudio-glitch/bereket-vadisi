@@ -17,6 +17,21 @@
  "ev.modern": {
   "aci": 1
  },
+ "firin": {
+  "aci": 1
+ },
+ "firin.koy": {
+  "aci": 1
+ },
+ "firin.modern": {
+  "aci": 1
+ },
+ "mandira": {
+  "aci": 1
+ },
+ "mandira.koy": {
+  "aci": 1
+ },
  "pano": {
   "duz": 1,
   "k": 0.8,
