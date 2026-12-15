@@ -65,6 +65,9 @@
  "ikon_armut": {
   "delik": 1
  },
+ "ikon_atki": {
+  "delik": 1
+ },
  "ikon_aycicegi": {
   "delik": 1
  },
@@ -90,6 +93,9 @@
  "ikon_inekyemi": {
   "delik": 1
  },
+ "ikon_kazak": {
+  "delik": 1
+ },
  "ikon_kek": {
   "delik": 1
  },
@@ -105,6 +111,9 @@
  "ikon_nar": {
   "delik": 1
  },
+ "ikon_peynir": {
+  "delik": 1
+ },
  "ikon_portakal": {
   "delik": 1
  },
@@ -118,6 +127,9 @@
   "delik": 1
  },
  "ikon_tavukyemi": {
+  "delik": 1
+ },
+ "ikon_tereyagi": {
   "delik": 1
  },
  "ikon_yabanmersini": {
