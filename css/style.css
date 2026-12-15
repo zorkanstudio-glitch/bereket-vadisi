@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .tools button img{width:40px;height:40px}
 .tools button.on{border-color:var(--sun);background:#fff3c4;box-shadow:0 0 0 2px var(--wood),0 2px 0 #c58b12}
 .tools .car{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--wood);font-style:normal;font-size:11px;line-height:16px;text-align:center;color:var(--wood)}
-.zoom{position:fixed;right:10px;bottom:224px;display:flex;flex-direction:column;gap:8px}
+.zoom{position:fixed;right:10px;bottom:110px;display:flex;flex-direction:column;gap:8px}
 .banner{position:fixed;top:112px;left:10px;right:10px;margin:0 auto;width:fit-content;background:var(--paper);border:3px solid var(--wood);border-radius:16px;padding:6px 8px 6px 14px;display:none;align-items:center;gap:10px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.25);max-width:calc(100vw - 20px)}
 .banner.show{display:flex}
 .banner img{width:28px;height:28px}
@@ -104,7 +104,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .unl div{width:92px;font-weight:700;font-size:13px;line-height:1.1}
 .unl img{width:64px;height:56px;object-fit:contain;display:block;margin:0 auto 2px}
 p{margin:0 0 10px}
-@media(max-width:480px){.tools{grid-template-columns:repeat(3,50px);padding:6px;gap:5px}.tools button{width:50px;height:50px}.tools button svg{width:28px;height:28px}.tools button img{width:34px;height:34px}.zoom{bottom:290px}}
+@media(max-width:480px){.tools{grid-template-columns:repeat(3,50px);padding:6px;gap:5px}.tools button{width:50px;height:50px}.tools button svg{width:28px;height:28px}.tools button img{width:34px;height:34px}.zoom{bottom:180px}}
 @media(max-width:480px){.tools{bottom:calc(98px + env(safe-area-inset-bottom))}}
 @media(max-width:480px){.banner{top:154px}.toast{top:214px}.xpbar{width:60px}.pill{font-size:16px}.hud{gap:6px;padding:8px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -244,3 +244,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ach .pips i.on{background:var(--sun);color:#5a3a12;box-shadow:0 0 0 2px var(--wood)}
 .ach.done{border-color:var(--sun);background:#fff3c4}
 .ach img.ic{width:44px;height:44px;flex:none;object-fit:contain}
+
+/* Araç kutusu kapalıyken yalnızca seçili araç görünür; dokununca açılır, seçimden sonra yine kapanır */
+.tools{z-index:5}
+.tools.mini{grid-template-columns:58px}
+.tools.mini button:not(.on){display:none}
+.tools.mini:not(:has(button.on)) #b-hand{display:grid}
+.tools.mini::before{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--wood)}
+.tools.mini.alert::after{content:'';position:absolute;top:-5px;left:-5px;width:14px;height:14px;border-radius:50%;background:#e2483d;border:2px solid #fff}
+@media(max-width:480px){.tools.mini{grid-template-columns:50px}}

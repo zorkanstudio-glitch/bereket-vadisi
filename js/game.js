@@ -431,7 +431,7 @@ const giftCount=()=>(dailyNext().got?0:1)+Math.min(gInbox().length,Math.max(0,GF
 async function gLoad(){if(!RM0||!Social.ready()||!Social.gifts)return;gPull=Date.now();try{gRows=await Social.gifts(trDay(now()-GF().keepDays*864e5))}catch(e){}
  const ids=[...new Set(gRows.map(g=>g.from).concat(S.friends||[]))].filter(id=>!fcache[id]);if(ids.length)try{const pr=await Social.profiles(ids);for(const id in pr)fcache[id]=Object.assign(fcache[id]||{},pr[id])}catch(e){}
  if(sheet==='gifts')renderSheet()}
-function giftTick(){if(visit)return;{const n=achReady(),d=$('#achdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}}const n=giftCount(),d=$('#giftdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}
+function giftTick(){if(visit)return;{const n=achReady(),d=$('#achdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}$('.tools').classList.toggle('alert',!!(n||giftCount()))}const n=giftCount(),d=$('#giftdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}
  if(RM0&&Date.now()-gPull>60000)gLoad();
  const td=trDay();if(gAuto!==td&&!dailyNext().got&&!sheet&&!place&&!needStyle()&&S.intro&&(!RM0||gSynced)){gAuto=td;openGifts()}}
 function openGifts(){place=null;seed=null;mode='normal';updBanner();setBar();openSheet('gifts','Hediyeler');gLoad()}
@@ -641,6 +641,9 @@ $('#b-hand').onclick=()=>{place=null;seed=null;mode='normal';updBanner();setBar(
 $('#b-move').onclick=()=>{place=null;seed=null;mode='move';updBanner();setBar()};
 $('#b-del').onclick=()=>{place=null;seed=null;mode='del';updBanner();setBar()};
 $('#b-oto').onclick=()=>{if(!visit)openOto()};$('#b-gift').onclick=()=>{if(!visit)openGifts()};$('#b-ach').onclick=()=>{if(!visit)openAch()};
+{const TB=$('.tools');TB.classList.add('mini');
+ TB.addEventListener('click',e=>{if(!e.target.closest('button'))return;if(TB.classList.contains('mini')){e.stopImmediatePropagation();e.preventDefault();TB.classList.remove('mini');return}setTimeout(()=>TB.classList.add('mini'),0)},true);
+ document.addEventListener('pointerdown',e=>{if(!TB.contains(e.target))TB.classList.add('mini')},true)}
 $('#b-rot').onclick=()=>{place=null;seed=null;mode='rot';updBanner();setBar()};
 $('#b-seed').onclick=()=>{if(seed)return openSeeds(null);place=null;mode='normal';seed=curSeed();updBanner();setBar()};
 
