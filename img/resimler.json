@@ -80,6 +80,13 @@
  "ambar.modern": {
   "aci": 1
  },
+ "cali": {
+  "k": 0.7
+ },
+ "cicek": {
+  "bosluk": 1,
+  "k": 0.9
+ },
  "curuk": {
   "delik": 1
  },
@@ -113,6 +120,7 @@
  "firin.modern": {
   "aci": 1
  },
+ "havuz": {},
  "ikon_ahududu": {
   "delik": 1
  },
@@ -204,6 +212,15 @@
  "ikon_zeytin": {
   "delik": 1
  },
+ "kaya": {
+  "k": 0.7
+ },
+ "kervan": {
+  "delik": 1
+ },
+ "korkuluk": {
+  "k": 0.55
+ },
  "kumes": {
   "aci": 1,
   "delik": 1
@@ -215,6 +232,9 @@
  "kumes.modern": {
   "aci": 1,
   "delik": 1
+ },
+ "kuyu": {
+  "k": 0.75
  },
  "mandira": {
   "aci": 1
@@ -229,6 +249,9 @@
   "duz": 1,
   "k": 0.8,
   "dy": -8
+ },
+ "wtree": {
+  "k": 0.8
  },
  "yem": {
   "aci": 1
