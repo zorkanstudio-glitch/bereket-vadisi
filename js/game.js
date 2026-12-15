@@ -52,7 +52,7 @@ function fresh(){
  const add=(t_,x,y,ex)=>S.objs.push(Object.assign({id:S.nid++,t:t_,x,y},ex||{}));
  add('ev',14,13);add('ambar',18,13);add('pano',21,14);
  for(let i=0;i<6;i++)add('field',14+i%3,18+(i/3|0),{crop:'bugday',pt:t-CROPS.bugday.t*1000-(8+i)*1000});
- add('cicek',17,17);add('cicek',17,16);add('agac',13,17);
+ add('cicek',17,17);add('cicek',17,16);
  let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
  rebuild();
  for(let k=0;k<260;k++){const x=rnd()*W|0,y=rnd()*W|0;if(occ[y*W+x])continue;const own=owned(x,y);
@@ -132,8 +132,8 @@ function abuseHTML(){const a=actRoll(),d=idleDay(),left=Math.max(0,AB.prodMin-a.
  if(d>=AB.banDay)return`<div class="warn"><b>Canlandırma kapalı.</b> ${d-1} gündür üretim yapmadan yalnızca canlandırma yapıyorsun. ${need}</div>`;
  if(d>=AB.noRewardDay)return`<div class="warn"><b>Canlandırma ödülü yok.</b> ${d-1} gündür üretim yapmadan yalnızca canlandırma yapıyorsun; canlandırmalar arkadaşına yarar ama sana altın ve XP vermez. ${AB.banDay}. günde canlandırma tamamen kapanır. ${need}</div>`;
  if(a.s)return`<div class="note">${a.s} gündür üretim yapmadan canlandırma yapıyorsun. ${AB.noRewardDay}. günde canlandırma ödülü kesilir, ${AB.banDay}. günde canlandırma kapanır. ${need}</div>`;return''}
-function visitTap(px,py){const o=pick(px,py),isT=TREE(o);if(!o||(o.t!=='field'&&!isT))return toast('Ziyaret: '+visit.name+' — çürümüş ekin ya da meyve ara');const st=stageOf(o);
- if(st!==4)return toast(st===3?(isT?'Bu meyveler taze, çürümemiş':'Bu ekin taze, çürümemiş'):'Sadece çürümüş ekin ve meyveler canlandırılabilir');
+function visitTap(px,py){const o=pick(px,py);if(TREE(o))return toast(B[o.t].n+' — meyve ağaçları çürümez');if(!o||o.t!=='field')return toast('Ziyaret: '+visit.name+' — çürümüş ekin ara');const st=cropStage(o);
+ if(st!==4)return toast(st===3?'Bu ekin taze, çürümemiş':'Sadece çürümüş ekinler canlandırılabilir');
  if(reviveBanned())return toast('Canlandırma kapalı: '+(idleDay()-1)+' gündür üretmeden yalnızca canlandırma yapıyorsun. Kendi çiftliğinde üretim yap.');
  const k=o.id+':'+o.pt;if(visit.sent.has(k))return;visit.sent.add(k);const pt=o.pt;Social.sendRevive(visit.uid,o.id,pt).catch(e=>toast(e&&e.code?e.message:'Canlandırma gönderilemedi'));
  o.pt=now()-growOf(o);visit.rev++;noteRevive();const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-24,'Canlandı!','#9dff8a');updBanner()}
@@ -248,15 +248,15 @@ function plant(id,x,y,st){
 }
 const rotMs=c=>(CROPS[c].rot||CROPS[c].t)*1000;
 const cropStage=o=>{if(!o.crop)return -1;const g=CROPS[o.crop].t*1000,e=now()-o.pt;return e>=g+rotMs(o.crop)?4:e>=g?3:e>g*.66?2:e>g*.33?1:0};
-/* Meyve ağaçları (game_config > buildings, cat tree): pt'den ft saniye sonra meyve olgunlaşır, fr (yoksa ft) saniye taze kalır, sonra çürür */
-const TREE=o=>!!(o&&B[o.t]&&B[o.t].fruit),ftMs=o=>B[o.t].ft*1000,frMs=o=>(B[o.t].fr||B[o.t].ft)*1000;
-const treeStage=o=>{if(o.pt==null)return 0;const g=ftMs(o),e=now()-o.pt;return e>=g+frMs(o)?4:e>=g?3:e>g*.6?2:e>g*.25?1:0};
+/* Meyve ağaçları (game_config > buildings, cat tree): ömür boyu kalır. pt'den ft saniye sonra meyve olgunlaşır ve toplanana kadar bekler (çürümez).
+   Toplam ağaç hakkı: seviye - economy.treeFrom + 1 (5. seviyede 1, 6'da 2 ...) */
+const TREE=o=>!!(o&&B[o.t]&&B[o.t].fruit),ftMs=o=>B[o.t].ft*1000,treeFrom=()=>E.treeFrom||5,treeLim=l=>Math.max(0,l-treeFrom()+1);
+const treeStage=o=>{if(o.pt==null)return 0;const g=ftMs(o),e=now()-o.pt;return e>=g?3:e>g*.6?2:e>g*.25?1:0};
 const stageOf=o=>o.t==='field'?cropStage(o):TREE(o)?treeStage(o):-1,growOf=o=>o.t==='field'?CROPS[o.crop].t*1000:ftMs(o);
 function drawTree(o,t){const b=B[o.t],q=iso(o.x+.5,o.y+.5),st=o.pv?3:treeStage(o),cc=b.cc||'#4f9a3a',X=q[0],Y=q[1];
  ell(X,Y,17,7,0,'rgba(0,0,0,.18)');rr(X-3.5,Y-26,7,26,2,'#7a4a26');
  circ(X,Y-36,18,tint(cc,-.12));circ(X-10,Y-31,12,cc);circ(X+9,Y-42,11,tint(cc,.15));circ(X+10,Y-29,10,cc);circ(X-6,Y-46,9,tint(cc,.1));
  const F=[[-9,-36],[7,-31],[2,-46],[-3,-27],[11,-41],[-12,-44]];
- if(st===4){for(const[a,c]of F.slice(0,4))circ(X+a,Y+c,2.8,'#7a5a32');for(const[a,c]of[[-12,2],[9,4],[3,-3]])ell(X+a,Y+c,3.2,2,0,'#6b5536');return}
  if(st>=1)for(const[a,c]of F){if(st<3)circ(X+a,Y+c,st===1?1.6:2.3,'#a8d06a');else{circ(X+a,Y+c,3.4,b.fc,'rgba(0,0,0,.25)',.8);circ(X+a-1,Y+c-1,1,'rgba(255,255,255,.6)')}}
  if(st===3&&!o.pv){const s=(t/400+o.x*1.3+o.y)%6;if(s<1){const a=s*Math.PI;circ(X+12,Y-56-s*4,2.2*Math.sin(a)+.1,'#fff')}}}
 
@@ -387,7 +387,7 @@ function deliver(k){const od=S.orders[k];if(!canDeliver(od))return;act(()=>{for(
 
 /* ---------- yerleştirme ---------- */
 function canPlace(t,x,y,ignore,r){const b=r?{...B[t],w:B[t].h,h:B[t].w}:B[t];if(MINI(t)){if(!owned(x,y))return false;const o=at(x,y);if(o&&o!==ignore&&!MINI(o.t))return false;return freeSlot(x,y,ignore)>=0}for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const X=x+i,Y=y+j;if(!owned(X,Y))return false;const o=at(X,Y);if(o&&o!==ignore)return false;if(i&&fset.has('b:'+X+':'+Y))return false;if(j&&fset.has('a:'+X+':'+Y))return false}return true}
-function buyInfo(t){const b=B[t];if(t==='field'){const n=count('field');return{c:fieldCost(n),lim:maxFields(S.lv),n}}return{c:b.c,lim:b.max||99,n:count(t)}}
+function buyInfo(t){const b=B[t];if(t==='field'){const n=count('field');return{c:fieldCost(n),lim:maxFields(S.lv),n}}if(b.cat==='tree'){const n=S.objs.filter(TREE).length;return{c:b.c,lim:treeLim(S.lv),n}}return{c:b.c,lim:b.max||99,n:count(t)}}
 const isF=()=>place&&(place.kind==='fence'||place.kind==='fencemove');
 function vertexAt(px,py){const[wx,wy]=toWorld(px,py);const a=wy/(TH/2),b=wx/(TW/2);return[Math.round((a+b)/2),Math.round((a-b)/2)]}
 function lineEdges(v0,v1){const out=[],dx=v1[0]-v0[0],dy=v1[1]-v0[1];
@@ -401,7 +401,7 @@ function moveFence(px,py){const e=edgeAt(px,py);if(e.k===place.k){place=null;upd
 function placeFence(px,py){const e=edgeAt(px,py);if(fset.has(e.k))return toast('Burada zaten çit var');if(!edgeOK(e))return toast(edgeTiles(e).some(([x,y])=>owned(x,y))?'Binanın içinden çit geçemez':'Bu arazi henüz senin değil');
  if(S.coins<B.cit.c)return toast('Yeterli altın yok');act(()=>money(-B.cit.c,'Çit','box'));srv({op:'fence',k:e.k});S.fences.push(e.k);rebuild();const m=edgePts(e);floatTxt((m[0][0]+m[1][0])/2,(m[0][1]+m[1][1])/2-14,'-'+B.cit.c,'#ffc93c');save();hud();updBanner()}
 function startPlace(p){place=p;mode='normal';seed=null;closeSheet();hover=tileAt(vw/2,vh/2);updBanner();setBar()}
-function updBanner(){const bn=$('#banner');$('#bnrep').hidden=!visit;if(visit){bn.classList.add('show');$('#bnimg').src=prev.field;$('#bntxt').textContent='Ziyaret: '+visit.name+' — çürümüş ekin ve meyvelere dokun'+(visit.rev?' ('+visit.rev+')':'');$('#bnx').textContent='Eve dön'}
+function updBanner(){const bn=$('#banner');$('#bnrep').hidden=!visit;if(visit){bn.classList.add('show');$('#bnimg').src=prev.field;$('#bntxt').textContent='Ziyaret: '+visit.name+' — çürümüş ekinlere dokun'+(visit.rev?' ('+visit.rev+')':'');$('#bnx').textContent='Eve dön'}
  else if(place&&place.kind==='fencemove'){bn.classList.add('show');$('#bnimg').src=prev.cit;$('#bntxt').textContent='Çit — yeni kenarına dokun';$('#bnx').textContent='İptal'}
  else if(place&&place.kind==='fence'){bn.classList.add('show');$('#bnimg').src=prev.cit;$('#bntxt').textContent='Çit — kenara dokun ya da sürükleyip uzat (5 altın, toplam '+S.fences.length+')';$('#bnx').textContent='Bitti'}
  else if(place){bn.classList.add('show');$('#bnimg').src=place.kind==='move'?iconURL.box:prev[place.t];
@@ -418,7 +418,7 @@ function rotate(o){const b=B[o.t];if(b.wild)return toast('Bunu döndüremezsin, 
 function tryPlace(x,y){
  if(place.kind==='move'){const o=place.obj;if(!canPlace(o.t,x,y,o,o.r))return toast('Buraya sığmıyor');srv({op:'move',id:o.id,x,y});if(MINI(o.t))o.s=freeSlot(x,y,o);o.x=x;o.y=y;rebuild();place=null;mode='move';save();updBanner();setBar();return}
  const t=place.t,b=B[t],bi=buyInfo(t);
- if(bi.n>=bi.lim){toast(t==='field'?'Tarla sınırına ulaştın — seviye atla':'Bundan en fazla '+bi.lim+' tane');place=null;updBanner();return}
+ if(bi.n>=bi.lim){toast(t==='field'?'Tarla sınırına ulaştın — seviye atla':b.cat==='tree'?'Ağaç hakkın doldu ('+bi.lim+') — her seviye 1 ağaç hakkı daha verir':'Bundan en fazla '+bi.lim+' tane');place=null;updBanner();return}
  if(S.coins<bi.c)return toast('Yeterli altın yok');
  if(!canPlace(t,x,y))return toast(owned(x,y)?'Burası dolu':'Bu arazi henüz senin değil');
  act(()=>{money(-bi.c,b.n+' satın alındı','box');if(b.xp)addXP(b.xp)});srv({op:'buy',t,x,y});const o={id:S.nid++,t,x,y};if(MINI(t))o.s=freeSlot(x,y);if(b.R_){o.jobs=[];o.done=[]}if(t==='field')o.crop=null;if(b.fruit)o.pt=now();S.objs.push(o);rebuild();
@@ -440,15 +440,14 @@ function tap(px,py){if(visit)return visitTap(px,py);const[tx,ty]=tileAt(px,py);
  if(mode==='move'){if(!o)return;if(B[o.t].wild)return toast('Bunu taşıyamazsın, temizleyebilirsin');place={kind:'move',obj:o,t:o.t};updBanner();return}
  if(mode==='del'){if(!o)return;const b=B[o.t];
   if(o.t==='field'){if(o.crop)return toast('Önce hasat et');return ask('Tarlayı kaldır?','Bu tarla silinecek.',()=>{srv({op:'del',id:o.id});S.objs=S.objs.filter(q=>q!==o);rebuild();save();hud()})}
-  if(b.cat==='dec'||b.cat==='tree'){const r=Math.floor(b.c/2);return ask(b.n+' kaldırılsın mı?','Geri ödeme: '+r+' altın',()=>{srv({op:'del',id:o.id});S.objs=S.objs.filter(q=>q!==o);act(()=>money(r,b.n+' kaldırıldı (iade)','box'));rebuild();save();hud()})}
+  if(b.cat==='dec'||b.cat==='tree'||o.t==='agac'){const r=Math.floor(b.c/2);return ask(b.n+' kaldırılsın mı?','Geri ödeme: '+r+' altın',()=>{srv({op:'del',id:o.id});S.objs=S.objs.filter(q=>q!==o);act(()=>money(r,b.n+' kaldırıldı (iade)','box'));rebuild();save();hud()})}
   return toast(b.wild?'Normal modda dokunarak temizleyebilirsin':'Binalar kaldırılamaz, taşıyabilirsin')}
  if(!o){if(!owned(tx,ty)&&tx>=0&&ty>=0&&tx<W&&ty<W)toast('Bu arazi henüz senin değil — Market › Arazi');return}
  const b=B[o.t];
  if(o.t==='field'){const st=cropStage(o);if(st===3)return harvest(o)&&save();
   if(st===4)return ask(ITEMS[o.crop].n+' çürüdü','Arkadaşların çiftliğini ziyaret edip bu ekini canlandırabilir. Temizlersen ekin gider ve tarla boşalır.',()=>{o.crop=null;delete o.pt;srv({op:'clean',id:o.id});save()},'Temizle');if(st<0){if(seed){plantAt(o,seed)&&save();return}return openSeeds(o)}
   const i=cropInfo(o);return toast(i.n+' — '+i.t)}
- if(TREE(o)){const st=treeStage(o),fn=ITEMS[b.fruit].n;if(st===3)return pickFruit(o)&&save();
-  if(st===4)return ask(fn+' çürüdü','Arkadaşların çiftliğini ziyaret edip bu meyveleri canlandırabilir. Temizlersen çürük meyveler gider ve ağaç yeniden meyve vermeye başlar.',()=>{o.pt=now();srv({op:'tclean',id:o.id});save()},'Temizle');
+ if(TREE(o)){const st=treeStage(o);if(st===3)return pickFruit(o)&&save();
   return toast(b.n+' — '+cropInfo(o).t)}
  if(b.wild){if(!owned(o.x,o.y))return toast('Önce bu araziyi satın al');return ask(b.n+' temizlensin mi?','Bedel: '+b.clr+' altın, +'+b.xp+' XP',()=>{if(S.coins<b.clr)return toast('Yeterli altın yok');act(()=>{money(-b.clr,b.n+' temizlendi','box');addXP(b.xp)});srv({op:'clear',id:o.id});S.objs=S.objs.filter(q=>q!==o);rebuild();save();hud()})}
  if(o.t==='ambar')return openStore();
@@ -492,8 +491,7 @@ function fmt(s){s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),h=Math.f
 /* Ekin üstüne gelince küçük süre balonu (fare). Dokunmatikte dokunma mesajı aynı bilgiyi verir. */
 let tipObj=null,tipPt=null;const tipEl=$('#tip');
 function cropInfo(o){if(TREE(o)){const b=B[o.t],st=treeStage(o),g=ftMs(o),e=now()-o.pt,n=b.n;
-  if(st===4)return{n,t:visit?'Meyveler çürüdü — dokun, canlandır':'Meyveler çürüdü',c:'rot',p:1};
-  if(st===3)return{n,t:'Toplamaya hazır · '+fmt((g+frMs(o)-e)/1000)+' sonra çürür',c:'ripe',p:1};
+  if(st===3)return{n,t:'Meyve toplamaya hazır',c:'ripe',p:1};
   return{n,t:'Meyve: '+fmt((g-e)/1000)+' kaldı',c:'',p:Math.max(0,Math.min(1,e/g))}}
  const cr=CROPS[o.crop],st=cropStage(o),g=cr.t*1000,e=now()-o.pt,n=ITEMS[o.crop].n;
  if(st===4)return{n,t:visit?'Çürüdü — dokun, canlandır':'Çürüdü',c:'rot',p:1};
@@ -534,7 +532,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    h+=`<div class="grid">${EXP.filter(e=>e.s<=S.size||mkVis(e.lv)).map(e=>{const own=e.s<=S.size,isN=nx===e,lock=e.lv>S.lv;return`<div class="card ${lock&&!own?'lock':''}"><img class="pv" src="${iconURL.box}" alt=""><h3>${e.s}×${e.s}</h3><small>${own?'Satın alındı':'Seviye '+e.lv}</small>${own?'':`<span class="price">${img('coin')}${e.c.toLocaleString('tr-TR')}</span><button class="btn y" data-a="exp" ${!isN||lock||S.coins<e.c?'disabled':''}>${lock?'Kilitli':isN?'Genişlet':'Sırada değil'}</button>`}</div>`}).join('')}</div>`;
    h+=`<p class="sub" style="margin-top:14px">Ambar kapasitesi: ${S.cap}</p><div class="grid"><div class="card"><img class="pv" src="${prev.ambar}" alt=""><h3>Ambarı büyüt</h3><small>+${E.capStep} kapasite</small><span class="price">${img('coin')}${upCost(S.ups)}</span><button class="btn y" data-a="upst" ${S.coins<upCost(S.ups)?'disabled':''}>Büyüt</button></div></div>`}
   else{const list=Object.keys(B).filter(k=>B[k].cat===mtab&&mkVis(B[k].lv));
-   if(!list.length){const nl=Math.min(...Object.keys(B).filter(k=>B[k].cat===mtab).map(k=>B[k].lv||0));h+=`<p class="sub">${isFinite(nl)?'Bu bölümdeki ilk yapı Seviye '+lvDe(nl)+" açılır. Market, açık olanları ve bir üst seviyede açılacakları gösterir.":'Bu bölümde henüz bir şey yok.'}</p>`}h+=mtab==='farm'?`<p class="sub">Tarla sayısı seviyene göre sınırlıdır: şu an en fazla ${maxFields(S.lv)}${nextFieldLv()?` · Seviye ${lvDe(nextFieldLv())} +${maxFields(nextFieldLv())-maxFields(S.lv)} tarla hakkı daha`:''}.</p>`:'';
+   if(!list.length){const nl=Math.min(...Object.keys(B).filter(k=>B[k].cat===mtab).map(k=>B[k].lv||0));h+=`<p class="sub">${isFinite(nl)?'Bu bölümdeki ilk yapı Seviye '+lvDe(nl)+" açılır. Market, açık olanları ve bir üst seviyede açılacakları gösterir.":'Bu bölümde henüz bir şey yok.'}</p>`}h+=mtab==='tree'&&S.lv>=treeFrom()?`<p class="sub">Ağaç hakkın: ${S.objs.filter(TREE).length} / ${treeLim(S.lv)}. Her seviyede 1 ağaç hakkı daha kazanırsın. Ağaçlar ömür boyu kalır; meyveler çürümez, toplayana kadar bekler.</p>`:'';h+=mtab==='farm'?`<p class="sub">Tarla sayısı seviyene göre sınırlıdır: şu an en fazla ${maxFields(S.lv)}${nextFieldLv()?` · Seviye ${lvDe(nextFieldLv())} +${maxFields(nextFieldLv())-maxFields(S.lv)} tarla hakkı daha`:''}.</p>`:'';
    h+=`<div class="grid">${list.map(k=>{const b=B[k],bi=buyInfo(k),lock=b.lv>S.lv,full=bi.n>=bi.lim;return`<div class="card ${lock?'lock':''}"><img class="pv" src="${prev[k]}" alt=""><h3>${b.n}</h3><small>${lock?'Seviye '+b.lv:b.d||(b.xp?'+'+b.xp+' XP':'Süs')}</small><span class="price">${img('coin')}${bi.c}</span>${bi.lim<99?`<small>${bi.n}/${bi.lim}</small>`:''}<button class="btn" data-a="buy" data-k="${k}" ${lock||full||S.coins<bi.c?'disabled':''}>${lock?'Kilitli':full?'Sınırda':'Al'}</button></div>`}).join('')}</div>`;
    if(mtab==='farm'){h+=`<p class="sub" style="margin-top:14px">Tohumlar — boş tarlaya dokunarak ekilir</p><div class="grid">${Object.keys(CROPS).filter(k=>mkVis(CROPS[k].lv)).map(k=>{const c=CROPS[k];return`<div class="card ${c.lv>S.lv?'lock':''}">${img(k,'pv')}<h3>${ITEMS[k].n}</h3><small>${c.lv>S.lv?'Seviye '+c.lv:fmt(c.t)+' · değeri '+ITEMS[k].p}</small><span class="price">${img('coin')}${c.c}</span></div>`}).join('')}</div>`}}}
  else if(sheet==='store'){const it=invTotal();h+=`<div class="cap"><i style="width:${Math.min(100,it/S.cap*100)}%"></i></div><p class="sub">${it} / ${S.cap} dolu · <button class="btn y" data-a="upst" ${S.coins<upCost(S.ups)?'disabled':''}>Büyüt (+${E.capStep}) · ${upCost(S.ups)} altın</button></p>`;
@@ -611,7 +609,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Ek ve hasat et:</b> Boş tarlaya dokun, tohum seç. Ekinler olgunlaşınca dokun ya da parmağını sürükleyerek topla. Ürünler ambara gider.</p>
   <p><b>Üret:</b> Marketten yem fabrikası, kümes, fırın gibi binalar al. Binaya dokun, tarif seç. Hazır olunca üstünde balon çıkar, dokunup topla.</p>
   <p><b>Kazan:</b> Sipariş panosundaki siparişleri teslim et ya da ürünlerini Pazar yerinde öbür oyunculara sat. Pazarda fiyatı sen koyarsın (en az tohum fiyatı); ${MK.hours} saatte satılmayan ürünü tüccar düşük fiyattan alır. XP topladıkça seviye atlarsın.</p>
-  <p><b>Meyve ağaçları:</b> 5. seviyeden başlayarak her 5 seviyede yeni bir ağaç açılır (Market › Ağaçlar). Ağaç bir kez alınır ve düzenli aralıklarla meyve verir; olgunlaşan meyveyi dokunarak topla. Toplamazsan meyveler çürür, arkadaşların canlandırabilir.</p>
+  <p><b>Meyve ağaçları:</b> 5. seviyeden başlayarak her 5 seviyede yeni bir ağaç türü açılır (Market › Ağaçlar). 5. seviyede 1 ağaç hakkın olur, sonra her seviyede 1 hak daha. Ağaç bir kez dikilir ve ömür boyu kalır; düzenli aralıklarla meyve verir. Meyveler çürümez, sen toplayana kadar ağaçta bekler.</p>
   <p><b>Büyü:</b> Tarla sayısı, binalar ve arazi seviyeye bağlıdır. Marketin Arazi sekmesinden çiftliğini genişlet, ağaç ve kayaları temizle.</p>
   <p><b>Çürüme:</b> Olgunlaşan ekin, yetişme süresi kadar taze kalır, sonra çürür. Arkadaşların çiftliğini ziyaret edip çürümüş ekinini canlandırabilir; sen de onlarınkini.</p>
   <p><b>Adil oyun:</b> Kendi çiftliğinde hiç üretmeden her gün yalnızca canlandırma yapan oyuncunun ${AB.noRewardDay}. günde canlandırma ödülü kesilir, ${AB.banDay}. günde canlandırması kapanır. Bir günde ${AB.prodMin} üretim (hasat, bina ürünü, sipariş) yapınca sayaç sıfırlanır.</p>
@@ -642,7 +640,7 @@ function friendsHTML(){let h='';if(!Social.ready())h+='<p>Arkadaşlık için çe
   h+=S.friends.length?S.friends.map(id=>{const f=fcache[id]||{};return`<div class="row"><img class="ic" src="${prev.field}" alt=""><div class="nm">${esc(f.name||'…')}<small>${f.lv?'Seviye '+(+f.lv):''}${f.rot!=null?' · '+(f.rot?f.rot+' çürümüş ekin':'çürümüş ekin yok'):''}</small></div><button class="btn${f.rot?' y':''}" data-a="visit" data-k="${esc(id)}">Ziyaret et</button><button class="btn g" data-a="unfriend" data-k="${esc(id)}" aria-label="Arkadaşı sil">Sil</button></div>`}).join(''):'<p style="margin-top:10px">Henüz arkadaşın yok. Kod üretip arkadaşına ver ya da onun kodunu gir.</p>'};return h}
 async function refreshFriends(){renderPage();if(!Social.ready())return;S.friends=S.friends||[];const ids=S.friends.slice();if(!ids.length)return;
  const ps=await Social.profiles(ids).catch(()=>({}));for(const id of ids)fcache[id]=Object.assign(fcache[id]||{},ps[id]||{});renderPage();
- await Promise.all(ids.map(async id=>{try{const f=await Social.getFarm(id);if(!f)return;let n=0;for(const o of f.objs||[])if(o&&((o.t==='field'&&o.crop&&CROPS[o.crop]&&cropStage(o)===4)||(TREE(o)&&o.pt!=null&&treeStage(o)===4)))n++;fcache[id].rot=n}catch(e){}}));if(tab==='arkadaslar')renderPage()}
+ await Promise.all(ids.map(async id=>{try{const f=await Social.getFarm(id);if(!f)return;let n=0;for(const o of f.objs||[])if(o&&((o.t==='field'&&o.crop&&CROPS[o.crop]&&cropStage(o)===4)))n++;fcache[id].rot=n}catch(e){}}));if(tab==='arkadaslar')renderPage()}
 /* ---------- üst sekmeler ve sayfalar ---------- */
 /* Şikâyet ve engelleme (Google Play kullanıcı içeriği kuralı) */
 let blk=new Set(),repT=null;
@@ -663,7 +661,7 @@ async function nAsk(){if(!LN)return null;try{nPerm=(await LN.requestPermissions(
 function nEvents(st,n){const ev=[];
  for(const o of st.objs||[]){if(o.t==='field'&&o.crop&&CROPS[o.crop]){const ready=o.pt+CROPS[o.crop].t*1000,warn=ready+rotMs(o.crop)-ROTWARN;
    if(NS.ready&&ready>n)ev.push({k:'ready',t:ready,i:o.crop,q:1});if(NS.rot&&warn>n)ev.push({k:'rot',t:warn,i:o.crop,q:1})}
-  if(TREE(o)&&o.pt!=null){const b=B[o.t],ready=o.pt+ftMs(o),warn=ready+frMs(o)-ROTWARN;if(NS.ready&&ready>n)ev.push({k:'ready',t:ready,i:b.fruit,q:b.fq||1});if(NS.rot&&warn>n)ev.push({k:'rot',t:warn,i:b.fruit,q:b.fq||1})}
+  if(TREE(o)&&o.pt!=null){const b=B[o.t],ready=o.pt+ftMs(o);if(NS.ready&&ready>n)ev.push({k:'ready',t:ready,i:b.fruit,q:b.fq||1})}
   if(NS.bld&&o.jobs&&B[o.t])for(const j of o.jobs)if(j.end>n)ev.push({k:'bld',t:j.end,i:j.o,q:j.q,b:B[o.t].n})}
  ev.sort((a,b)=>a.t-b.t);const out=[];
  for(const e of ev){const g=out.find(x=>x.k===e.k&&e.t-x.t0<=5*60000);if(g){g.t=e.k==='rot'?g.t:e.t;g.m[e.i]=(g.m[e.i]||0)+e.q;if(e.b)g.b.add(e.b)}else out.push({k:e.k,t0:e.t,t:e.t,m:{[e.i]:e.q},b:new Set(e.b?[e.b]:[])})}
@@ -862,7 +860,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
 function ask(t,msg,cb,ok){askCb={msg,cb,ok:ok||'Evet'};openSheet('ask',t)}
 function levelUp(){const L=S.lv,u=[];for(const k in CROPS)if(CROPS[k].lv===L)u.push([iconURL[k],ITEMS[k].n]);for(const k in B)if(B[k].lv===L&&B[k].cat)u.push([prev[k],B[k].n]);
  for(const k in B)if(B[k].R_)for(const r of B[k].R_)if(r.lv===L&&r.lv!==B[k].lv)u.push([iconURL[r.o],ITEMS[r.o].n]);for(const e of EXP)if(e.lv===L)u.push([iconURL.box,'Arazi '+e.s+'×'+e.s]);
- if(maxFields(L)>maxFields(L-1))u.push([prev.field,'+'+(maxFields(L)-maxFields(L-1))+' tarla hakkı']);
+ if(maxFields(L)>maxFields(L-1))u.push([prev.field,'+'+(maxFields(L)-maxFields(L-1))+' tarla hakkı']);if(L>=treeFrom()&&prev.ag_elma)u.push([prev.ag_elma,'+1 ağaç hakkı']);
  askCb={html:`<div class="lvup"><div class="big">Seviye ${L}</div><p>Tebrikler! +${lvRow(L).coins} altın ödül.</p>${u.length?'<p class="sub">Yeni açılanlar</p>':''}<div class="unl">${u.map(([s,n])=>`<div><img src="${s}" alt="">${n}</div>`).join('')}</div><button class="btn y" data-a="close">Harika!</button></div>`};openSheet('lvup','Seviye atladın!');save()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,k=t.dataset.k;
  if(a==='close')return closeSheet();
