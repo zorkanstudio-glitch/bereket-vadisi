@@ -8,6 +8,15 @@
  "ambar.modern": {
   "aci": 1
  },
+ "dokuma": {
+  "aci": 1
+ },
+ "dokuma.koy": {
+  "aci": 1
+ },
+ "dokuma.modern": {
+  "aci": 1
+ },
  "ev": {
   "aci": 1
  },
@@ -26,10 +35,17 @@
  "firin.modern": {
   "aci": 1
  },
+ "kumes": {
+  "aci": 1,
+  "delik": 1
+ },
  "mandira": {
   "aci": 1
  },
  "mandira.koy": {
+  "aci": 1
+ },
+ "mandira.modern": {
   "aci": 1
  },
  "pano": {

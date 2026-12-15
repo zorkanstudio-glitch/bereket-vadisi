@@ -14,7 +14,8 @@ Kullanım:  python3 araclar/gorsel.py            (gorsel/ham içindeki her şey)
   çoğu zaman tutturamıyor (duvarlar daha yatık çıkıyor). Alt kenarların eğimi ölçülür, resim yatayda daraltılır;
   L biçimli yapılarda da çalışır, dikey çizgiler dikey kalır.
 - --duz: önden çizilmiş düz nesneyi (pano) oyunun çapraz eksenine yatırır.
-  İkisi de bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
+- --delik: çit tahtaları arası gibi nesnenin içinde kapalı kalan arka plan boşluklarını da siler (ağıllar, kümesler).
+  Bunlar bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
 Gerekenler: Pillow, numpy.
 """
 import json, sys
@@ -29,7 +30,7 @@ UZ = ('.png', '.jpg', '.jpeg', '.webp')
 VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9}
 
 
-def arka_sil(im):
+def arka_sil(im, delik=False):
     a = np.asarray(im.convert('RGBA')).astype(np.float32)
     rgb, al = a[..., :3], a[..., 3]
     kenar = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
@@ -42,6 +43,8 @@ def arka_sil(im):
     # kenardan bağlantılı bölge (yalnızca arka plan; nesnenin içindeki benzer renkler kalır)
     bag = np.zeros_like(gevsek)
     bag[0], bag[-1], bag[:, 0], bag[:, -1] = gevsek[0], gevsek[-1], gevsek[:, 0], gevsek[:, -1]
+    if delik:  # kapalı boşluklar (çit tahtaları arası): arka plan rengine çok yakın her nokta da başlangıç olur
+        bag |= d < 25
     while True:
         y = bag.copy()
         y[1:] |= bag[:-1]; y[:-1] |= bag[1:]; y[:, 1:] |= bag[:, :-1]; y[:, :-1] |= bag[:, 1:]
@@ -97,8 +100,8 @@ def duz_yatir(im):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
 
 
-def isle(ad, yol, aci=False, duz=False):
-    im = arka_sil(Image.open(yol))
+def isle(ad, yol, aci=False, duz=False, delik=False):
+    im = arka_sil(Image.open(yol), delik)
     if duz:
         kutu = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
         im = duz_yatir(im.crop(kutu)); print('  düz nesne x eksenine yatırıldı')
@@ -151,7 +154,8 @@ def main():
         e = man.get(ad, {})
         if aci: e['aci'] = 1
         if '--duz' in sys.argv: e['duz'] = 1
-        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz'))) is not None:
+        if '--delik' in sys.argv: e['delik'] = 1
+        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), bool(e.get('delik'))) is not None:
             if 'k' not in e and ad in VARS_K:
                 e['k'] = VARS_K[ad]
             man[ad] = e
