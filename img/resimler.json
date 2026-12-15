@@ -75,6 +75,9 @@
   "delik": 1
  },
  "ikon_cilek": {},
+ "ikon_ekmek": {
+  "delik": 1
+ },
  "ikon_elma": {
   "delik": 1
  },
@@ -87,10 +90,16 @@
  "ikon_inekyemi": {
   "delik": 1
  },
+ "ikon_kek": {
+  "delik": 1
+ },
  "ikon_kiraz": {
   "delik": 1
  },
  "ikon_koyunyemi": {
+  "delik": 1
+ },
+ "ikon_misirekmegi": {
   "delik": 1
  },
  "ikon_nar": {
@@ -105,6 +114,9 @@
  "ikon_soya": {
   "delik": 1
  },
+ "ikon_sut": {
+  "delik": 1
+ },
  "ikon_tavukyemi": {
   "delik": 1
  },
@@ -112,6 +124,9 @@
   "delik": 1
  },
  "ikon_yumurta": {
+  "delik": 1
+ },
+ "ikon_yun": {
   "delik": 1
  },
  "ikon_zeytin": {
