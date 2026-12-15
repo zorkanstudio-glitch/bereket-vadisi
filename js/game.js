@@ -31,7 +31,7 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş'};
+const REJ={kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',tamam:'Bu başarımı tamamladın'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
@@ -40,7 +40,7 @@ function srvSync(r,t0){if(!r)return;const t1=Date.now();SKEW=r.t-(t0+t1)/2;lastR
  if(mr)toast(REJ[mr.why]||'Pazar işlemi yapılamadı');
  else if(r.rej&&r.rej.length){console.warn('Sunucu bazı işlemleri kabul etmedi',r.rej);if(r.rej.some(x=>/ambar|altin|olmadi|curudu|seviye|yok|yer|sinir/.test(x.why)))toast('Bazı işlemler sunucuda geçersiz sayıldı; çiftliğin sunucudaki hâline döndü')}
  if(SQ.length||visit)return;
- S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('kervan' in r)S.kervan=r.kervan||null;if('bv' in r)S.bv=+r.bv||0;if('daily' in r){S.daily=r.daily||null;gSynced=true}if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
+ S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('kervan' in r)S.kervan=r.kervan||null;if('bv' in r)S.bv=+r.bv||0;if('daily' in r){S.daily=r.daily||null;gSynced=true}if(r.stats)S.stats=r.stats;if(r.ach)S.ach=r.ach;if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
  if(r.objs){/* yerleşimin tek sahibi veritabanı: nesneler, çitler, arazi ve ambar sunucudan */
   S.objs=r.objs;S.fences=r.fences||[];S.size=+r.size||S.size;S.cap=+r.cap||S.cap;S.ups=+r.ups||0;if(r.nid)S.nid=+r.nid;
   const byId=id=>S.objs.find(o=>o.id===id);if(place&&place.obj)place.obj=byId(place.obj.id)||(place=null,null);if(curB)curB=byId(curB.id)||curB;if(typeof rebuild==='function')rebuild()}
@@ -411,7 +411,7 @@ function queueJob(o,ri){const b=B[o.t],r=b.R_[ri];if(r.lv>S.lv)return toast('Sev
  if(o.jobs.length+o.done.length>=3)return toast('Sıra dolu — önce ürünleri topla');
  for(const k in r.i)if(have(k)<r.i[k])return toast(ITEMS[k].n+' yetmiyor');
  act(()=>{for(const k in r.i)give(k,-r.i[k])});srv({op:'make',id:o.id,r:ri});const st=Math.max(now(),o.jobs.length?o.jobs[o.jobs.length-1].end:now());o.jobs.push({o:r.o,q:r.q,xp:r.xp,st,end:st+r.t*1000});save();hud();renderSheet()}
-function collect(o){let got=0;inAct++;try{while(o.done&&o.done.length){const d=o.done[0];if(invTotal()+d.q>S.cap){toast('Ambar dolu! Marketten genişlet');break}give(d.i,d.q);addXP(d.xp);const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);floatTxt(c[0],c[1]-60-got*18,'+'+d.q+' '+ITEMS[d.i].n,'#fff');o.done.shift();got++}}finally{inAct--}if(got){srv({op:'collect',id:o.id});noteProd(got,true);save();hud()}return got}
+function collect(o){let got=0;inAct++;try{while(o.done&&o.done.length){const d=o.done[0];if(invTotal()+d.q>S.cap){toast('Ambar dolu! Marketten genişlet');break}give(d.i,d.q);stat('p_'+d.i,d.q);addXP(d.xp);const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);floatTxt(c[0],c[1]-60-got*18,'+'+d.q+' '+ITEMS[d.i].n,'#fff');o.done.shift();got++}}finally{inAct--}if(got){srv({op:'collect',id:o.id});noteProd(got,true);save();hud()}return got}
 
 /* ---------- eylemler ---------- */
 function floatTxt(x,y,s,c){floats.push({x,y,s,c,t:T()})}
@@ -431,7 +431,7 @@ const giftCount=()=>(dailyNext().got?0:1)+Math.min(gInbox().length,Math.max(0,GF
 async function gLoad(){if(!RM0||!Social.ready()||!Social.gifts)return;gPull=Date.now();try{gRows=await Social.gifts(trDay(now()-GF().keepDays*864e5))}catch(e){}
  const ids=[...new Set(gRows.map(g=>g.from).concat(S.friends||[]))].filter(id=>!fcache[id]);if(ids.length)try{const pr=await Social.profiles(ids);for(const id in pr)fcache[id]=Object.assign(fcache[id]||{},pr[id])}catch(e){}
  if(sheet==='gifts')renderSheet()}
-function giftTick(){if(visit)return;const n=giftCount(),d=$('#giftdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}
+function giftTick(){if(visit)return;{const n=achReady(),d=$('#achdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}}const n=giftCount(),d=$('#giftdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}
  if(RM0&&Date.now()-gPull>60000)gLoad();
  const td=trDay();if(gAuto!==td&&!dailyNext().got&&!sheet&&!place&&!needStyle()&&S.intro&&(!RM0||gSynced)){gAuto=td;openGifts()}}
 function openGifts(){place=null;seed=null;mode='normal';updBanner();setBar();openSheet('gifts','Hediyeler');gLoad()}
@@ -457,6 +457,24 @@ function giftsHTML(){const dn=dailyNext(),D=GF().daily;let h=`<p class="sub">Her
  h+=`<div style="margin-bottom:8px"><button class="btn" data-a="gsendall" ${rest?'':'disabled'}>Hepsine gönder (${rest})</button></div>`;
  h+=fr.map(id=>`<div class="row"><img class="ic" src="${prev.field}" alt=""><div class="nm">${nm(id)}<small>${fcache[id]&&fcache[id].lv?'Seviye '+(+fcache[id].lv):''}</small></div>${sent.has(id)?'<span class="sub">Gönderildi ✓</span>':`<button class="btn" data-a="gsend" data-k="${esc(id)}">Gönder</button>`}</div>`).join('');
  return h}
+/* Başarımlar: game_config > ach (5 kademe), achR (kademe ödülleri). İlerleme S.stats sayaçlarından; ödül elle alınır (act > ach). */
+const ACH=()=>DATA.ach||[],ACHR=()=>DATA.achR||[];
+function stat(k,n){S.stats=S.stats||{};S.stats[k]=(S.stats[k]||0)+n}
+const achLv=a=>(S.ach||{})[a.k]||0,achVal=a=>(S.stats||{})[a.s]||0;
+const achReady=()=>ACH().filter(a=>achLv(a)<a.t.length&&achVal(a)>=a.t[achLv(a)]).length;
+function openAch(){place=null;seed=null;mode='normal';updBanner();setBar();openSheet('ach','Başarımlar')}
+function rwTxt(e){const p=[];if(e.c)p.push(img('coin')+e.c);if(e.bv)p.push(img('bv')+e.bv);if(e.xp)p.push(img('xp')+e.xp);return p.join(' ')}
+async function claimAch(k){const a=ACH().find(x=>x.k===k);if(!a)return;const n=achLv(a);if(n>=a.t.length||achVal(a)<a.t[n])return;let g;
+ if(RM0){try{g=(await gAct([{op:'ach',k}]))[0]}catch(e){return toast(e.message)}}
+ else{const e=ACHR()[n]||{};g={};act(()=>{if(e.c){money(e.c,'Başarım: '+a.n,'xp');g.c=e.c}if(e.bv){S.bv=(S.bv||0)+e.bv;g.bv=e.bv}if(e.xp){addXP(e.xp);g.xp=e.xp}});S.ach=Object.assign({},S.ach,{[k]:n+1})}
+ if(g)toast(a.n+' '+(n+1)+'. kademe! '+gotTxt(g));save();hud();renderSheet()}
+function achHTML(){let h=`<p class="sub">Her başarımın 5 kademesi var. Hedefe ulaşınca ödülünü al, sıradaki kademe açılır.</p>`;
+ for(const a of ACH()){const n=achLv(a),v=achVal(a),done=n>=a.t.length,goal=done?a.t[a.t.length-1]:a.t[n],ok=!done&&v>=goal,pr=Math.min(1,v/goal);
+  h+=`<div class="ach ${done?'done':''}">${img(a.ic||'box','ic')}<div class="nm"><b>${esc(a.n)}</b><small>${esc(a.d||'')}</small>
+  <div class="pips">${a.t.map((x,i)=>`<i class="${i<n?'on':''}" title="${x}">${i+1}</i>`).join('')}</div>
+  ${done?'<small>Bütün kademeler tamamlandı ✓</small>':`<div class="cap"><i style="width:${pr*100}%"></i></div><small>${n+1}. kademe: ${Math.min(v,goal).toLocaleString('tr-TR')} / ${goal.toLocaleString('tr-TR')} · ödül ${rwTxt(ACHR()[n]||{})}</small>`}</div>
+  ${ok?`<button class="btn y" data-a="ach" data-k="${esc(a.k)}">Ödülü al</button>`:''}</div>`}
+ return h}
 /* BV (premium para): game_config > bv. Seviye atlayınca ve kervan bitince gelir; hızlandırma ve BV'li süslerde harcanır. Sunucuda act > rush. */
 const BVC=()=>Object.assign({lv:1,lv5:5,kervan:3,rush:7200},DATA.bv||{}),bvLv=L=>L%5===0?BVC().lv5:BVC().lv;
 function rushLeft(o){const n=now();if(o.t==='field'||TREE(o)){if(o.t==='field'&&!o.crop||o.pt==null)return 0;return growOf(o)-(n-o.pt)}const j=o.jobs||[];return j.length?j[j.length-1].end-n:0}
@@ -468,7 +486,7 @@ function rush(o){const c=rushCost(o);if(rushLeft(o)<=3000)return;if((S.bv||0)<c)
  srv({op:'rush',id:o.id});const q=iso(o.x+.5,o.y+.5);floatTxt(q[0],q[1]-30,'-'+c+' BV','#5fdc9f');save();hud();if(sheet==='bld'||sheet==='oto')renderSheet()}
 function harvest(o){const id=o.id,ok=act(()=>harvest0(o));if(ok)srv({op:'harvest',id});return ok}
 function harvest0(o){const st=cropStage(o);if(st!==3)return false;const Y=E.harvestYield;if(invTotal()+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}
- const cr=CROPS[o.crop];give(o.crop,Y);const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,'+'+Y+' '+ITEMS[o.crop].n,'#fff');floatTxt(c[0],c[1]-38,'+'+cr.xp+' XP','#8fd6ff');o.crop=null;addXP(cr.xp);noteProd(1,true);hud();return true}
+ const cr=CROPS[o.crop];give(o.crop,Y);stat('harvest',Y);const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,'+'+Y+' '+ITEMS[o.crop].n,'#fff');floatTxt(c[0],c[1]-38,'+'+cr.xp+' XP','#8fd6ff');o.crop=null;addXP(cr.xp);noteProd(1,true);hud();return true}
 function pickFruit(o){const id=o.id,ok=act(()=>pickFruit0(o));if(ok)srv({op:'pick',id});return ok}
 function pickFruit0(o){if(treeStage(o)!==3)return false;const b=B[o.t],Y=b.fq||1;if(invTotal()+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}
  give(b.fruit,Y);const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-50,'+'+Y+' '+ITEMS[b.fruit].n,'#fff');if(b.fxp)floatTxt(c[0],c[1]-68,'+'+b.fxp+' XP','#8fd6ff');o.pt=now();addXP(b.fxp||0);noteProd(1,true);hud();return true}
@@ -527,7 +545,7 @@ function tryPlace(x,y){
  if(bi.n>=bi.lim){toast(t==='field'?'Tarla sınırına ulaştın — seviye atla':b.cat==='tree'?'Ağaç hakkın doldu ('+bi.lim+') — her seviye 1 ağaç hakkı daha verir':'Bundan en fazla '+bi.lim+' tane');place=null;updBanner();return}
  if(S.coins<bi.c)return toast('Yeterli altın yok');if((S.bv||0)<(bi.bv||0))return toast('Yeterli BV yok');
  if(!canPlace(t,x,y))return toast(owned(x,y)?'Burası dolu':'Bu arazi henüz senin değil');
- act(()=>{if(bi.bv)S.bv-=bi.bv;else money(-bi.c,b.n+' satın alındı','box');if(b.xp)addXP(b.xp)});srv({op:'buy',t,x,y});const o={id:S.nid++,t,x,y};if(MINI(t))o.s=freeSlot(x,y);if(b.R_){o.jobs=[];o.done=[]}if(t==='field')o.crop=null;if(b.fruit)o.pt=now();S.objs.push(o);rebuild();
+ act(()=>{if(bi.bv)S.bv-=bi.bv;else money(-bi.c,b.n+' satın alındı','box');if(b.xp)addXP(b.xp)});srv({op:'buy',t,x,y});const o={id:S.nid++,t,x,y};if(MINI(t))o.s=freeSlot(x,y);if(b.R_){o.jobs=[];o.done=[]}if(t==='field')o.crop=null;if(b.fruit){o.pt=now();stat('tree',1)}S.objs.push(o);rebuild();
  const c=iso(x+b.w/2,y+b.h/2);floatTxt(c[0],c[1]-20,bi.bv?'-'+bi.bv+' BV':'-'+bi.c,bi.bv?'#5fdc9f':'#ffc93c');
  if(t!=='field'&&b.cat!=='dec'){place=null;toast(b.n+' kuruldu!');}
  save();hud();updBanner();setBar()}
@@ -622,7 +640,7 @@ $('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$(
 $('#b-hand').onclick=()=>{place=null;seed=null;mode='normal';updBanner();setBar()};
 $('#b-move').onclick=()=>{place=null;seed=null;mode='move';updBanner();setBar()};
 $('#b-del').onclick=()=>{place=null;seed=null;mode='del';updBanner();setBar()};
-$('#b-oto').onclick=()=>{if(!visit)openOto()};$('#b-gift').onclick=()=>{if(!visit)openGifts()};
+$('#b-oto').onclick=()=>{if(!visit)openOto()};$('#b-gift').onclick=()=>{if(!visit)openGifts()};$('#b-ach').onclick=()=>{if(!visit)openAch()};
 $('#b-rot').onclick=()=>{place=null;seed=null;mode='rot';updBanner();setBar()};
 $('#b-seed').onclick=()=>{if(seed)return openSeeds(null);place=null;mode='normal';seed=curSeed();updBanner();setBar()};
 
@@ -651,6 +669,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
  else if(sheet==='orders'){h+=`<p class="sub">Siparişleri teslim et, altın ve XP kazan. Beğenmediğini değiştir. Teslim ettiğin ya da değiştirdiğin siparişin yerine, ödülü kadar süre sonra yenisi gelir.</p><div class="orders">${S.orders.map((od,k)=>{if(!od||!od.i)return`<div class="ord wait"><div class="wt">Yeni sipariş geliyor</div><div class="cd" data-w="${od&&od.w||0}">${fmt(((od&&od.w||0)-now())/1000)}</div></div>`;const ok=canDeliver(od);return`<div class="ord ${ok?'ok':''}"><div class="its">${Object.keys(od.i).map(i=>`<span class="req ${have(i)<od.i[i]?'no':''}" title="${ITEMS[i].n}">${img(i)}${have(i)}/${od.i[i]}</span>`).join('')}</div><div class="rw"><span class="price">${img('coin')}${od.c}</span><span class="price">${img('xp')}${od.xp}</span></div><div class="act"><button class="btn" data-a="deliver" data-k="${k}" ${ok?'':'disabled'}>Teslim et</button><button class="btn g" data-a="trash" data-k="${k}" aria-label="Siparişi değiştir">Değiştir</button></div></div>`}).join('')}</div>`}
  else if(sheet==='kervan'){h+=kervanHTML()}
  else if(sheet==='gifts'){h+=giftsHTML()}
+ else if(sheet==='ach'){h+=achHTML()}
  else if(sheet==='oto'){h+=otoHTML();otoSig=otoSign()}
  else if(sheet==='bld'){const o=curB,b=B[o.t];h+=`<p class="sub">${b.d}. En fazla 3 iş sıraya alınır.</p><div class="q" id="qq"></div>`;
   h+=b.R_.map((r,i)=>{const lock=r.lv>S.lv,ok=!lock&&Object.keys(r.i).every(k=>have(k)>=r.i[k]);return`<div class="row" style="${lock?'opacity:.55':''}">${img(r.o,'ic')}<div class="nm">${ITEMS[r.o].n}${r.q>1?' ×'+r.q:''}<small>${lock?'Seviye '+r.lv:fmt(r.t)+' · +'+r.xp+' XP'}</small></div><div>${Object.keys(r.i).map(k=>`<span class="req ${have(k)<r.i[k]?'no':''}" title="${ITEMS[k].n}">${img(k)}${have(k)}/${r.i[k]}</span>`).join('')}</div><button class="btn" data-a="make" data-k="${i}" ${ok?'':'disabled'}>Üret</button></div>`}).join('');
@@ -728,6 +747,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Yol seçimi:</b> 10. seviyede iki yoldan birini seçersin: <b>Köy Birliği</b> (taş, ahşap, kiremit) ya da <b>Vadi Tarım A.Ş.</b> (çelik, cam, güneş paneli). Yalnızca binalarının görünüşü değişir, kazançlar aynıdır. Seçim kalıcıdır; arkadaşların çiftliğini ziyaret edince de bu tarzı görür.</p>
   <p><b>Meyve ağaçları:</b> 5. seviyeden başlayarak her 5 seviyede yeni bir ağaç türü açılır (Market › Ağaçlar). 5. seviyede 1 ağaç hakkın olur, sonra her seviyede 1 hak daha. Ağaç bir kez dikilir ve ömür boyu kalır; düzenli aralıklarla meyve verir. Meyveler çürümez, sen toplayana kadar ağaçta bekler.</p>
   <p><b>Hediyeler:</b> Sağ alttaki hediye düğmesinden her gün giriş hediyeni alırsın; art arda geldiğin günlerde hediye büyür, 7. gün BV de verir. Arkadaşlarına her gün ücretsiz hediye gönderebilir, onlardan gelen hediyeleri açabilirsin (günde en çok ${GF().openMax}).</p>
+  <p><b>Başarımlar:</b> Sağ alttaki kupa düğmesinde hasat, ağaç dikimi, süt ve yumurta başarımları var. Her başarımın 5 kademesi vardır; hedefe ulaşınca ödülünü (altın, XP, üst kademelerde BV) alırsın.</p>
   <p><b>BV:</b> Premium paradır, altının yanında görünür. Her seviye atlayışta 1 BV, 5'in katı seviyelerde 5 BV, kervanın bütün sandıklarını yükleyince ${BVC().kervan} BV kazanırsın. BV ile büyüyen ekini, meyveyi ya da bir binanın üretim sırasını beklemeden bitirirsin (kalan her ${Math.round(BVC().rush/60)} dakika 1 BV) ve yalnızca BV ile satılan süsleri alırsın.</p>
   <p><b>Büyü:</b> Tarla sayısı, binalar ve arazi seviyeye bağlıdır. Marketin Arazi sekmesinden çiftliğini genişlet, ağaç ve kayaları temizle.</p>
   <p><b>Çürüme:</b> Olgunlaşan ekin, yetişme süresi kadar taze kalır, sonra çürür. Arkadaşların çiftliğini ziyaret edip çürümüş ekinini canlandırabilir; sen de onlarınkini.</p>
@@ -1129,6 +1149,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='make')return queueJob(curB,+k);
  if(a==='kfill')return kvFill(+k);
  if(a==='daily')return busy(t,claimDaily);
+ if(a==='ach')return busy(t,()=>claimAch(k));
  if(a==='gopen')return busy(t,()=>openGift(+k));
  if(a==='gsend')return busy(t,()=>sendGift(k));
  if(a==='gsendall')return busy(t,()=>sendGift(null));

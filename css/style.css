@@ -234,3 +234,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .dl.ok{opacity:.6}
 .dl i{position:absolute;top:2px;right:6px;font-style:normal;color:#3f8a2e;font-size:16px}
 .gh{margin:14px 0 2px;font-size:18px}
+/* başarımlar */
+.ach{display:flex;align-items:center;gap:10px;border:2px solid #e6d3b0;border-radius:12px;background:#fffaf0;padding:8px 10px;margin-bottom:8px}
+.ach .nm{flex:1;display:flex;flex-direction:column;gap:3px}
+.ach .nm small img{width:18px;height:18px;vertical-align:middle}
+.ach .cap{height:10px;margin:2px 0}
+.ach .pips{display:flex;gap:4px}
+.ach .pips i{width:20px;height:20px;border-radius:50%;background:#eadcc0;color:#8a6a48;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center}
+.ach .pips i.on{background:var(--sun);color:#5a3a12;box-shadow:0 0 0 2px var(--wood)}
+.ach.done{border-color:var(--sun);background:#fff3c4}
+.ach img.ic{width:44px;height:44px;flex:none;object-fit:contain}
