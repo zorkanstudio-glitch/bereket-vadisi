@@ -31,7 +31,7 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş'};
+const REJ={kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
@@ -40,7 +40,7 @@ function srvSync(r,t0){if(!r)return;const t1=Date.now();SKEW=r.t-(t0+t1)/2;lastR
  if(mr)toast(REJ[mr.why]||'Pazar işlemi yapılamadı');
  else if(r.rej&&r.rej.length){console.warn('Sunucu bazı işlemleri kabul etmedi',r.rej);if(r.rej.some(x=>/ambar|altin|olmadi|curudu|seviye|yok|yer|sinir/.test(x.why)))toast('Bazı işlemler sunucuda geçersiz sayıldı; çiftliğin sunucudaki hâline döndü')}
  if(SQ.length||visit)return;
- S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
+ S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('kervan' in r)S.kervan=r.kervan||null;if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
  if(r.objs){/* yerleşimin tek sahibi veritabanı: nesneler, çitler, arazi ve ambar sunucudan */
   S.objs=r.objs;S.fences=r.fences||[];S.size=+r.size||S.size;S.cap=+r.cap||S.cap;S.ups=+r.ups||0;if(r.nid)S.nid=+r.nid;
   const byId=id=>S.objs.find(o=>o.id===id);if(place&&place.obj)place.obj=byId(place.obj.id)||(place=null,null);if(curB)curB=byId(curB.id)||curB;if(typeof rebuild==='function')rebuild()}
@@ -464,7 +464,7 @@ function tryPlace(x,y){
 /* ---------- dokunma ---------- */
 function pick(px,py){const w=toWorld(px,py);let best=null,bd=-1;for(const o of S.objs){const s=silhouette(o);if(s&&inPoly(w,s)){const b=B[o.t],sb=SUB(o),d=o.x+o.y+(b.mini?sb[0]+sb[1]+1:OW(o)+OH(o));if(d>bd){bd=d;best=o}}}
  const[tx,ty]=tileAt(px,py);const to=at(tx,ty);if(to&&to.t==='field'&&(!best||to.x+to.y+2>=bd))return to;return best||to}
-function tap(px,py){if(visit)return visitTap(px,py);const[tx,ty]=tileAt(px,py);
+function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='normal'&&kvHit(px,py))return openKervan();const[tx,ty]=tileAt(px,py);
  if(place&&place.kind==='fence')return placeFence(px,py);
  if(place&&place.kind==='fencemove')return moveFence(px,py);
  if(mode==='move'&&!place){const e=edgeAt(px,py);if(e.d<.2&&fset.has(e.k)){place={kind:'fencemove',k:e.k,t:'cit'};updBanner();setBar();return}}
@@ -539,14 +539,15 @@ function updTip(){if(!tipObj||!tipPt||tab!=='ciftlik'||sheet||(!tipObj.crop&&!TR
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000)}
 function hud(){$('#lvn').textContent=S.lv;$('#xpi').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#xpt').textContent=S.xp+'/'+need(S.lv)+' XP';
  $('#coins').textContent=S.coins.toLocaleString('tr-TR');const it=invTotal();$('#stor').textContent=it+'/'+S.cap;$('#stor').style.color=it>=S.cap?'#d9443b':'';
- const r=S.orders.filter(canDeliver).length,d=$('#orddot');d.textContent=r;d.style.display=r?'grid':'none'}
+ const r=S.orders.filter(canDeliver).length,d=$('#orddot');d.textContent=r;d.style.display=r?'grid':'none';
+ const kb=$('#b-kervan');if(kb){kb.hidden=!KV()||S.lv<KV().lv;const n=kvReady(),kd=$('#kvdot');kd.textContent=n;kd.style.display=n?'grid':'none'}}
 function curSeed(){const k=S.lastSeed;return k&&CROPS[k]&&CROPS[k].lv<=S.lv?k:'bugday'}
 function setBar(){const pm=place&&(place.kind==='move'||place.kind==='fencemove');$('#b-hand').classList.toggle('on',!seed&&mode==='normal'&&!pm);$('#b-move').classList.toggle('on',mode==='move'||pm);$('#b-del').classList.toggle('on',mode==='del');$('#b-rot').classList.toggle('on',mode==='rot');$('#b-seed').classList.toggle('on',!!seed);
  const k=seed||curSeed();$('#seedimg').src=iconURL[k]}
 $('#coinimg').src=iconURL.coin;$('#stimg').src=iconURL.box;
 $('#bnrep').onclick=()=>{if(!visit)return;repT={kind:'ciftlik_adi',target:visit.uid,name:(fcache[visit.uid]&&fcache[visit.uid].name)||visit.name};openSheet('sikayet','Şikâyet et')};
 $('#bnx').onclick=()=>{if(visit)return endVisit();place=null;seed=null;mode='normal';updBanner();setBar();save()};
-$('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$('#b-ord').onclick=()=>openOrders();$('#b-pazar').onclick=()=>openPazar();$('#stpill').onclick=()=>openStore();$('#helpb').onclick=()=>openHelp();
+$('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$('#b-ord').onclick=()=>openOrders();$('#b-pazar').onclick=()=>openPazar();$('#b-kervan').onclick=()=>openKervan();$('#stpill').onclick=()=>openStore();$('#helpb').onclick=()=>openHelp();
 $('#b-hand').onclick=()=>{place=null;seed=null;mode='normal';updBanner();setBar()};
 $('#b-move').onclick=()=>{place=null;seed=null;mode='move';updBanner();setBar()};
 $('#b-del').onclick=()=>{place=null;seed=null;mode='del';updBanner();setBar()};
@@ -577,6 +578,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   h+=`<p class="sub" style="margin-top:12px">Ambardan doğrudan satış yok: ürünlerini Pazar yerinde başka oyunculara satarsın, siparişlere de teslim edebilirsin.</p>`}
  else if(sheet==='pazar')h+=pazarHTML();
  else if(sheet==='orders'){h+=`<p class="sub">Siparişleri teslim et, altın ve XP kazan. Beğenmediğini değiştir. Teslim ettiğin ya da değiştirdiğin siparişin yerine, ödülü kadar süre sonra yenisi gelir.</p><div class="orders">${S.orders.map((od,k)=>{if(!od||!od.i)return`<div class="ord wait"><div class="wt">Yeni sipariş geliyor</div><div class="cd" data-w="${od&&od.w||0}">${fmt(((od&&od.w||0)-now())/1000)}</div></div>`;const ok=canDeliver(od);return`<div class="ord ${ok?'ok':''}"><div class="its">${Object.keys(od.i).map(i=>`<span class="req ${have(i)<od.i[i]?'no':''}" title="${ITEMS[i].n}">${img(i)}${have(i)}/${od.i[i]}</span>`).join('')}</div><div class="rw"><span class="price">${img('coin')}${od.c}</span><span class="price">${img('xp')}${od.xp}</span></div><div class="act"><button class="btn" data-a="deliver" data-k="${k}" ${ok?'':'disabled'}>Teslim et</button><button class="btn g" data-a="trash" data-k="${k}" aria-label="Siparişi değiştir">Değiştir</button></div></div>`}).join('')}</div>`}
+ else if(sheet==='kervan'){h+=kervanHTML()}
  else if(sheet==='oto'){h+=otoHTML();otoSig=otoSign()}
  else if(sheet==='bld'){const o=curB,b=B[o.t];h+=`<p class="sub">${b.d}. En fazla 3 iş sıraya alınır.</p><div class="q" id="qq"></div>`;
   h+=b.R_.map((r,i)=>{const lock=r.lv>S.lv,ok=!lock&&Object.keys(r.i).every(k=>have(k)>=r.i[k]);return`<div class="row" style="${lock?'opacity:.55':''}">${img(r.o,'ic')}<div class="nm">${ITEMS[r.o].n}${r.q>1?' ×'+r.q:''}<small>${lock?'Seviye '+r.lv:fmt(r.t)+' · +'+r.xp+' XP'}</small></div><div>${Object.keys(r.i).map(k=>`<span class="req ${have(k)<r.i[k]?'no':''}" title="${ITEMS[k].n}">${img(k)}${have(k)}/${r.i[k]}</span>`).join('')}</div><button class="btn" data-a="make" data-k="${i}" ${ok?'':'disabled'}>Üret</button></div>`}).join('');
@@ -649,6 +651,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Ek ve hasat et:</b> Boş tarlaya dokun, tohum seç. Ekinler olgunlaşınca dokun ya da parmağını sürükleyerek topla. Ürünler ambara gider.</p>
   <p><b>Üret:</b> Marketten yem fabrikası, kümes, fırın gibi binalar al. Binaya dokun, tarif seç. Hazır olunca üstünde balon çıkar, dokunup topla.</p>
   <p><b>Kazan:</b> Sipariş panosundaki siparişleri teslim et ya da ürünlerini Pazar yerinde öbür oyunculara sat. Pazarda fiyatı sen koyarsın (en az tohum fiyatı); ${MK.hours} saatte satılmayan ürünü tüccar düşük fiyattan alır. XP topladıkça seviye atlarsın.</p>
+  <p><b>Kervan:</b> 15. seviyeden itibaren çiftliğine kervan gelir ve toplu ürün ister. Her sandığı ayrı yüklersin, her sandık ayrı ödül verir; hepsini yüklersen bonus kazanırsın. Kervan 16 saat kalır, gittikten 4 saat sonra yenisi gelir.</p>
   <p><b>Otomasyon:</b> Sağ alttaki fabrika düğmesi, çiftliğindeki bütün üretim binalarını tek sayfada toplar. Malzemen yetiyorsa oradan üretim başlatır, hazır ürünleri tek tuşla toplarsın. Bina çiftliğinde yerleşik olmalı; istersen yine binaya dokunarak da üretebilirsin.</p>
   <p><b>Yol seçimi:</b> 10. seviyede iki yoldan birini seçersin: <b>Köy Birliği</b> (taş, ahşap, kiremit) ya da <b>Vadi Tarım A.Ş.</b> (çelik, cam, güneş paneli). Yalnızca binalarının görünüşü değişir, kazançlar aynıdır. Seçim kalıcıdır; arkadaşların çiftliğini ziyaret edince de bu tarzı görür.</p>
   <p><b>Meyve ağaçları:</b> 5. seviyeden başlayarak her 5 seviyede yeni bir ağaç türü açılır (Market › Ağaçlar). 5. seviyede 1 ağaç hakkın olur, sonra her seviyede 1 hak daha. Ağaç bir kez dikilir ve ömür boyu kalır; düzenli aralıklarla meyve verir. Meyveler çürümez, sen toplayana kadar ağaçta bekler.</p>
@@ -723,8 +726,10 @@ function nEvents(st,n){const ev=[];
  ev.sort((a,b)=>a.t-b.t);const out=[];
  for(const e of ev){const g=out.find(x=>x.k===e.k&&e.t-x.t0<=5*60000);if(g){g.t=e.k==='rot'?g.t:e.t;g.m[e.i]=(g.m[e.i]||0)+e.q;if(e.b)g.b.add(e.b)}else out.push({k:e.k,t0:e.t,t:e.t,m:{[e.i]:e.q},b:new Set(e.b?[e.b]:[])})}
  const list=m=>Object.entries(m).map(([k,q])=>q+' '+(ITEMS[k]?ITEMS[k].n:k)).join(', ');
- return out.slice(0,60).map((g,i)=>({id:1000+i,at:g.t,title:g.k==='ready'?'Hasat zamanı':g.k==='rot'?'Ürünlerin çürümek üzere!':'Ürünün hazır',
-  body:g.k==='ready'?list(g.m)+' toplanmayı bekliyor.':g.k==='rot'?'30 dakika içinde hasat etmezsen '+list(g.m)+' çürüyecek.':[...g.b].join(', ')+': '+list(g.m)+' hazır.'}))}
+ const kv=st.kervan,kx=[];if(kv&&KV()&&st.lv>=KV().lv){if(!kv.here&&kv.until>n&&NS.ready)kx.push({id:990,at:kv.until,title:'Kervan geldi!',body:'Kervan sandıklarını doldurmanı bekliyor. Hepsini yüklersen bonus kazanırsın.'});
+  if(kv.here&&kv.cr.some(c=>!c.d)&&NS.rot&&kv.until-3600000>n)kx.push({id:991,at:kv.until-3600000,title:'Kervan 1 saat sonra yola çıkıyor',body:'Boş sandıklar var. Yüklemezsen bonusu kaçıracaksın.'})}
+ return kx.concat(out.slice(0,60).map((g,i)=>({id:1000+i,at:g.t,title:g.k==='ready'?'Hasat zamanı':g.k==='rot'?'Ürünlerin çürümek üzere!':'Ürünün hazır',
+  body:g.k==='ready'?list(g.m)+' toplanmayı bekliyor.':g.k==='rot'?'30 dakika içinde hasat etmezsen '+list(g.m)+' çürüyecek.':[...g.b].join(', ')+': '+list(g.m)+' hazır.'})))}
 async function nClear(){if(!LN)return;try{const p=await LN.getPending();if(p.notifications&&p.notifications.length)await LN.cancel({notifications:p.notifications.map(x=>({id:x.id}))})}catch(e){}}
 async function nPlan(){if(!LN)return;await nClear();if(nPerm!=='granted'&&(await nCheck())!=='granted')return;
  const st=visit?visit.me:S;if(!st||(RM&&!Account.signedIn()))return;const evs=nEvents(st,now()+15000);if(!evs.length)return;
@@ -915,6 +920,41 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
  Social.forumPost(p).then(()=>{f.reset();toast(p.re?'Yanıt gönderildi':'Konu açıldı')}).catch(()=>toast('Gönderilemedi — yazma izni yok')).finally(()=>{btn.disabled=false})});
 
 function ask(t,msg,cb,ok){askCb={msg,cb,ok:ok||'Evet'};openSheet('ask',t)}
+/* Kervan (toplu büyük sipariş): game_config > kervan. Sunucuda act > kfill, durumu bv_kervan ilerletir (gelme / gitme). */
+const KV=()=>DATA.kervan||null;let kvPull=0;
+const kvReady=()=>{const k=S.kervan;return k&&k.here?k.cr.filter(c=>!c.d&&have(c.i)>=c.q).length:0};
+function kvNew(){const kv=KV(),pool=producible().sort(()=>Math.random()-.5),cr=[];let tc=0,tx=0;
+ for(const it of pool.slice(0,kv.kinds||3)){const p=ITEMS[it].p;for(let j=0;j<(kv.per||2);j++){const val=((kv.valMin??100)+S.lv*(kv.valLv??14))*(.75+Math.random()*.5),q=Math.max(1,Math.min(kv.qMax||20,Math.round(val/p))),c=Math.round(q*p*(kv.coin||1.5)),xp=Math.max(3,Math.round(q*p/(kv.xpDiv||20)));cr.push({i:it,q,c,xp,d:0});tc+=c;tx+=xp}}
+ return{here:true,until:now()+(kv.stay||57600)*1000,cr,b:{c:Math.round(tc*(kv.bonusCoin??.5)),xp:Math.round(tx*(kv.bonusXp??.5))}}}
+function kvTick(){const kv=KV();if(visit||!kv||S.lv<kv.lv)return;const k=S.kervan;
+ if(RM0){if((!k||k.until<=now())&&Date.now()-kvPull>15000){kvPull=Date.now();srvPull()}}
+ else if(!k||k.until<=now()){const was=k&&k.here;S.kervan=!k||!was?kvNew():{here:false,until:now()+(kv.wait||14400)*1000};save();hud();if(sheet==='kervan')renderSheet();if(S.kervan.here)toast('Kervan geldi! Sandıkları doldur')}
+ if(sheet==='kervan')document.querySelectorAll('#shB [data-kv]').forEach(e=>e.textContent=fmt(Math.max(0,+e.dataset.kv-now())/1000))}
+function kvFill(i){const kv=S.kervan,c=kv&&kv.here&&kv.cr[i];if(!c||c.d)return;if(have(c.i)<c.q)return toast(ITEMS[c.i].n+' yetmiyor');
+ act(()=>{give(c.i,-c.q);money(c.c,'Kervan sandığı','box');addXP(c.xp)});c.d=1;srv({op:'kfill',k:i});noteProd(1,RM0);
+ if(kv.cr.every(x=>x.d)){act(()=>{money(kv.b.c,'Kervan bonusu','box');addXP(kv.b.xp)});S.kervan={here:false,until:now()+(KV().wait||14400)*1000,done:true};toast('Bütün sandıklar yüklendi, kervan yola çıktı! Bonus: +'+kv.b.c+' altın, +'+kv.b.xp+' XP')}
+ else toast('Sandık yüklendi! +'+c.c+' altın, +'+c.xp+' XP');save();hud();renderSheet()}
+function openKervan(){openSheet('kervan','Kervan')}
+function kervanHTML(){const kv=S.kervan;
+ if(!kv||!kv.here)return`<div class="kvaway"><img src="${KVIMG()}" alt=""><p>${kv&&kv.done?'<b>Son kervanı bütün sandıklarıyla gönderdin, tebrikler!</b><br>':''}Kervan yolda. ${kv?`Yeni kervan <b data-kv="${kv.until}">${fmt(Math.max(0,kv.until-now())/1000)}</b> sonra gelir.`:'Birazdan gelir.'}</p></div>`;
+ const left=kv.cr.filter(c=>!c.d).length;
+ return`<p class="sub">Kervan vadiden geçerken ürün topluyor. Her sandığı ayrı yüklersin ve her sandık ayrı ödül verir. Hepsini yüklersen bonus kazanırsın ve kervan hemen yola çıkar.</p>
+ <div class="kvt"><span>Yola çıkmasına <b data-kv="${kv.until}">${fmt(Math.max(0,kv.until-now())/1000)}</b></span><span>${kv.cr.length-left}/${kv.cr.length} sandık</span></div>
+ <div class="kvg">${kv.cr.map((c,i)=>{const h=have(c.i);return`<div class="kvc ${c.d?'ok':''}">${img(c.i,'pv')}<b>${c.q} ${ITEMS[c.i].n}</b><small class="${!c.d&&h<c.q?'no':''}">Ambarda: ${h}</small><span class="price">${img('coin')}${c.c} · +${c.xp} XP</span>${c.d?'<div class="kvok">Yüklendi ✓</div>':`<button class="btn" data-a="kfill" data-k="${i}" ${h>=c.q?'':'disabled'}>Yükle</button>`}</div>`}).join('')}</div>
+ <div class="kvb">Hepsini yükleme bonusu: ${img('coin')}<b>+${kv.b.c}</b> · <b>+${kv.b.xp} XP</b></div>`}
+/* kervan çizimi: çiftliğin sağ kenarının hemen dışında, yalnızca kervan buradayken */
+const kvPos=()=>{const o0=off();return[o0+S.size+1.1,o0+S.size*.45]};
+function drawKervan(t,X,Y,pv){const x=X-.8,y=Y-.45;
+ ell(...iso(X,Y),40,14,0,'rgba(0,0,0,.18)'); for(const[a,b]of[[x+.25,y+.9],[x+1.35,y+.9]]){const q=iso(a,b);ell(q[0],q[1]-8,8,9,0,'#6b4426','#3b2412',2);circ(q[0],q[1]-8,2,'#3b2412')}
+ const p=box(x,y,1.6,.9,16,'#a0623a','#8a5230','#b07a46');planks(p,16);
+ const H=16,R=20;roof(x,y,1.6,.9,H,R,'#e8ddc4','#f4ecd8','#efe6d0');
+ for(let k=1;k<4;k++){const a=up(iso(x+k*.4,y-.14),H),b=up(iso(x+k*.4,y+.45),H+R),c=up(iso(x+k*.4,y+1.04),H);ln(...a,...b,'rgba(150,120,80,.45)',1.5);ln(...b,...c,'rgba(150,120,80,.45)',1.5)}
+ for(const[a,b,cc]of[[x+1.75,y+.05,'#c08a4e'],[x+1.75,y+.45,'#b07a46']]){const q=box(a,b,.35,.35,10,tint(cc,-.1),tint(cc,-.25),cc);ln(...lerp(q.d,q.c,0,5),...lerp(q.d,q.c,1,5),'rgba(0,0,0,.25)',1)}
+ {const q=iso(x+.75,y+1.55);ln(...iso(x+.75,y+.9),q[0]+4,q[1]-6,'#6b4426',2.5);animal('inek',q[0],q[1],t,0,!pv)}
+ const fp=up(iso(x+.8,y+.45),H+R);ln(...fp,fp[0],fp[1]-18,'#6b4426',2);const w=Math.sin(t/300)*2;poly([[fp[0],fp[1]-18],[fp[0]+14,fp[1]-14+w],[fp[0],fp[1]-10]],'#d9443b');
+ if(!pv&&kvReady()){const q=up(iso(X,Y),H+R+40),b=Math.sin(t/260)*3;circ(q[0],q[1]+b,12,'#d9443b','#fff',2.5);g.fillStyle='#fff';g.font='800 15px "Baloo 2",sans-serif';g.textAlign='center';ftxt(kvReady(),q[0],q[1]+b+5)}}
+function kvHit(px,py){const k=S.kervan;if(!k||!k.here||!KV()||S.lv<KV().lv)return false;const[wx,wy]=toWorld(px,py),[X,Y]=kvPos(),q=iso(X,Y);return Math.abs(wx-q[0])<48&&wy<q[1]+14&&wy>q[1]-70}
+let kvImg=null;const KVIMG=()=>{if(kvImg)return kvImg;const c=document.createElement('canvas');c.width=180;c.height=130;g=c.getContext('2d');g.translate(80,66);drawKervan(0,.8,.45,1);g=main;return kvImg=c.toDataURL()};
 /* Yol seçimi: economy.styleLv seviyesinde zorunlu, kalıcı. Sunucuda act > style */
 const styleLv=()=>E.styleLv||10,needStyle=()=>!visit&&!!DATA.styles&&!S.style&&S.lv>=styleLv()&&(!RM||Account.signedIn());
 const SPV={};function prevAs(st,t){const k=st+':'+t;if(!SPV[k]){const o=PSTY,op=prev[t];PSTY=st;try{makePrev(t);SPV[k]=prev[t]}finally{prev[t]=op;PSTY=o}}return SPV[k]}
@@ -923,7 +963,7 @@ function openYol(){openSheet('yol','Yolunu seç');$('.sh-h [data-a=close]').hidd
 function chooseStyle(k){if(!needStyle()||!DATA.styles[k])return;S.style=k;srv({op:'style',s:k});stylePrevs();save();pubFarm(true);closeSheet(true);toast(DATA.styles[k].n+' yolunu seçtin. Binaların yeni görünüşüne kavuştu!')}
 function levelUp(){const L=S.lv,u=[];for(const k in CROPS)if(CROPS[k].lv===L)u.push([iconURL[k],ITEMS[k].n]);for(const k in B)if(B[k].lv===L&&B[k].cat)u.push([prev[k],B[k].n]);
  for(const k in B)if(B[k].R_)for(const r of B[k].R_)if(r.lv===L&&r.lv!==B[k].lv)u.push([iconURL[r.o],ITEMS[r.o].n]);for(const e of EXP)if(e.lv===L)u.push([iconURL.box,'Arazi '+e.s+'×'+e.s]);
- if(maxFields(L)>maxFields(L-1))u.push([prev.field,'+'+(maxFields(L)-maxFields(L-1))+' tarla hakkı']);if(L>=treeFrom()&&prev.ag_elma)u.push([prev.ag_elma,'+1 ağaç hakkı']);if(L===styleLv()&&DATA.styles&&!S.style)u.push([prev.ambar,'Yol seçimi']);
+ if(maxFields(L)>maxFields(L-1))u.push([prev.field,'+'+(maxFields(L)-maxFields(L-1))+' tarla hakkı']);if(L>=treeFrom()&&prev.ag_elma)u.push([prev.ag_elma,'+1 ağaç hakkı']);if(KV()&&L===KV().lv)u.push([KVIMG(),'Kervan']);if(L===styleLv()&&DATA.styles&&!S.style)u.push([prev.ambar,'Yol seçimi']);
  askCb={html:`<div class="lvup"><div class="big">Seviye ${L}</div><p>Tebrikler! +${lvRow(L).coins} altın ödül.</p>${u.length?'<p class="sub">Yeni açılanlar</p>':''}<div class="unl">${u.map(([s,n])=>`<div><img src="${s}" alt="">${n}</div>`).join('')}</div><button class="btn y" data-a="close">Harika!</button></div>`};openSheet('lvup','Seviye atladın!');save()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,k=t.dataset.k;
  if(a==='close')return closeSheet();
@@ -1012,6 +1052,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='mkcancel')return busy(t,()=>mkCancel(k));
  if(a==='seed'){const o=seedFor;closeSheet();seed=k;S.lastSeed=k;place=null;mode='normal';if(o&&plantAt(o,k))save();save();updBanner();setBar();return}
  if(a==='make')return queueJob(curB,+k);
+ if(a==='kfill')return kvFill(+k);
  if(a==='omake'){const[id,ri]=k.split(':').map(Number),o=S.objs.find(q=>q.id===id);if(o)queueJob(o,ri);return}
  if(a==='ocol'){const o=S.objs.find(q=>q.id===+k);if(o)collect(o);return renderSheet()}
  if(a==='ocolall'){for(const o of S.objs)if(B[o.t].R_&&(o.done||[]).length){collect(o);if(o.done.length)break}return renderSheet()}
@@ -1050,9 +1091,10 @@ function frame(){const t=T();tickJobs();updTip();if(tab!=='ciftlik'){requestAnim
  g.setLineDash([8,6]);poly(dia(o0,o0,s,s),null,'rgba(255,244,218,.85)',2.5);g.setLineDash([]);
  const nx=EXP.find(e=>e.s>S.size);if(nx){const o1=(W-nx.s)/2;poly(dia(o1,o1,nx.s,nx.s),null,'rgba(255,255,255,.18)',1.5)}
  for(const o of S.objs)if(o.t==='field')soil(o.x,o.y,cropStage(o)===4);
- const dk=o=>{if(o.fe)return o.x+o.y+.5-1e-3;if(MINI(o.t)){const[dx,dy]=SUB(o);return o.x+o.y+dx+dy+.5}return o.x+o.y+(OW(o)+OH(o))/2};
- const list=S.objs.filter(o=>!(place&&place.kind==='move'&&place.obj===o)).concat(S.fences.filter(k=>!(place&&place.kind==='fencemove'&&place.k===k)).map(k=>Object.assign(parseE(k),{fe:1}))).sort((a,b)=>dk(a)-dk(b));
- for(const o of list){if(o.fe){const[p,q]=edgePts(o);if(p[0]<wx0-80||p[0]>wx1+80||p[1]<wy0-40||p[1]>wy1+60)continue;fenceSeg(p,q);continue}const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);if(c[0]<wx0-200||c[0]>wx1+200||c[1]<wy0-60||c[1]>wy1+220)continue;drawObj(o,t)}
+ const dk=o=>{if(o.kv)return o.x+o.y;if(o.fe)return o.x+o.y+.5-1e-3;if(MINI(o.t)){const[dx,dy]=SUB(o);return o.x+o.y+dx+dy+.5}return o.x+o.y+(OW(o)+OH(o))/2};
+ const kvo=!visit&&S.kervan&&S.kervan.here&&KV()&&S.lv>=KV().lv?[(([x,y])=>({kv:1,x,y}))(kvPos())]:[];
+ const list=S.objs.filter(o=>!(place&&place.kind==='move'&&place.obj===o)).concat(kvo,S.fences.filter(k=>!(place&&place.kind==='fencemove'&&place.k===k)).map(k=>Object.assign(parseE(k),{fe:1}))).sort((a,b)=>dk(a)-dk(b));
+ for(const o of list){if(o.kv){drawKervan(t,o.x,o.y);continue}if(o.fe){const[p,q]=edgePts(o);if(p[0]<wx0-80||p[0]>wx1+80||p[1]<wy0-40||p[1]>wy1+60)continue;fenceSeg(p,q);continue}const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);if(c[0]<wx0-200||c[0]>wx1+200||c[1]<wy0-60||c[1]>wy1+220)continue;drawObj(o,t)}
  if(drag&&drag.fence&&drag.moved){for(const e of drag.fence.list){const ok=edgeOK(e),[p,q]=edgePts(e);ln(...p,...q,ok?'rgba(120,255,120,.9)':'rgba(255,80,80,.9)',5);g.globalAlpha=.7;fenceSeg(p,q);g.globalAlpha=1}
   const n=drag.fence.list.filter(edgeOK).length;if(n&&hoverPt){const w=toWorld(...hoverPt);g.textAlign='center';g.font='800 15px "Baloo 2",sans-serif';const s=n+' çit · '+n*B.cit.c+' altın';g.lineWidth=4;g.strokeStyle='rgba(59,36,18,.85)';g.strokeText(s,w[0],w[1]-22/z);g.fillStyle='#fff';g.fillText(s,w[0],w[1]-22/z)}}
  else if(isF()){if(hoverPt){const e=edgeAt(...hoverPt),ok=edgeOK(e),[p,q]=edgePts(e);ln(...p,...q,ok?'rgba(120,255,120,.9)':'rgba(255,80,80,.9)',5);g.globalAlpha=.7;fenceSeg(p,q);g.globalAlpha=1}}
@@ -1065,7 +1107,7 @@ function frame(){const t=T();tickJobs();updTip();if(tab!=='ciftlik'){requestAnim
 await load();rebuild();for(const k in B)if(B[k].cat||k==='ambar')makePrev(k);
 resize();z=Math.max(.5,Math.min(1.1,Math.min(vw/1000,vh/620)));centerOn(18,17);
 addEventListener('resize',resize);hud();updBanner();setBar();
-setInterval(()=>{hud();if(sheet==='bld'||sheet==='oto')renderQueue();ordTick();codeTick();if(needStyle()&&!sheet&&!place)openYol()},1000);
+setInterval(()=>{hud();if(sheet==='bld'||sheet==='oto')renderQueue();ordTick();codeTick();kvTick();if(needStyle()&&!sheet&&!place)openYol()},1000);
 setInterval(save,5000);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 if(RM&&Account.signedIn()&&S.farm)farmRemember(S.farm);
 if(RM){if(!Account.signedIn())openLogin();else if(!S.nick){regStep=1;openReg()}else if(!S.intro){S.intro=1;save();openHelp()}}
