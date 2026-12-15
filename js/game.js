@@ -31,7 +31,7 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else if(e&&e.code==='yasakli')toast('Hesabın yönetici tarafından askıya alındı. Oyunda işlem yapamazsın.');else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
+const REJ={curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
@@ -476,11 +476,13 @@ function achHTML(){let h=`<p class="sub">Her başarımın 5 kademesi var. Hedefe
   ${ok?`<button class="btn y" data-a="ach" data-k="${esc(a.k)}">Ödülü al</button>`:''}</div>`}
  return h}
 /* BV (premium para): game_config > bv. Seviye atlayınca ve kervan bitince gelir; hızlandırma ve BV'li süslerde harcanır. Sunucuda act > rush. */
-const BVC=()=>Object.assign({lv:1,lv5:5,kervan:3,rush:7200},DATA.bv||{}),bvLv=L=>L%5===0?BVC().lv5:BVC().lv;
+const BVC=()=>Object.assign({lv:1,lv5:5,kervan:3,rush:7200,revive:1},DATA.bv||{}),bvLv=L=>L%5===0?BVC().lv5:BVC().lv;
 function rushLeft(o){const n=now();if(o.t==='field'||TREE(o)){if(o.t==='field'&&!o.crop||o.pt==null)return 0;return growOf(o)-(n-o.pt)}const j=o.jobs||[];return j.length?j[j.length-1].end-n:0}
 const rushCost=o=>Math.max(1,Math.ceil(rushLeft(o)/1000/BVC().rush));
 function rushAsk(o){const i=cropInfo(o),c=rushCost(o),h=S.bv||0;if(rushLeft(o)<=3000)return toast(i.n+' — '+i.t);
  ask(i.n+' — '+i.t,(o.t==='field'?'Ekini':'Meyveleri')+' beklemeden hemen olgunlaştır: '+c+' BV. Sende '+h+' BV var.',()=>rush(o),'Hızlandır · '+c+' BV')}
+function brev(o){const c=BVC().revive;if(cropStage(o)!==4)return;if((S.bv||0)<c)return toast('Yeterli BV yok. BV seviye atlayınca ve kervanı tamamlayınca kazanılır.');
+ S.bv-=c;o.pt=now()-growOf(o);srv({op:'brev',id:o.id});const q=iso(o.x+.5,o.y+.5);floatTxt(q[0],q[1]-30,'-'+c+' BV','#5fdc9f');save();hud()}
 function rush(o){const c=rushCost(o);if(rushLeft(o)<=3000)return;if((S.bv||0)<c)return toast('Yeterli BV yok. BV seviye atlayınca ve kervanı tamamlayınca kazanılır.');
  const n=now();S.bv-=c;if(o.t==='field'||TREE(o))o.pt=n-growOf(o);else{for(const j of o.jobs){j.end=n;if(j.st>n)j.st=n}tickJobs()}
  srv({op:'rush',id:o.id});const q=iso(o.x+.5,o.y+.5);floatTxt(q[0],q[1]-30,'-'+c+' BV','#5fdc9f');save();hud();if(sheet==='bld'||sheet==='oto')renderSheet()}
@@ -569,7 +571,7 @@ function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='no
  if(!o){if(!owned(tx,ty)&&tx>=0&&ty>=0&&tx<W&&ty<W)toast('Bu arazi henüz senin değil — Market › Arazi');return}
  const b=B[o.t];
  if(o.t==='field'){const st=cropStage(o);if(st===3)return harvest(o)&&save();
-  if(st===4)return ask(ITEMS[o.crop].n+' çürüdü','Arkadaşların çiftliğini ziyaret edip bu ekini canlandırabilir. Temizlersen ekin gider ve tarla boşalır.',()=>{o.crop=null;delete o.pt;srv({op:'clean',id:o.id});save()},'Temizle');if(st<0){if(seed){plantAt(o,seed)&&save();return}return openSeeds(o)}
+  if(st===4){const c=BVC().revive;return ask(ITEMS[o.crop].n+' çürüdü','Hemen canlandırırsan ekin yeniden hasada hazır olur: <b>'+c+' BV</b> (sende '+(S.bv||0)+' BV var). Temizlersen ekin gider ve tarla boşalır. Arkadaşların da ziyaret edip ücretsiz canlandırabilir.',()=>brev(o),'Canlandır · '+c+' BV',{ok:'Temizle',cb:()=>{o.crop=null;delete o.pt;srv({op:'clean',id:o.id});save()}})}if(st<0){if(seed){plantAt(o,seed)&&save();return}return openSeeds(o)}
   return rushAsk(o)}
  if(TREE(o)){const st=treeStage(o);if(st===3)return pickFruit(o)&&save();
   return rushAsk(o)}
@@ -736,7 +738,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
  else if(sheet==='hsil'){h+=`<form data-f="hsil" class="authf"><p><b>Bu işlem geri alınamaz.</b> Çiftliğin, ambarın, altının, arkadaş kodun, forum mesajların ve pazar ilanların sunucudan kalıcı olarak silinir. Aynı çiftlik adıyla yeniden kayıt olabilirsin ama eski çiftliğin geri gelmez.</p>
    <label>Çiftlik adın<input id="hs0" class="inp wide" value="${esc(S.farm||'')}" readonly></label><label>Şifren<input id="hs1" class="inp wide" type="password" maxlength="64" autocomplete="current-password" required></label>
    <label class="chk"><input type="checkbox" id="hs2" required> Anladım, hesabım ve bütün verilerim silinsin</label><div class="authb">${gStat&&gStat.linked&&Account.googleAvailable()?'<button class="btn g" type="button" data-a="gdel">Şifre yerine Google ile doğrula ve sil</button>':'<span></span>'}<button class="btn r" type="submit">Hesabımı kalıcı olarak sil</button></div></form>`}
- else if(sheet==='ask'){h+=`<p>${askCb.msg}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" data-a="close">Vazgeç</button><button class="btn" data-a="ok">${askCb.ok}</button></div>`}
+ else if(sheet==='ask'){h+=`<p>${askCb.msg}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" data-a="close">Vazgeç</button>${askCb.alt?`<button class="btn r" data-a="ok2">${askCb.alt.ok}</button>`:''}<button class="btn" data-a="ok">${askCb.ok}</button></div>`}
  else if(sheet==='lvup'){h+=askCb.html}
  else if(sheet==='yol'){const SS=DATA.styles||{};h+=`<div class="yol"><p>Çiftliğin büyüdü, vadi seni konuşuyor! Bundan sonra çiftliğini hangi yolda kuracağını seç.</p>
   <p class="note">Seçimin yalnızca binalarının görünüşünü değiştirir. Ürünler, süreler ve kazançlar iki yolda da aynıdır. <b>Seçim kalıcıdır, sonradan değiştirilemez.</b></p>
@@ -753,7 +755,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Başarımlar:</b> Sağ alttaki kupa düğmesinde hasat, ağaç dikimi, süt ve yumurta başarımları var. Her başarımın 5 kademesi vardır; hedefe ulaşınca ödülünü (altın, XP, üst kademelerde BV) alırsın.</p>
   <p><b>BV:</b> Premium paradır, altının yanında görünür. Her seviye atlayışta 1 BV, 5'in katı seviyelerde 5 BV, kervanın bütün sandıklarını yükleyince ${BVC().kervan} BV kazanırsın. BV ile büyüyen ekini, meyveyi ya da bir binanın üretim sırasını beklemeden bitirirsin (kalan her ${Math.round(BVC().rush/60)} dakika 1 BV) ve yalnızca BV ile satılan süsleri alırsın.</p>
   <p><b>Büyü:</b> Tarla sayısı, binalar ve arazi seviyeye bağlıdır. Marketin Arazi sekmesinden çiftliğini genişlet, ağaç ve kayaları temizle.</p>
-  <p><b>Çürüme:</b> Olgunlaşan ekin, yetişme süresi kadar taze kalır, sonra çürür. Arkadaşların çiftliğini ziyaret edip çürümüş ekinini canlandırabilir; sen de onlarınkini.</p>
+  <p><b>Çürüme:</b> Olgunlaşan ekin, yetişme süresi kadar taze kalır, sonra çürür. Çürümüş ekine dokunup ya temizlersin ya da ${BVC().revive} BV ile hemen canlandırırsın. Arkadaşların da çiftliğini ziyaret edip ücretsiz canlandırabilir; sen de onlarınkini.</p>
   <p><b>Adil oyun:</b> Kendi çiftliğinde hiç üretmeden her gün yalnızca canlandırma yapan oyuncunun ${AB.noRewardDay}. günde canlandırma ödülü kesilir, ${AB.banDay}. günde canlandırması kapanır. Bir günde ${AB.prodMin} üretim (hasat, bina ürünü, sipariş) yapınca sayaç sıfırlanır.</p>
   <p><b>Gizlilik:</b> Oyun gerçek adını, telefonunu, e-postanı ya da adresini istemez. Arkadaşlarının gördüğü tek şey seçtiğin takma ad, seviyen ve çiftliğinin görüntüsüdür.</p>
   <p><b>Kamera:</b> Sürükleyerek gez, tekerlek ya da iki parmakla yakınlaştır.</p>
@@ -1018,7 +1020,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
  const p=f.dataset.f==='topic'?{title:$('#ftitle').value.trim()||'Başlıksız',body}:{body,re:fview};
  Social.forumPost(p).then(()=>{f.reset();toast(p.re?'Yanıt gönderildi':'Konu açıldı')}).catch(()=>toast('Gönderilemedi — yazma izni yok')).finally(()=>{btn.disabled=false})});
 
-function ask(t,msg,cb,ok){askCb={msg,cb,ok:ok||'Evet'};openSheet('ask',t)}
+function ask(t,msg,cb,ok,alt){askCb={msg,cb,ok:ok||'Evet',alt};openSheet('ask',t)}
 /* Kervan (toplu büyük sipariş): game_config > kervan. Sunucuda act > kfill, durumu bv_kervan ilerletir (gelme / gitme). */
 const KV=()=>DATA.kervan||null;let kvPull=0;
 const kvReady=()=>{const k=S.kervan;return k&&k.here?k.cr.filter(c=>!c.d&&have(c.i)>=c.q).length:0};
@@ -1168,6 +1170,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='deliver')return deliver(+k);
  if(a==='trash'){const od=S.orders[+k];if(!od||!od.i)return;S.orders[+k]={w:now()+orderWait(od)};srv({op:'trash',k:+k});save();hud();return renderSheet()}
  if(a==='ok'){const cb=askCb.cb;closeSheet();return cb()}
+ if(a==='ok2'){const cb=askCb.alt&&askCb.alt.cb;closeSheet();return cb&&cb()}
  if(a==='yolsec'){const st=DATA.styles&&DATA.styles[k];if(!st)return;return ask('Emin misin?','<b>'+esc(st.n)+'</b> yolunu seçiyorsun. Binaların bu tarzda görünecek. Seçim kalıcıdır, sonradan değiştirilemez.',()=>chooseStyle(k),'Evet, seç')}
  if(a==='reset'){return ask('Oyun sıfırlansın mı?','Tüm ilerleme silinecek.',()=>{fresh();save();hud();rebuild();updBanner();setBar();centerOn(18,17)})}
 });
