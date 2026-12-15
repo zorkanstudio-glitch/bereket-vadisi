@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Yönetim — Bereket Vadisi</title>
+<style>
+:root{color-scheme:light;--g:#3f7d2c;--bg:#f6f1e3;--ink:#2d2a22;--mut:#6b6556;--line:#d9cfb4;--red:#b8392b;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#7a4a26;color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header b{font-size:17px}header .sp{flex:1}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 18px;background:#ece3cc;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;padding:8px 12px;border-radius:8px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}nav button.on{background:#fff;box-shadow:0 1px 0 var(--line)}
+main{max-width:1200px;margin:0 auto;padding:18px}h2{margin:6px 0 12px;font-size:1.2rem}h3{margin:18px 0 8px;font-size:1rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card small{color:var(--mut);display:block}.card b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:#ece3cc;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr.sel td{background:#fff6d8}tr.click{cursor:pointer}tr.click:hover td{background:#faf5e6}
+button.b,.b{background:var(--g);color:#fff;border:0;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}.b.g{background:#8a7a5a}.b.r{background:var(--red)}.b:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.mut{color:var(--mut)}.tag{display:inline-block;padding:0 6px;border-radius:6px;font-size:.8rem;font-weight:600;background:#e6dcc3}.tag.r{background:#f3d2cc;color:#7a1f14}.tag.g{background:#d6ecc9;color:#24561a}
+.split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.split{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.box{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+.box label{display:block;margin:10px 0 4px;font-weight:600}.box input{width:100%}.msg{min-height:1.4em;margin-top:8px;color:var(--red)}
+.bars{display:grid;grid-template-columns:90px 1fr 50px;gap:4px 8px;align-items:center;font-size:.85rem}.bars i{display:block;height:12px;background:var(--g);border-radius:3px;min-width:1px}
+.post{border-bottom:1px solid var(--line);padding:8px 0}.post.hid{opacity:.55}.post p{margin:4px 0;white-space:pre-wrap;word-break:break-word}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2d2a22;color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:9}
+</style></head><body>
+<div id="login" class="box" hidden>
+ <h2 style="color:var(--g)">Bereket Vadisi · Yönetim</h2>
+ <form id="lf"><label for="farm">Çiftlik adı</label><input id="farm" autocomplete="username" maxlength="20" required>
+ <label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" maxlength="64" required>
+ <div class="row"><button class="b" id="lgo">Giriş</button></div><div class="msg" id="lmsg" role="status"></div></form>
+ <p class="mut" style="font-size:.85rem">Bu sayfa yalnızca yönetici olarak işaretlenmiş hesaplarla çalışır. Yetki sunucuda denetlenir.</p>
+</div>
+<div id="app" hidden>
+ <header><b>Bereket Vadisi · Yönetim</b><span class="sp"></span><span id="who"></span><button class="b g" id="out">Çıkış</button></header>
+ <nav id="nav"></nav><main id="main"></main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const U='https://rugvwkwlclsxggqfgtnr.supabase.co',KEY='sb_publishable_PNqWNtmcMEyP21fzOcAUqg_P8slrHOh',FN=U+'/functions/v1/hesap';
+const $=s=>document.querySelector(s),esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>n==null?'—':Number(n).toLocaleString('tr-TR'),when=t=>t?new Date(t).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'—';
+const ERR={yetki:'Bu hesabın yönetici yetkisi yok.',oyuncu_yok:'Oyuncu bulunamadı.',urun_yok:'Böyle bir ürün yok.',cok_buyuk:'Miktar çok büyük.',yonetici:'Yöneticiye bu işlem yapılamaz.',bolum_yok:'Böyle bir ayar bölümü yok.',tur:'Bölümün JSON türü değişemez (nesne yerine dizi gibi).',hatali:'Çiftlik adı ya da şifre yanlış.',bekle:'Çok fazla deneme. Biraz bekle.'};
+let at=null,rt=null,exp=0,tab='ozet',CFG=null,sel=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3500)}
+function keep(s){at=s.access_token;rt=s.refresh_token;exp=Date.now()+((s.expires_in||3600)-120)*1000;sessionStorage.setItem('bv-adm-rt',rt)}
+async function token(){if(at&&Date.now()<exp)return at;const t=rt||sessionStorage.getItem('bv-adm-rt');if(!t)return null;
+ const r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:t})});
+ if(!r.ok){sessionStorage.removeItem('bv-adm-rt');at=rt=null;return null}keep(await r.json());return at}
+async function rpc(fn,body={}){const t=await token();if(!t){showLogin();throw new Error('Oturum kapandı, tekrar giriş yap.')}
+ const r=await fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}
+ if(!r.ok){const m=j&&j.message||x;throw new Error(ERR[m]||m||('Hata '+r.status))}return j}
+function showLogin(){$('#app').hidden=true;$('#login').hidden=false}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lgo').disabled=true;$('#lmsg').textContent='';
+ try{const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({op:'giris',farm:$('#farm').value.trim(),password:$('#pw').value})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token){$('#lmsg').textContent=ERR[j.error]||'Giriş yapılamadı.';return}
+  keep(j);$('#pw').value='';await start()}catch(er){$('#lmsg').textContent=er.message}finally{$('#lgo').disabled=false}});
+$('#out').onclick=()=>{sessionStorage.removeItem('bv-adm-rt');at=rt=null;showLogin()};
+async function start(){let ok=false;try{ok=await rpc('is_admin')}catch(e){}
+ if(!ok){sessionStorage.removeItem('bv-adm-rt');at=null;$('#lmsg').textContent=ERR.yetki;showLogin();return}
+ $('#login').hidden=true;$('#app').hidden=false;try{CFG=await rpc('adm_config')}catch(e){}render()}
+const TABS=[['ozet','Özet'],['oyuncular','Oyuncular'],['sikayet','Şikâyetler'],['forum','Forum'],['ayar','Oyun ayarları'],['kayit','İşlem kaydı']];
+function render(){$('#nav').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
+ $('#main').innerHTML='<p class="mut">Yükleniyor…</p>';({ozet,oyuncular,sikayet,forum,ayar,kayit})[tab]().catch(e=>{$('#main').innerHTML=`<p class="msg">${esc(e.message)}</p>`})}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}});
+
+async function ozet(){const s=await rpc('adm_stats'),mx=Math.max(1,...s.days.map(d=>d.prodPlayers)),mn=Math.max(1,...s.days.map(d=>d.new));
+ const c=(k,v,n)=>`<div class="card"><small>${k}</small><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;
+ $('#main').innerHTML=`<h2>Özet</h2><div class="cards">
+ ${c('Toplam oyuncu',fmt(s.players),s.banned?fmt(s.banned)+' askıda':'')}${c('Bugün yeni',fmt(s.newToday))}${c('Son 24 saat aktif',fmt(s.active24))}${c('Son 7 gün aktif',fmt(s.active7))}
+ ${c('Ortalama seviye',s.avgLv??'—')}${c('Oyunculardaki altın',fmt(s.coins))}${c('Oyunculardaki BV',fmt(s.bv))}${c('Pazarda açık ilan',fmt(s.mOpen),'Bugün '+fmt(s.mSoldToday)+' satış · '+fmt(s.mVolToday)+' altın')}
+ ${c('Puan',s.rating&&s.rating.avg!=null?s.rating.avg+' / 5':'—',fmt(s.rating&&s.rating.n)+' oy')}${c('Açık şikâyet',fmt(s.reportsOpen))}${c('Bugün forum mesajı',fmt(s.postsToday))}${c('Bugün hediye',fmt(s.giftsToday))}</div>
+ <div class="split" style="margin-top:16px"><div class="panel"><h3 style="margin-top:0">Son 14 gün: üretim yapan oyuncu</h3><div class="bars">${s.days.map(d=>`<span>${d.d.slice(5)}</span><i style="width:${d.prodPlayers/mx*100}%"></i><span class="n">${d.prodPlayers}</span>`).join('')}</div></div>
+ <div class="panel"><h3 style="margin-top:0">Son 14 gün: yeni kayıt</h3><div class="bars">${s.days.map(d=>`<span>${d.d.slice(5)}</span><i style="width:${d.new/mn*100}%;background:#c58b12"></i><span class="n">${d.new}</span>`).join('')}</div>
+ <h3>Seviye dağılımı</h3><table><tr><th>Seviye</th><th class="n">Oyuncu</th></tr>${Object.keys(s.levels||{}).sort((a,b)=>a-b).map(k=>`<tr><td>${+k||1}–${+k+4}</td><td class="n">${s.levels[k]}</td></tr>`).join('')}</table></div></div>`}
+
+async function oyuncular(q){q=q!=null?q:($('#pq')&&$('#pq').value)||'';const L=await rpc('adm_players',{q,lim:300});
+ $('#main').innerHTML=`<h2>Oyuncular</h2><div class="row"><input id="pq" placeholder="Çiftlik adı ya da takma ad" value="${esc(q)}"><button class="b" id="pgo">Ara</button><span class="mut">${L.length} oyuncu</span></div>
+ <div class="split"><div style="overflow:auto"><table><tr><th>Çiftlik</th><th>Takma ad</th><th class="n">Sv</th><th class="n">Altın</th><th class="n">BV</th><th>Son görülme</th><th></th></tr>
+ ${L.map(p=>`<tr class="click ${sel===p.id?'sel':''}" data-p="${p.id}"><td>${esc(p.farm)}</td><td>${esc(p.name)}</td><td class="n">${p.lv??''}</td><td class="n">${fmt(p.coins)}</td><td class="n">${fmt(p.bv)}</td><td>${when(p.seen)}</td><td>${p.admin?'<span class="tag g">yönetici</span> ':''}${p.banned?'<span class="tag r">askıda</span> ':''}${p.reports?`<span class="tag r">${p.reports} şikâyet</span>`:''}</td></tr>`).join('')}</table></div>
+ <div id="pd" class="panel"><p class="mut">Ayrıntı için bir oyuncu seç.</p></div></div>`;
+ $('#pgo').onclick=()=>oyuncular($('#pq').value);$('#pq').onkeydown=e=>{if(e.key==='Enter')oyuncular($('#pq').value)};
+ document.querySelectorAll('[data-p]').forEach(r=>r.onclick=()=>{sel=r.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('sel',x===r));detay(L.find(p=>p.id===sel))});
+ if(sel){const p=L.find(x=>x.id===sel);if(p)detay(p)}}
+async function detay(p){const el=$('#pd');el.innerHTML='<p class="mut">Yükleniyor…</p>';const d=await rpc('adm_player',{u:p.id});
+ const items=Object.keys((CFG&&CFG.data.items)||{}).sort(),inv=Object.entries(d.inv||{}).filter(([,n])=>n>0),N=k=>(CFG&&CFG.data.items[k]&&CFG.data.items[k].n)||k;
+ el.innerHTML=`<h3 style="margin-top:0">${esc(p.farm)} <span class="mut">· ${esc(p.name)}</span></h3>
+ <p class="mut" style="margin:0">Kayıt ${when(p.created)} · son görülme ${when(p.seen)} · ${p.email?'e-posta bağlı · ':''}${p.google?'Google bağlı · ':''}arazi ${d.size||'—'} · ambar ${d.cap||'—'}${d.style?' · yol: '+esc(d.style):''}</p>
+ <p><b>Seviye ${p.lv}</b> · ${fmt(p.coins)} altın · ${fmt(p.bv)} BV · açık ilan ${d.listings}</p>
+ <p class="mut" style="margin:4px 0">Ambar: ${inv.length?inv.map(([k,n])=>esc(N(k))+' ×'+n).join(', '):'boş'}</p>
+ <p class="mut" style="margin:4px 0">Sayaçlar: ${Object.entries(d.stats||{}).map(([k,n])=>esc(k)+' '+n).join(', ')||'—'}</p>
+ <h3>Ver / al</h3><p class="mut" style="margin:0 0 4px;font-size:.85rem">Eksi değer yazarak geri alabilirsin. Her işlem kayda geçer.</p>
+ <div class="row"><input id="gc" type="number" placeholder="Altın" style="width:110px"><input id="gb" type="number" placeholder="BV" style="width:80px">
+ <select id="gi"><option value="">Ürün…</option>${items.map(k=>`<option value="${k}">${esc(N(k))}</option>`).join('')}</select><input id="gq" type="number" placeholder="Adet" style="width:80px"></div>
+ <div class="row"><input id="gn" placeholder="Not (neden?)" style="flex:1"><button class="b" id="ggo">Uygula</button></div>
+ <h3>Hesap</h3><div class="row">${p.admin?'<span class="mut">Yönetici hesabı askıya alınamaz ya da silinemez.</span>':`<button class="b ${p.banned?'':'r'}" id="ban">${p.banned?'Askıyı kaldır':'Askıya al'}</button><button class="b r" id="del">Hesabı sil</button>`}</div>
+ <p class="mut" style="font-size:.85rem">Askıdaki oyuncu oyuna girebilir ama hiçbir işlem, forum mesajı ya da canlandırma yapamaz; açık pazar ilanları iptal edilir.</p>
+ ${(d.days||[]).length?`<h3>Son günler</h3><table><tr><th>Gün</th><th class="n">Üretim</th><th class="n">Canlandırma</th></tr>${d.days.map(x=>`<tr><td>${x.d}</td><td class="n">${x.prod}</td><td class="n">${x.rev}</td></tr>`).join('')}</table>`:''}
+ ${(d.log||[]).length?`<h3>Yönetici işlemleri</h3>${d.log.map(l=>`<div class="mut" style="font-size:.85rem">${when(l.t)} · ${esc(l.op)} · ${esc(JSON.stringify(l.d))}</div>`).join('')}`:''}`;
+ $('#ggo').onclick=async()=>{const b={u:p.id,coins:+$('#gc').value||0,bv:+$('#gb').value||0,item:$('#gi').value||null,q:+$('#gq').value||0,note:$('#gn').value};
+  if(!b.coins&&!b.bv&&!(b.item&&b.q))return toast('Bir miktar gir');if(!confirm(p.farm+' çiftliğine uygulansın mı?'))return;
+  try{await rpc('adm_give',b);toast('Uygulandı');oyuncular()}catch(e){toast(e.message)}};
+ const bn=$('#ban');if(bn)bn.onclick=async()=>{const note=prompt(p.banned?'Askı kaldırılsın mı? Not:':'Neden askıya alınıyor?','');if(note===null)return;
+  try{await rpc('adm_ban',{u:p.id,on_:!p.banned,note});toast(p.banned?'Askı kaldırıldı':'Askıya alındı');oyuncular()}catch(e){toast(e.message)}};
+ const dl=$('#del');if(dl)dl.onclick=async()=>{const t=prompt('Hesap ve bütün verileri kalıcı olarak silinecek. Onaylamak için çiftlik adını yaz: '+p.farm);if(t!==p.farm){if(t!==null)toast('Çiftlik adı eşleşmedi');return}
+  try{await rpc('adm_delete',{u:p.id,note:'panelden'});sel=null;toast('Hesap silindi');oyuncular()}catch(e){toast(e.message)}}}
+
+async function sikayet(all){const L=await rpc('adm_reports',{all_:!!all});
+ $('#main').innerHTML=`<h2>Şikâyetler</h2><div class="row"><label><input type="checkbox" id="sall" ${all?'checked':''}> Kapatılanları da göster</label></div>
+ ${L.length?L.map(r=>`<div class="panel" style="margin-bottom:10px;${r.done?'opacity:.6':''}"><div class="row" style="margin:0"><b>${esc(r.targetName||'?')}</b><span class="mut">(${esc(r.targetFarm||'silinmiş')})</span>${r.targetBanned?'<span class="tag r">askıda</span>':''}<span class="tag">${esc(r.kind)}</span><span class="mut">${when(r.t)} · bildiren ${esc(r.reporterName||'?')}</span></div>
+  ${r.reason?`<p style="margin:6px 0">Neden: ${esc(r.reason)}</p>`:''}${r.post?`<div class="post ${r.postHidden?'hid':''}"><b>${esc(r.postTitle||'')}</b><p>${esc(r.postBody||'(mesaj silinmiş)')}</p></div>`:''}
+  <div class="row">${r.post&&r.postBody!=null?`<button class="b g" data-hide="${r.post}" data-h="${r.postHidden?0:1}">${r.postHidden?'Mesajı göster':'Mesajı gizle'}</button>`:''}${r.target&&r.targetFarm&&!r.targetBanned?`<button class="b r" data-ban="${r.target}">Oyuncuyu askıya al</button>`:''}<button class="b" data-done="${r.id}" data-d="${r.done?0:1}">${r.done?'Yeniden aç':'Kapat'}</button></div></div>`).join(''):'<p class="mut">Açık şikâyet yok.</p>'}`;
+ $('#sall').onchange=e=>sikayet(e.target.checked);modBtns(()=>sikayet(all))}
+function modBtns(re){document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{try{await rpc('adm_post_hide',{pid:+b.dataset.hide,hide:b.dataset.h==='1'});re()}catch(e){toast(e.message)}});
+ document.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{try{await rpc('adm_report_done',{rid:+b.dataset.done,done_:b.dataset.d==='1'});re()}catch(e){toast(e.message)}});
+ document.querySelectorAll('[data-ban]').forEach(b=>b.onclick=async()=>{const note=prompt('Neden askıya alınıyor?','');if(note===null)return;try{await rpc('adm_ban',{u:b.dataset.ban,on_:true,note});toast('Askıya alındı');re()}catch(e){toast(e.message)}})}
+
+async function forum(){const L=await rpc('adm_posts',{lim:300});
+ $('#main').innerHTML=`<h2>Forum</h2><p class="mut">Son ${L.length} mesaj. Konuyu gizlemek yanıtlarını da gizler. Gizli mesajlar oyunda görünmez.</p><div class="panel">
+ ${L.length?L.map(p=>`<div class="post ${p.hidden?'hid':''}"><div class="row" style="margin:0"><b>${esc(p.name||'?')}</b><span class="mut">(${esc(p.farm||'')}) · ${when(p.t)}${p.parent?' · yanıt':''}</span>${p.hidden?'<span class="tag">gizli</span>':''}${p.reports?`<span class="tag r">${p.reports} şikâyet</span>`:''}
+ <span style="flex:1"></span><button class="b g" data-hide="${p.id}" data-h="${p.hidden?0:1}">${p.hidden?'Göster':'Gizle'}</button>${p.author?`<button class="b r" data-ban="${p.author}">Askıya al</button>`:''}</div>
+ ${p.title?`<b>${esc(p.title)}</b>`:''}<p>${esc(p.body)}</p></div>`).join(''):'<p class="mut">Henüz mesaj yok.</p>'}</div>`;modBtns(forum)}
+
+async function ayar(){CFG=await rpc('adm_config');const D=CFG.data,secs=Object.keys(D).filter(k=>k!=='version').sort();const cur=ayar.s&&D[ayar.s]!==undefined?ayar.s:secs[0];ayar.s=cur;
+ $('#main').innerHTML=`<h2>Oyun ayarları</h2><p class="mut">Veri sürümü ${esc(D.version)} · son değişiklik ${when(CFG.updated)}. Kaydedilen ayar uygulamada ve web sürümünde oyun yeniden açılınca geçerli olur. <b>Claude sayfasındaki deneme sürümü ayrı bir kopya okur;</b> onu güncellemek için Claude'a "Claude kopyasını güncelle" de.</p>
+ <div class="row"><select id="sec">${secs.map(k=>`<option ${k===cur?'selected':''}>${k}</option>`).join('')}</select><button class="b" id="ssave">Kaydet</button><button class="b g" id="sreset">Geri al</button><span id="smsg" class="mut"></span></div>
+ ${CFG.doc&&CFG.doc[cur]?`<p class="panel" style="font-size:.9rem;margin:8px 0">${esc(CFG.doc[cur])}</p>`:''}
+ <textarea id="sval" rows="28" spellcheck="false"></textarea>`;
+ const ta=$('#sval'),fill=()=>{ta.value=JSON.stringify(D[cur],null,1);$('#smsg').textContent=''};fill();
+ $('#sec').onchange=e=>{ayar.s=e.target.value;ayar()};$('#sreset').onclick=fill;
+ ta.oninput=()=>{try{JSON.parse(ta.value);$('#smsg').textContent='Geçerli JSON';$('#smsg').style.color=''}catch(e){$('#smsg').textContent='JSON hatası: '+e.message;$('#smsg').style.color='var(--red)'}};
+ $('#ssave').onclick=async()=>{let v;try{v=JSON.parse(ta.value)}catch(e){return toast('JSON hatalı, kaydedilmedi')}
+  if(!confirm('"'+cur+'" bölümü kaydedilsin mi? Bütün oyuncuları etkiler.'))return;
+  try{const r=await rpc('adm_config_set',{sec:cur,val:v});toast('Kaydedildi · veri sürümü '+r.version);ayar()}catch(e){toast(e.message)}}}
+
+async function kayit(){const L=await rpc('adm_logs',{lim:300});const OP={give:'Ver/al',ban:'Askıya alma',unban:'Askı kaldırma',delete:'Hesap silme',report:'Şikâyet',post:'Forum',config:'Ayar'};
+ $('#main').innerHTML=`<h2>İşlem kaydı</h2><table><tr><th>Zaman</th><th>Yönetici</th><th>İşlem</th><th>Oyuncu</th><th>Ayrıntı</th></tr>${L.map(l=>`<tr><td>${when(l.t)}</td><td>${esc(l.admin||'')}</td><td>${esc(OP[l.op]||l.op)}</td><td>${esc(l.target||'')}</td><td class="mut" style="font-size:.85rem">${esc(JSON.stringify(l.d))}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Kayıt yok.</td></tr>'}</table>`}
+
+(async()=>{if(sessionStorage.getItem('bv-adm-rt')&&await token())return start();showLogin()})();
+</script></body></html>
