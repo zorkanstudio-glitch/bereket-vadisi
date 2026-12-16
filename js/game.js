@@ -585,11 +585,11 @@ function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='no
   return toast(b.wild?'Normal modda dokunarak temizleyebilirsin':'Binalar kaldırılamaz, taşıyabilirsin')}
  if(!o){if(!owned(tx,ty)&&tx>=0&&ty>=0&&tx<W&&ty<W)toast('Bu arazi henüz senin değil — Market › Arazi');return}
  const b=B[o.t];
- if(o.t==='field'){const st=cropStage(o);if(st===3)return harvest(o)&&save();
+ if(o.t==='field'){const st=cropStage(o);if(st===3)return enq(o,'h');
   if(st===4){const c=BVC().revive;return ask(ITEMS[o.crop].n+' çürüdü','Hemen canlandırırsan ekin yeniden hasada hazır olur: <b>'+c+' BV</b> (sende '+(S.bv||0)+' BV var)'+(ADS.avail()?', ya da kısa bir reklam izleyerek ücretsiz (bugün '+ADS.left()+' hakkın kaldı)':'')+'. Temizlersen ekin gider ve tarla boşalır. Arkadaşların da ziyaret edip ücretsiz canlandırabilir.',()=>brev(o),'Canlandır · '+c+' BV',
-   [{ok:'Temizle',cls:'r',cb:()=>{o.crop=null;delete o.pt;srv({op:'clean',id:o.id});save()}}].concat(ADS.avail()&&ADS.left()?[{ok:'▶ Reklam izle',cb:()=>adrev(o)}]:[]))}if(st<0){if(seed){plantAt(o,seed)&&save();return}return openSeeds(o)}
+   [{ok:'Temizle',cls:'r',cb:()=>{o.crop=null;delete o.pt;srv({op:'clean',id:o.id});save()}}].concat(ADS.avail()&&ADS.left()?[{ok:'▶ Reklam izle',cb:()=>adrev(o)}]:[]))}if(st<0){if(seed){enq(o,'p',seed);return}return openSeeds(o)}
   return rushAsk(o)}
- if(TREE(o)){const st=treeStage(o);if(st===3)return pickFruit(o)&&save();
+ if(TREE(o)){const st=treeStage(o);if(st===3)return enq(o,'f');
   return rushAsk(o)}
  if(b.wild){if(!owned(o.x,o.y))return toast('Önce bu araziyi satın al');return ask(b.n+' temizlensin mi?','Bedel: '+b.clr+' altın, +'+b.xp+' XP',()=>{if(S.coins<b.clr)return toast('Yeterli altın yok');act(()=>{money(-b.clr,b.n+' temizlendi','box');addXP(b.xp)});srv({op:'clear',id:o.id});S.objs=S.objs.filter(q=>q!==o);rebuild();save();hud()})}
  if(o.t==='ambar')return openStore();
@@ -597,8 +597,19 @@ function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='no
  if(o.t==='ev')return openHelp();
  if(b.R_){if(o.done&&o.done.length){collect(o);return}return openBld(o)}
  toast(b.n)}
-function applyPaint(px,py,kind){const[tx,ty]=tileAt(px,py);const o=at(tx,ty);if(TREE(o)){if(kind==='harvest'&&treeStage(o)===3&&pickFruit(o))drag.did=true;return}if(!o||o.t!=='field')return;
- if(kind==='harvest'&&harvest(o))drag.did=true;else if(kind==='plant'&&seed&&plantAt(o,seed))drag.did=true}
+/* İş sırası (FarmVille havası): ekme, hasat ve meyve toplama sıraya girer, her biri 1 saniye sürer */
+const WQ=[],WQ_MS=1000,wqO=q=>S.objs.find(x=>x.id===q.id);
+function enq(o,k,sd){if(visit||WQ.some(q=>q.id===o.id))return false;
+ if(k==='p'){const cr=CROPS[sd];if(!cr||cr.lv>S.lv)return false;const res=WQ.reduce((a,q)=>a+(q.k==='p'?CROPS[q.sd].c:0),0);if(S.coins-res<cr.c){toast('Yeterli altın yok');return false}}
+ else{const Y=k==='h'?E.harvestYield:(B[o.t].fq||1),res=WQ.reduce((a,q)=>a+(q.k==='h'?E.harvestYield:q.k==='f'?q.fq:0),0);if(invTotal()+res+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}}
+ WQ.push({id:o.id,k,sd,fq:B[o.t].fq||1,st:WQ.length?0:T()});return true}
+function tickWQ(t){if(visit||!WQ.length)return;const q=WQ[0],o=wqO(q);if(!o){WQ.shift();if(WQ.length)WQ[0].st=t;return}
+ if(t-q.st<WQ_MS)return;WQ.shift();
+ const ok=q.k==='h'?harvest(o):q.k==='f'?pickFruit(o):plantAt(o,q.sd);if(ok)save();if(WQ.length)WQ[0].st=t}
+function drawWQ(t){if(visit)return;WQ.forEach((q,i)=>{const o=wqO(q);if(!o)return;const tr=TREE(o),c=iso(o.x+.5,o.y+.5),y=c[1]-(tr?70:26);
+  if(!i)pbar(c[0],y,(t-q.st)/WQ_MS);else{circ(c[0],y,10,'rgba(255,244,218,.95)','#6e4122',2);g.fillStyle='#6e4122';g.font='800 12px "Baloo 2",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,c[0],y+1);g.textBaseline='alphabetic'}})}
+function applyPaint(px,py,kind){const[tx,ty]=tileAt(px,py);const o=at(tx,ty);if(TREE(o)){if(kind==='harvest'&&treeStage(o)===3)enq(o,'f');return}if(!o||o.t!=='field')return;
+ if(kind==='harvest'&&cropStage(o)===3)enq(o,'h');else if(kind==='plant'&&seed&&!o.crop)enq(o,'p',seed)}
 
 const ptrs=new Map();let drag=null,pinch=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
@@ -697,7 +708,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
  else if(sheet==='bld'){const o=curB,b=B[o.t];h+=`<p class="sub">${b.d}. En fazla 3 iş sıraya alınır.</p><div class="q" id="qq"></div>`;
   h+=b.R_.map((r,i)=>{const lock=r.lv>S.lv,ok=!lock&&Object.keys(r.i).every(k=>have(k)>=r.i[k]);return`<div class="row" style="${lock?'opacity:.55':''}">${img(r.o,'ic')}<div class="nm">${ITEMS[r.o].n}${r.q>1?' ×'+r.q:''}<small>${lock?'Seviye '+r.lv:fmt(r.t)+' · +'+r.xp+' XP'}</small></div><div>${Object.keys(r.i).map(k=>`<span class="req ${have(k)<r.i[k]?'no':''}" title="${ITEMS[k].n}">${img(k)}${have(k)}/${r.i[k]}</span>`).join('')}</div><button class="btn" data-a="make" data-k="${i}" ${ok?'':'disabled'}>Üret</button></div>`}).join('');
   el.innerHTML=h;renderQueue();return}
- else if(sheet==='seeds'){h+=`<p class="sub">Bir tohum seç. Ekim modunda boş tarlalara dokunarak ya da parmağını sürükleyerek ekersin; alt bardaki tohum düğmesine tekrar basınca tohum değişir.</p><div class="grid">${Object.keys(CROPS).map(k=>{const c=CROPS[k],lock=c.lv>S.lv;return`<div class="card ${lock?'lock':''}">${img(k,'pv')}<h3>${ITEMS[k].n}</h3><small>${lock?'Seviye '+c.lv:fmt(c.t)+' · ${E.harvestYield} adet · +'+c.xp+' XP'}</small><span class="price">${img('coin')}${c.c}</span><button class="btn" data-a="seed" data-k="${k}" ${lock||S.coins<c.c?'disabled':''}>Ek</button></div>`}).join('')}</div>`}
+ else if(sheet==='seeds'){h+=`<p class="sub">Bir tohum seç. Ekim modunda boş tarlalara dokunarak ya da parmağını sürükleyerek ekersin; alt bardaki tohum düğmesine tekrar basınca tohum değişir.</p><div class="grid">${Object.keys(CROPS).map(k=>{const c=CROPS[k],lock=c.lv>S.lv;return`<div class="card ${lock?'lock':''}">${img(k,'pv')}<h3>${ITEMS[k].n}</h3><small>${lock?'Seviye '+c.lv:fmt(c.t)+' · '+E.harvestYield+' adet · +'+c.xp+' XP'}</small><span class="price">${img('coin')}${c.c}</span><button class="btn" data-a="seed" data-k="${k}" ${lock||S.coins<c.c?'disabled':''}>Ek</button></div>`}).join('')}</div>`}
  else if(sheet==='kayit'){
   if(regStep===1){const d=regData||{};const cur=d.nick||S.nick||{a:NICK_A[Math.random()*NICK_A.length|0],b:NICK_B[Math.random()*NICK_B.length|0]};
    h+=`<div class="warn"><b>Gerçek adını ve soyadını yazma.</b> Bu oyun seni tanımlayan hiçbir bilgi istemez: gerçek ad, telefon, e-posta, adres, kimlik numarası ya da doğum tarihi sorulmaz ve saklanmaz.</div>
@@ -1172,7 +1183,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='mklist')return busy(t,mkList);
  if(a==='mkbuy')return busy(t,()=>mkBuy(k));
  if(a==='mkcancel')return busy(t,()=>mkCancel(k));
- if(a==='seed'){const o=seedFor;closeSheet();seed=k;S.lastSeed=k;place=null;mode='normal';if(o&&plantAt(o,k))save();save();updBanner();setBar();return}
+ if(a==='seed'){const o=seedFor;closeSheet();seed=k;S.lastSeed=k;place=null;mode='normal';if(o)enq(o,'p',k);save();updBanner();setBar();return}
  if(a==='make')return queueJob(curB,+k);
  if(a==='kfill')return kvFill(+k);
  if(a==='daily')return busy(t,claimDaily);
@@ -1208,7 +1219,7 @@ Ratings.connect(r=>{rn=r.n;ravg=r.avg;rmine=r.mine;drawRate()});
 drawRate();
 
 /* ---------- döngü ---------- */
-function frame(){const t=T();tickJobs();updTip();if(tab!=='ciftlik'){requestAnimationFrame(frame);return}
+function frame(){const t=T();tickJobs();tickWQ(t);updTip();if(tab!=='ciftlik'){requestAnimationFrame(frame);return}
  g=main;g.setTransform(1,0,0,1,0,0);g.fillStyle='#3e7a33';g.fillRect(0,0,cv.width,cv.height);
  g.setTransform(dpr*z,0,0,dpr*z,dpr*camX,dpr*camY);
  const[wx0,wy0]=toWorld(0,0),[wx1,wy1]=toWorld(vw,vh);
@@ -1229,7 +1240,7 @@ function frame(){const t=T();tickJobs();updTip();if(tab!=='ciftlik'){requestAnim
  else if(isF()){if(hoverPt){const e=edgeAt(...hoverPt),ok=edgeOK(e),[p,q]=edgePts(e);ln(...p,...q,ok?'rgba(120,255,120,.9)':'rgba(255,80,80,.9)',5);g.globalAlpha=.7;fenceSeg(p,q);g.globalAlpha=1}}
  else if(place&&hover){const tp=place.t||place.obj.t,pr=place.obj&&place.obj.r?1:0,b=pr?{...B[tp],w:B[tp].h,h:B[tp].w}:B[tp];const x=hover[0]-((b.w-1)>>1),y=hover[1]-((b.h-1)>>1);const ok=canPlace(tp,x,y,place.obj,pr);
   poly(dia(x,y,b.w,b.h),ok?'rgba(120,255,120,.35)':'rgba(255,80,80,.4)',ok?'#fff':'#d9443b',2);g.globalAlpha=.75;if(tp==='field')soil(x,y);drawObj({t:tp,x,y,r:pr,s:MINI(tp)?Math.max(0,freeSlot(x,y,place.obj)):0,jobs:[],done:[],crop:null},t);g.globalAlpha=1}
- floats=floats.filter(f=>t-f.t<1400);g.textAlign='center';g.font='800 15px "Baloo 2",sans-serif';for(const f of floats){const u=(t-f.t)/1400;g.globalAlpha=1-u*u;g.lineWidth=4;g.strokeStyle='rgba(59,36,18,.8)';g.strokeText(f.s,f.x,f.y-u*34);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-u*34)}g.globalAlpha=1;
+ drawWQ(t);floats=floats.filter(f=>t-f.t<1400);g.textAlign='center';g.font='800 15px "Baloo 2",sans-serif';for(const f of floats){const u=(t-f.t)/1400;g.globalAlpha=1-u*u;g.lineWidth=4;g.strokeStyle='rgba(59,36,18,.8)';g.strokeText(f.s,f.x,f.y-u*34);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y-u*34)}g.globalAlpha=1;
  requestAnimationFrame(frame)}
 
 /* ---------- başlat ---------- */
