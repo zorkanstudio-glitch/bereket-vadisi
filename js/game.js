@@ -110,8 +110,9 @@ function applyRevives(list){if(visit){pendingRev=list;return}S.revDone=S.revDone
  if(!ch)return;Store.save(S);if(tab==='kayitlar')renderPage();if(n||nb)srvPull();
  if(n||nb){pubFarm(true);Social.profiles([...who]).then(p=>toast([...who].map(id=>p[id]&&p[id].name||'Bir arkadaşın').join(', ')+' '+[n?n+' çürümüş ekinini canlandırdı':'',nb?nb+' ekinine bereket kattı ✨':''].filter(Boolean).join(', ')+'!'))}}
 async function startVisit(uid){if(!Social.ready())return;if(Social.reviveStatus)Social.reviveStatus().then(r=>{srvRev=r});toast('Çiftlik yükleniyor…');let f=null;try{f=await Social.getFarm(uid)}catch(e){}
- if(!f)return toast('Bu oyuncu çiftliğini henüz paylaşmamış');const name=(fcache[uid]&&fcache[uid].name)||'Arkadaşın';closeSheet();place=null;seed=null;mode='normal';
- visit={me:S,uid,name,rev:0,sent:new Set(),cam:[camX,camY,z],style:DATA.styles&&DATA.styles[f.style]?f.style:null};
+ if(!f)return toast('Bu oyuncu çiftliğini henüz paylaşmamış');const npc=!!f.npc,name=npc?(NPC()&&NPC().name||'Steve'):(fcache[uid]&&fcache[uid].name)||'Arkadaşın';
+ if(npc&&Array.isArray(f.objs)){const n=now();for(const o of f.objs){const g=+o.g;if(!(g>=0))continue;if(o.crop&&CROPS[o.crop])o.pt=n-CROPS[o.crop].t*1000*g;else if(B[o.t]&&B[o.t].ft)o.pt=n-B[o.t].ft*1000*g}}closeSheet();place=null;seed=null;mode='normal';
+ visit={me:S,uid,name,npc,rev:0,sent:new Set(),cam:[camX,camY,z],style:DATA.styles&&DATA.styles[f.style]?f.style:null};
  S={v:1,coins:0,xp:0,lv:f.lv||1,size:f.size||20,cap:0,ups:0,inv:{},orders:[],nid:0,fences:Array.isArray(f.fences)?f.fences.map(String):[],
   objs:(Array.isArray(f.objs)?f.objs:[]).filter(o=>o&&B[o.t]).map(o=>{const r={id:o.id,t:o.t,x:+o.x,y:+o.y};if(o.s>0&&o.s<4)r.s=o.s|0;if(o.r)r.r=1;if(o.crop&&CROPS[o.crop]){r.crop=o.crop;r.pt=+o.pt;if(o.b)r.b=1}if(B[o.t].fruit&&o.pt!=null)r.pt=+o.pt;if(B[o.t].R_){r.jobs=[];r.done=[]}return r})};
  rebuild();document.body.classList.add('visiting');updBanner();setBar();centerOn(18,17)}
@@ -135,7 +136,7 @@ function abuseHTML(){const a=actRoll(),d=idleDay(),left=Math.max(0,AB.prodMin-a.
  if(d>=AB.noRewardDay)return`<div class="warn"><b>Canlandırma ödülü yok.</b> ${d-1} gündür üretim yapmadan yalnızca canlandırma yapıyorsun; canlandırmalar arkadaşına yarar ama sana altın ve XP vermez. ${AB.banDay}. günde canlandırma tamamen kapanır. ${need}</div>`;
  if(a.s)return`<div class="note">${a.s} gündür üretim yapmadan canlandırma yapıyorsun. ${AB.noRewardDay}. günde canlandırma ödülü kesilir, ${AB.banDay}. günde canlandırma kapanır. ${need}</div>`;return''}
 const visitRot=()=>S.objs.some(o=>o.t==='field'&&cropStage(o)===4);
-function visitTap(px,py){const o=pick(px,py),rot=visitRot();if(TREE(o))return toast(B[o.t].n+' — '+(B[o.t].an?'hayvanların ürünü':'meyve ağaçları')+' çürümez');if(!o||o.t!=='field')return toast('Ziyaret: '+visit.name+' — '+(rot?'çürümüş ekin ara':'büyüyen ekinlere bereket kat'));const st=cropStage(o);
+function visitTap(px,py){const o=pick(px,py),rot=visitRot();if(visit.npc)return npcTap(o);if(TREE(o))return toast(B[o.t].n+' — '+(B[o.t].an?'hayvanların ürünü':'meyve ağaçları')+' çürümez');if(!o||o.t!=='field')return toast('Ziyaret: '+visit.name+' — '+(rot?'çürümüş ekin ara':'büyüyen ekinlere bereket kat'));const st=cropStage(o);
  if(st<0)return toast('Bu tarla boş');
  if(st===3)return toast('Bu ekin hasada hazır, yardıma ihtiyacı yok');
  if(st<3){if(rot)return toast('Önce çürümüş ekinleri canlandır, sonra büyüyenlere bereket katabilirsin');if(o.b)return toast('Bu ekine zaten bereket katıldı ✨')}
@@ -645,7 +646,13 @@ function moveFence(px,py){const e=edgeAt(px,py);if(e.k===place.k){place=null;upd
 function placeFence(px,py){const e=edgeAt(px,py);if(fset.has(e.k))return toast('Burada zaten çit var');if(!edgeOK(e))return toast(edgeTiles(e).some(([x,y])=>owned(x,y))?'Binanın içinden çit geçemez':'Bu arazi henüz senin değil');
  if(S.coins<B.cit.c)return toast('Yeterli altın yok');act(()=>money(-B.cit.c,'Çit','box'));srv({op:'fence',k:e.k});S.fences.push(e.k);rebuild();const m=edgePts(e);floatTxt((m[0][0]+m[1][0])/2,(m[0][1]+m[1][1])/2-14,'-'+B.cit.c,'#ffc93c');save();hud();updBanner()}
 function startPlace(p){place=p;mode='normal';seed=null;closeSheet();hover=tileAt(vw/2,vh/2);updBanner();setBar()}
-function updBanner(){const bn=$('#banner');$('#bnrep').hidden=!visit;if(visit){bn.classList.add('show');$('#bnimg').src=prev.field;$('#bntxt').textContent='Ziyaret: '+visit.name+' — '+(visitRot()?'çürümüş ekinlere dokun':'büyüyen ekinlere dokun, bereket kat')+(visit.rev?' ('+visit.rev+')':'');$('#bnx').textContent='Eve dön'}
+/* NPC vitrin çiftliği (game_config > npc). Dokununca nesnenin adı ve açıldığı seviye. */
+const NPC=()=>DATA.npc&&DATA.npc.uid?DATA.npc:null;
+function npcTap(o){if(!o)return toast(visit.name+': vadinin en eski çiftliği. Burada gördüğün her şeyi kendi çiftliğinde de kurabilirsin');
+ const b=B[o.t]||{},nm=o.t==='field'&&o.crop&&ITEMS[o.crop]?ITEMS[o.crop].n:b.n||'Bu',lv=o.t==='field'&&o.crop&&CROPS[o.crop]?CROPS[o.crop].lv||1:b.lv;
+ if(b.cat==='ev')return toast(nm+' — etkinlik ödülü');if(!lv)return toast(nm);const my=visit.me.lv;
+ toast(nm+' — '+(lv<=1?'baştan açık':lv+'. seviyede açılır')+(lv>my?' · sana '+(lv-my)+' seviye kaldı':' · sende açık'))}
+function updBanner(){const bn=$('#banner');$('#bnrep').hidden=!visit||!!visit.npc;if(visit){bn.classList.add('show');$('#bnimg').src=prev.field;$('#bntxt').textContent=visit.npc?visit.name+' · Seviye '+S.lv+' — dokun, neyin kaçıncı seviyede açıldığını gör':'Ziyaret: '+visit.name+' — '+(visitRot()?'çürümüş ekinlere dokun':'büyüyen ekinlere dokun, bereket kat')+(visit.rev?' ('+visit.rev+')':'');$('#bnx').textContent='Eve dön'}
  else if(place&&place.kind==='fencemove'){bn.classList.add('show');$('#bnimg').src=prev.cit;$('#bntxt').textContent='Çit — yeni kenarına dokun';$('#bnx').textContent='İptal'}
  else if(place&&place.kind==='fence'){bn.classList.add('show');$('#bnimg').src=prev.cit;$('#bntxt').textContent='Çit — kenara dokun ya da sürükleyip uzat (5 altın, toplam '+S.fences.length+')';$('#bnx').textContent='Bitti'}
  else if(place){bn.classList.add('show');$('#bnimg').src=place.kind==='move'?iconURL.box:pvURL(place.t);
@@ -941,6 +948,7 @@ function friendsHTML(){let h='';if(!Social.ready())h+='<p>Arkadaşlık için çe
    :`<div class="row"><div class="nm">Arkadaş kodun<small>Kod 5 dakika geçerlidir. Arkadaşın bu sürede girmezse yeni kod üret.</small></div><button class="btn" data-a="newcode">Kod üret</button></div>`}
 
   <div class="row"><div class="nm">Arkadaş ekle<small>6 harfli kod</small></div><input id="fadd" class="inp" maxlength="6" placeholder="ABC123" autocomplete="off"><button class="btn" data-a="addfriend">Ekle</button></div>`;
+  {const N=NPC();if(N)h+=`<div class="row npcrow"><img class="ic" src="${prev.ev||prev.field}" alt=""><div class="nm">${esc(N.name)} <span class="tag g">Komşu çiftlik</span><small>Seviye ${+N.lv||1} · ${esc(N.d||'Vadinin en eski çiftliği')}</small></div><button class="btn y" data-a="visit" data-k="${esc(N.uid)}">Ziyaret et</button></div>`}
   h+=S.friends.length?S.friends.map(id=>{const f=fcache[id]||{};return`<div class="row"><img class="ic" src="${prev.field}" alt=""><div class="nm">${esc(f.name||'…')}<small>${f.lv?'Seviye '+(+f.lv):''}${f.rot!=null?' · '+(f.rot?f.rot+' çürümüş ekin':'çürümüş ekin yok'):''}</small></div><button class="btn${f.rot?' y':''}" data-a="visit" data-k="${esc(id)}">Ziyaret et</button><button class="btn g" data-a="unfriend" data-k="${esc(id)}" aria-label="Arkadaşı sil">Sil</button></div>`}).join(''):'<p style="margin-top:10px">Henüz arkadaşın yok. Kod üretip arkadaşına ver ya da onun kodunu gir.</p>'};return h}
 async function refreshFriends(){renderPage();if(!Social.ready())return;S.friends=S.friends||[];const ids=S.friends.slice();if(!ids.length)return;
  const ps=await Social.profiles(ids).catch(()=>({}));for(const id of ids)fcache[id]=Object.assign(fcache[id]||{},ps[id]||{});renderPage();
