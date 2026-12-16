@@ -776,7 +776,7 @@ function setBar(){const pm=place&&(place.kind==='move'||place.kind==='fencemove'
 $('#coinimg').src=iconURL.coin;$('#bvimg').src=iconURL.bv;$('#stimg').src=iconURL.box;
 $('#bnrep').onclick=()=>{if(!visit)return;repT={kind:'ciftlik_adi',target:visit.uid,name:(fcache[visit.uid]&&fcache[visit.uid].name)||visit.name};openSheet('sikayet','Şikâyet et')};
 $('#bnx').onclick=()=>{if(visit)return endVisit();place=null;seed=null;mode='normal';updBanner();setBar();save()};
-$('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$('#b-ord').onclick=()=>openOrders();$('#b-pazar').onclick=()=>openPazar();$('#b-kervan').onclick=()=>openKervan();$('#stpill').onclick=()=>openStore();$('#helpb').onclick=()=>openHelp();
+$('#lvpill').onclick=()=>{if(!visit)openSheet('syolu','Seviye yolu')};$('#lvpill').style.cursor='pointer';$('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$('#b-ord').onclick=()=>openOrders();$('#b-pazar').onclick=()=>openPazar();$('#b-kervan').onclick=()=>openKervan();$('#stpill').onclick=()=>openStore();$('#helpb').onclick=()=>openHelp();
 $('#b-hand').onclick=()=>{place=null;seed=null;mode='normal';updBanner();setBar()};
 $('#b-move').onclick=()=>{place=null;seed=null;mode='move';updBanner();setBar()};
 $('#b-del').onclick=()=>{place=null;seed=null;mode='del';updBanner();setBar()};
@@ -878,6 +878,10 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    <label class="chk"><input type="checkbox" id="hs2" required> Anladım, hesabım ve bütün verilerim silinsin</label><div class="authb">${gStat&&gStat.linked&&Account.googleAvailable()?'<button class="btn g" type="button" data-a="gdel">Şifre yerine Google ile doğrula ve sil</button>':'<span></span>'}<button class="btn r" type="submit">Hesabımı kalıcı olarak sil</button></div></form>`}
  else if(sheet==='ask'){h+=`<p>${askCb.msg}</p><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn g" data-a="close">Vazgeç</button>${(askCb.alt||[]).map((x,i)=>`<button class="btn ${x.cls||'g'}" data-a="ok2" data-k="${i}">${x.ok}</button>`).join('')}<button class="btn" data-a="ok">${askCb.ok}</button></div>`}
  else if(sheet==='lvup'){h+=askCb.html}
+ else if(sheet==='syolu'){const mx=LV.length;h+=`<p class="sub">Her seviyede altın, BV ve yeni bir şey açılır. Her 10 seviyede büyük bir özellik gelir.</p><div class="syol">`;
+  for(let L=2;L<=mx;L++){const u=unlocksAt(L).filter(x=>!/ağaç hakkı$/.test(x[1])),big=L%10===0,cl=L<=S.lv?'done':L===S.lv+1?'next':'';
+   h+=`<div class="sy ${cl}${big?' big':''}" ${L===S.lv+1?'id="synext"':''}><div class="syl"><b>${L}</b>${L<=S.lv?'✓':''}</div><div class="syr"><small>+${lvRow(L).coins} altın · +${bvLv(L)} BV</small><div class="unl">${u.length?unlHTML(u):'<div><i class="em">🎁</i>Yakında yeni içerik</div>'}</div></div></div>`}
+  h+='</div>';setTimeout(()=>{const n=$('#synext');if(n)n.scrollIntoView({block:'center'})},50)}
  else if(sheet==='yol'){const SS=DATA.styles||{};h+=`<div class="yol"><p>Çiftliğin büyüdü, vadi seni konuşuyor! Bundan sonra çiftliğini hangi yolda kuracağını seç.</p>
   <p class="note">Seçimin yalnızca binalarının görünüşünü değiştirir. Ürünler, süreler ve kazançlar iki yolda da aynıdır. <b>Seçim kalıcıdır, sonradan değiştirilemez.</b></p>
   <div class="yolc">${Object.keys(SS).map(k=>`<div class="ycard"><div class="yimg">${['ev','ambar','firin'].filter(t=>B[t]).map(t=>`<img src="${prevAs(k,t)}" alt="">`).join('')}</div><b>${esc(SS[k].n)}</b><p>${esc(SS[k].d||'')}</p><button class="btn" data-a="yolsec" data-k="${k}">Bu yolu seç</button></div>`).join('')}</div></div>`}
@@ -886,10 +890,11 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   <p><b>Hayvanlar:</b> Marketin Hayvanlar bölümünden tavuk, inek ve koyun al. Yem gerekmez; ürün hazır olunca üstünde balon çıkar, dokunup topla. Bir kareye 4 tavuk ya da 2 koyun ya da 1 inek sığar.</p>
   <p><b>Üret:</b> Marketten fırın, mandıra gibi binalar al. Binaya dokun, tarif seç. Hazır olunca üstünde balon çıkar, dokunup topla.</p>
   <p><b>Kazan:</b> Sipariş panosundaki siparişleri teslim et ya da ürünlerini Pazar yerinde öbür oyunculara sat. Pazarda fiyatı sen koyarsın (en az tohum fiyatı); ${MK.hours} saatte satılmayan ürünü tüccar düşük fiyattan alır. XP topladıkça seviye atlarsın.</p>
-  <p><b>Kervan:</b> 15. seviyeden itibaren çiftliğine kervan gelir ve toplu ürün ister. Her sandığı ayrı yüklersin, her sandık ayrı ödül verir; hepsini yüklersen bonus kazanırsın. Kervan 16 saat kalır, gittikten 4 saat sonra yenisi gelir.</p>
+  <p><b>Seviye yolu:</b> Sol üstteki yıldıza dokun: hangi seviyede ne açılacağını görürsün. Sıra ekin, hayvan ya da makine, ağaç diye döner; her seviyede bir süs de açılır. 10. seviyede bina stili, 20'de kervan, 30'da Co-op, 40'ta Birlikler.</p>
+  <p><b>Kervan:</b> ${KV()?KV().lv:20}. seviyeden itibaren çiftliğine kervan gelir ve toplu ürün ister. Her sandığı ayrı yüklersin, her sandık ayrı ödül verir; hepsini yüklersen bonus kazanırsın. Kervan 16 saat kalır, gittikten 4 saat sonra yenisi gelir.</p>
   <p><b>Otomasyon:</b> Sağ alttaki fabrika düğmesi, çiftliğindeki bütün üretim binalarını tek sayfada toplar. Malzemen yetiyorsa oradan üretim başlatır, hazır ürünleri tek tuşla toplarsın. Bina çiftliğinde yerleşik olmalı; istersen yine binaya dokunarak da üretebilirsin.</p>
   <p><b>Yol seçimi:</b> 10. seviyede iki yoldan birini seçersin: <b>Köy Birliği</b> (taş, ahşap, kiremit) ya da <b>Vadi Tarım A.Ş.</b> (çelik, cam, güneş paneli). Yalnızca binalarının görünüşü değişir, kazançlar aynıdır. Seçim kalıcıdır; arkadaşların çiftliğini ziyaret edince de bu tarzı görür.</p>
-  <p><b>Meyve ağaçları:</b> 5. seviyeden başlayarak her 5 seviyede yeni bir ağaç türü açılır (Market › Ağaçlar). 5. seviyede 1 ağaç hakkın olur, sonra her seviyede 1 hak daha. Ağaç bir kez dikilir ve ömür boyu kalır; düzenli aralıklarla meyve verir. Meyveler çürümez, sen toplayana kadar ağaçta bekler.</p>
+  <p><b>Meyve ağaçları:</b> 4. seviyeden başlayarak her 3 seviyede yeni bir ağaç türü açılır (Market › Ağaçlar). ${treeFrom()}. seviyede 1 ağaç hakkın olur, sonra her seviyede 1 hak daha. Ağaç bir kez dikilir ve ömür boyu kalır; düzenli aralıklarla meyve verir. Meyveler çürümez, sen toplayana kadar ağaçta bekler.</p>
   <p><b>Hediyeler:</b> Sağ alttaki hediye düğmesinden her gün giriş hediyeni alırsın; art arda geldiğin günlerde hediye büyür, 7. gün BV de verir. Arkadaşlarına her gün ücretsiz hediye gönderebilir, onlardan gelen hediyeleri açabilirsin (günde en çok ${GF().openMax}).</p>
   <p><b>Başarımlar:</b> Sağ alttaki kupa düğmesinde hasat, ağaç dikimi, süt ve yumurta başarımları var. Her başarımın 5 kademesi vardır; hedefe ulaşınca ödülünü (altın, XP, üst kademelerde BV) alırsın.</p>
   <p><b>BV:</b> Premium paradır, altının yanında görünür. Her seviye atlayışta 1 BV, 5'in katı seviyelerde 5 BV, kervanın bütün sandıklarını yükleyince ${BVC().kervan} BV kazanırsın. BV ile büyüyen ekini, meyveyi ya da bir binanın üretim sırasını beklemeden bitirirsin (kalan her ${Math.round(BVC().rush/60)} dakika 1 BV) ve yalnızca BV ile satılan süsleri alırsın.</p>
@@ -1211,12 +1216,17 @@ const SPV={};function prevAs(st,t){const k=st+':'+t;if(!SPV[k]){const o=PSTY,op=
 function stylePrevs(){for(const k in B)if(B[k].cat||k==='ambar')makePrev(k);if(sheet==='shop')renderSheet()}
 function openYol(){openSheet('yol','Yolunu seç');$('.sh-h [data-a=close]').hidden=true}
 function chooseStyle(k){if(!needStyle()||!DATA.styles[k])return;S.style=k;srv({op:'style',s:k});stylePrevs();save();pubFarm(true);closeSheet(true);toast(DATA.styles[k].n+' yolunu seçtin. Binaların yeni görünüşüne kavuştu!')}
-function levelUp(){const L=S.lv,u=[];for(const k in CROPS)if(CROPS[k].lv===L)u.push([iconURL[k],ITEMS[k].n]);for(const k in B)if(B[k].lv===L&&B[k].cat)u.push([prev[k],B[k].n]);
+/* Bir seviyede açılanlar: [görsel, ad, ek]. Seviye atlama penceresi ve Seviye yolu ekranı kullanır. */
+function unlocksAt(L){const u=[];for(const k in CROPS)if(CROPS[k].lv===L)u.push([iconURL[k],ITEMS[k].n]);for(const k in B)if(B[k].lv===L&&B[k].cat)u.push([prev[k],B[k].n]);
  for(const k in B)if(B[k].R_)for(const r of B[k].R_)if(r.lv===L&&r.lv!==B[k].lv)u.push([iconURL[r.o],ITEMS[r.o].n]);for(const e of EXP)if(e.lv===L)u.push([iconURL.box,'Arazi '+e.s+'×'+e.s]);
- if(maxFields(L)>maxFields(L-1))u.push([prev.field,'+'+(maxFields(L)-maxFields(L-1))+' tarla hakkı']);if(L>=treeFrom()&&prev.ag_elma)u.push([prev.ag_elma,'+1 ağaç hakkı']);if(KV()&&L===KV().lv)u.push([KVIMG(),'Kervan']);if(L===styleLv()&&DATA.styles&&!S.style)u.push([prev.ambar,'Yol seçimi']);
- askCb={html:`<div class="lvup"><div class="big">Seviye ${L}</div><p>Tebrikler! +${lvRow(L).coins} altın ve +${bvLv(L)} BV ödül.</p>${u.length?'<p class="sub">Yeni açılanlar</p>':''}<div class="unl">${u.map(([s,n])=>`<div><img src="${s}" alt="">${n}</div>`).join('')}</div><button class="btn y" data-a="close">Harika!</button></div>`};openSheet('lvup','Seviye atladın!');save()}
+ if(maxFields(L)>maxFields(L-1))u.push([prev.field,'+'+(maxFields(L)-maxFields(L-1))+' tarla hakkı']);if(L>=treeFrom()&&prev.ag_elma)u.push([prev.ag_elma,'+1 ağaç hakkı']);if(KV()&&L===KV().lv)u.push([KVIMG(),'Kervan']);if(L===styleLv()&&DATA.styles)u.push([prev.ambar,'Bina stili seçimi']);
+ const P=(DATA.path||{})[L];if(P)u.push([null,P.n,P.soon?'Yakında':'',P.ic==='coop'?'🤝':P.ic==='birlik'?'🛡️':'⭐']);return u}
+const unlHTML=u=>u.map(([s,n,x,em])=>`<div>${s?`<img src="${s}" alt="">`:`<i class="em">${em||'⭐'}</i>`}${esc(n)}${x?`<small>${x}</small>`:''}</div>`).join('');
+function levelUp(){const L=S.lv,u=unlocksAt(L).filter(x=>!(x[1]==='Bina stili seçimi'&&S.style));
+ askCb={html:`<div class="lvup"><div class="big">Seviye ${L}</div><p>Tebrikler! +${lvRow(L).coins} altın ve +${bvLv(L)} BV ödül.</p>${u.length?'<p class="sub">Yeni açılanlar</p>':''}<div class="unl">${unlHTML(u)}</div><button class="btn y" data-a="close">Harika!</button> <button class="btn g" data-a="syolu">Seviye yolu</button></div>`};openSheet('lvup','Seviye atladın!');save()}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,k=t.dataset.k;
  if(a==='close')return closeSheet();
+ if(a==='syolu')return openSheet('syolu','Seviye yolu');
  if(a==='newcode')return busy(t,async()=>{try{fcode=await Social.newCode();renderPage();toast('Yeni kodun: '+fcode.code+' · 5 dakika geçerli')}catch(e){toast(e.message||'Kod üretilemedi, tekrar dene')}});
  if(a==='copycode'){if(!fcode||fcode.exp<=Date.now())return toast('Kodun süresi doldu, yeni kod üret');const c=fcode.code;try{navigator.clipboard.writeText(c).then(()=>toast('Kod kopyalandı: '+c),()=>toast('Kodun: '+c))}catch(er){toast('Kodun: '+c)}return}
  if(a==='rename'){openSheet('takma','Takma adını değiştir');return}
