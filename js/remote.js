@@ -79,6 +79,7 @@
     takma_ad: 'Takma ad geçersiz', sifre_kisa: 'Şifre en az 6 karakter olmalı', sifre_uzun: 'Şifre en fazla 64 karakter olabilir',
     sifre_ciftlik: 'Şifre çiftlik adınla aynı olamaz', kelimeler: 'Kurtarma kelimeleri eksik', oturum: 'Oturum kapanmış, yeniden giriş yap',
     canlandirma_kapali: 'Canlandırma kapalı: üretim yapmadan yalnızca canlandırma yapıyorsun', gunluk_sinir: 'Bugünlük canlandırma sınırına ulaştın',
+    curuk_var: 'Bu çiftlikte çürümüş ekin var, önce onları canlandır', bereketli: 'Bu ekine zaten bereket katıldı', curumemis: 'Bu ekine şu an yardım edilemez',
     kisisel_bilgi: 'Mesajda telefon numarası ya da e-posta olamaz', silinemedi: 'Hesap silinemedi, biraz sonra tekrar dene',
     kendi_kodun: 'Bu senin kodun', google: 'Google hesabı doğrulanamadı, tekrar dene', google_kapali: 'Google ile giriş henüz açık değil',
     google_bagli: 'Bu Google hesabı zaten bir çiftliğe bağlı', google_baska: 'Bu Google hesabı başka bir çiftliğe bağlı', google_yok: 'Bu Google hesabına bağlı çiftlik yok',
@@ -215,8 +216,8 @@
         return (r || []).map(x => ({ id: +x.id, from: x.from_id, to: x.to_id, day: x.day, opened: !!x.opened, t: Date.parse(x.t), got: x.got || null })); },
       sendRevive(owner, f, pt) { return wrap(api('revives', { method: 'POST', prefer: 'return=minimal', body: { to_id: owner, field: f, pt } })); },
       onRevives(cb) { poll(async () => { if (!uid) return; try {
-        const r = await api('revives?select=from_id,field,pt,t&to_id=eq.' + uid + '&order=t.desc&limit=300');
-        cb((r || []).map(x => ({ from: x.from_id, f: x.field, pt: +x.pt, t: Date.parse(x.t), v: false })));
+        const r = await api('revives?select=from_id,field,pt,t,k&to_id=eq.' + uid + '&order=t.desc&limit=300');
+        cb((r || []).map(x => ({ from: x.from_id, f: x.field, pt: +x.pt, t: Date.parse(x.t), k: x.k || 'r', v: false })));
       } catch (e) {} }, 30000); },
       mktRows() { return api('market_listings?select=id,seller,item,q,price,t,exp,status,buyer,paid,seen&or=(status.eq.open,seller.eq.' + uid + ',buyer.eq.' + uid + ')&order=t.desc&limit=300').then(r => (r || []).map(x => Object.assign(x, { t: Date.parse(x.t), exp: Date.parse(x.exp) }))); },
       act(ops) { return api('rpc/act', { method: 'POST', body: { ops } }); },
