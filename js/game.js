@@ -1244,3 +1244,13 @@ document.getElementById('boot').remove();requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SQ.length){clearTimeout(sqT);sqFlush()}});
 if(document.fonts)document.fonts.ready.then(()=>{});
 })().catch(e=>{console.error(e);const d=document.getElementById('boot');if(d)d.textContent='Oyun yüklenemedi: '+e.message});
+
+/* Dokunmatikte ad etiketi: title'lı simgeye (sipariş/üretim malzemesi vb.) dokununca ad kalıcı görünür; başka yere dokununca ya da kaydırınca kapanır */
+{const L=document.createElement('div');L.className='tip lbl';L.hidden=true;document.body.appendChild(L);let cur=null;
+ const hide=()=>{L.hidden=true;cur=null};
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[title]');
+  if(!t||t.closest('button,a,input,textarea,select')||!t.title){hide();return}
+  if(cur===t){hide();return}cur=t;L.textContent=t.title;L.hidden=false;
+  const r=t.getBoundingClientRect(),w=L.offsetWidth,h=L.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-8;
+  x=Math.max(6,Math.min(innerWidth-w-6,x));if(y<6)y=r.bottom+8;L.style.transform=`translate(${x}px,${y}px)`},true);
+ addEventListener('scroll',hide,true);addEventListener('resize',hide)}

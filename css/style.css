@@ -253,3 +253,5 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tools.mini::before{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:var(--wood)}
 .tools.mini.alert::after{content:'';position:absolute;top:-5px;left:-5px;width:14px;height:14px;border-radius:50%;background:#e2483d;border:2px solid #fff}
 @media(max-width:480px){.tools.mini{grid-template-columns:50px}}
+.tip.lbl{z-index:60;min-width:0;font-weight:700;font-size:15px}
+.req[title],.pips i[title]{cursor:help}
