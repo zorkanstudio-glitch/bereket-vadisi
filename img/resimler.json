@@ -111,6 +111,7 @@
   "bosluk": 1,
   "k": 0.9
  },
+ "cik_selale": {},
  "cilek_2": {
   "delik": 1
  },
@@ -157,6 +158,7 @@
   "delik": 1
  },
  "havuz": {},
+ "heykel": {},
  "ikon_ahududu": {
   "delik": 1
  },
@@ -179,7 +181,9 @@
   "delik": 1
  },
  "ikon_bv": {},
+ "ikon_cikolatalisut": {},
  "ikon_cilek": {},
+ "ikon_cileklisut": {},
  "ikon_coin": {},
  "ikon_ekmek": {
   "delik": 1
@@ -250,6 +254,8 @@
  "ikon_zeytin": {
   "delik": 1
  },
+ "inek_cik": {},
+ "inek_cil": {},
  "kaya": {
   "k": 0.7
  },

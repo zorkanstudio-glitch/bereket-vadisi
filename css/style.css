@@ -268,3 +268,5 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .frow .nm b{color:var(--wood)}
 .seg{flex-wrap:wrap}@media(max-width:480px){.seg{display:grid;grid-template-columns:1fr 1fr}.seg button{padding:6px 8px}}
 .mrow.rare{background:linear-gradient(90deg,#fff3c4,transparent);border-radius:10px}
+/* dar ekranda market sekmeleri iki satıra iner (6 sekme) */
+@media (max-width:560px){.tabs{flex-wrap:wrap;row-gap:5px;padding-bottom:6px}.tabs button{padding:7px 12px;min-height:40px;border-radius:12px;flex:1 1 auto}}
