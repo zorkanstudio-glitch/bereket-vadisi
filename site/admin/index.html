@@ -59,9 +59,9 @@ $('#out').onclick=()=>{sessionStorage.removeItem('bv-adm-rt');at=rt=null;showLog
 async function start(){let ok=false;try{ok=await rpc('is_admin')}catch(e){}
  if(!ok){sessionStorage.removeItem('bv-adm-rt');at=null;$('#lmsg').textContent=ERR.yetki;showLogin();return}
  $('#login').hidden=true;$('#app').hidden=false;try{CFG=await rpc('adm_config')}catch(e){}render()}
-const TABS=[['ozet','Özet'],['oyuncular','Oyuncular'],['sikayet','Şikâyetler'],['forum','Forum'],['ayar','Oyun ayarları'],['kayit','İşlem kaydı']];
+const TABS=[['ozet','Özet'],['oyuncular','Oyuncular'],['mesaj','Mesajlar'],['sikayet','Şikâyetler'],['forum','Forum'],['ayar','Oyun ayarları'],['kayit','İşlem kaydı']];
 function render(){$('#nav').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
- $('#main').innerHTML='<p class="mut">Yükleniyor…</p>';({ozet,oyuncular,sikayet,forum,ayar,kayit})[tab]().catch(e=>{$('#main').innerHTML=`<p class="msg">${esc(e.message)}</p>`})}
+ $('#main').innerHTML='<p class="mut">Yükleniyor…</p>';({ozet,oyuncular,mesaj,sikayet,forum,ayar,kayit})[tab]().catch(e=>{$('#main').innerHTML=`<p class="msg">${esc(e.message)}</p>`})}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}});
 
 async function ozet(){const s=await rpc('adm_stats'),mx=Math.max(1,...s.days.map(d=>d.prodPlayers)),mn=Math.max(1,...s.days.map(d=>d.new));
@@ -69,7 +69,7 @@ async function ozet(){const s=await rpc('adm_stats'),mx=Math.max(1,...s.days.map
  $('#main').innerHTML=`<h2>Özet</h2><div class="cards">
  ${c('Toplam oyuncu',fmt(s.players),s.banned?fmt(s.banned)+' askıda':'')}${c('Bugün yeni',fmt(s.newToday))}${c('Son 24 saat aktif',fmt(s.active24))}${c('Son 7 gün aktif',fmt(s.active7))}
  ${c('Ortalama seviye',s.avgLv??'—')}${c('Oyunculardaki altın',fmt(s.coins))}${c('Oyunculardaki BV',fmt(s.bv))}${c('Pazarda açık ilan',fmt(s.mOpen),'Bugün '+fmt(s.mSoldToday)+' satış · '+fmt(s.mVolToday)+' altın')}
- ${c('Puan',s.rating&&s.rating.avg!=null?s.rating.avg+' / 5':'—',fmt(s.rating&&s.rating.n)+' oy')}${c('Açık şikâyet',fmt(s.reportsOpen))}${c('Bugün forum mesajı',fmt(s.postsToday))}${c('Bugün hediye',fmt(s.giftsToday))}</div>
+ ${c('Puan',s.rating&&s.rating.avg!=null?s.rating.avg+' / 5':'—',fmt(s.rating&&s.rating.n)+' oy')}${c('Yanıt bekleyen mesaj',fmt(s.msgsOpen))}${c('Açık şikâyet',fmt(s.reportsOpen))}${c('Bugün forum mesajı',fmt(s.postsToday))}${c('Bugün hediye',fmt(s.giftsToday))}</div>
  <div class="split" style="margin-top:16px"><div class="panel"><h3 style="margin-top:0">Son 14 gün: üretim yapan oyuncu</h3><div class="bars">${s.days.map(d=>`<span>${d.d.slice(5)}</span><i style="width:${d.prodPlayers/mx*100}%"></i><span class="n">${d.prodPlayers}</span>`).join('')}</div></div>
  <div class="panel"><h3 style="margin-top:0">Son 14 gün: yeni kayıt</h3><div class="bars">${s.days.map(d=>`<span>${d.d.slice(5)}</span><i style="width:${d.new/mn*100}%;background:#c58b12"></i><span class="n">${d.new}</span>`).join('')}</div>
  <h3>Seviye dağılımı</h3><table><tr><th>Seviye</th><th class="n">Oyuncu</th></tr>${Object.keys(s.levels||{}).sort((a,b)=>a-b).map(k=>`<tr><td>${+k||1}–${+k+4}</td><td class="n">${s.levels[k]}</td></tr>`).join('')}</table></div></div>`}
@@ -111,6 +111,17 @@ async function sikayet(all){const L=await rpc('adm_reports',{all_:!!all});
   ${r.reason?`<p style="margin:6px 0">Neden: ${esc(r.reason)}</p>`:''}${r.post?`<div class="post ${r.postHidden?'hid':''}"><b>${esc(r.postTitle||'')}</b><p>${esc(r.postBody||'(mesaj silinmiş)')}</p></div>`:''}
   <div class="row">${r.post&&r.postBody!=null?`<button class="b g" data-hide="${r.post}" data-h="${r.postHidden?0:1}">${r.postHidden?'Mesajı göster':'Mesajı gizle'}</button>`:''}${r.target&&r.targetFarm&&!r.targetBanned?`<button class="b r" data-ban="${r.target}">Oyuncuyu askıya al</button>`:''}<button class="b" data-done="${r.id}" data-d="${r.done?0:1}">${r.done?'Yeniden aç':'Kapat'}</button></div></div>`).join(''):'<p class="mut">Açık şikâyet yok.</p>'}`;
  $('#sall').onchange=e=>sikayet(e.target.checked);modBtns(()=>sikayet(all))}
+const MK={oneri:'Öneri',istek:'İstek',sikayet:'Şikâyet',destek:'Destek',hata:'Hata',diger:'Diğer'};
+async function mesaj(all){const L=await rpc('adm_msgs',{all_:!!all});
+ $('#main').innerHTML=`<h2>Mesajlar</h2><p class="mut">Oyuncuların Ayarlar → Bize ulaşın bölümünden gönderdikleri. Yazdığın yanıt oyuncunun oyununda görünür ve mesaj kapanır.</p><div class="row"><label><input type="checkbox" id="mall" ${all?'checked':''}> Kapatılanları da göster</label></div>
+ ${L.length?L.map(m=>`<div class="panel" style="margin-bottom:10px;${m.done?'opacity:.7':''}"><div class="row" style="margin:0"><span class="tag${m.kind==='sikayet'||m.kind==='hata'?' r':''}">${MK[m.kind]||esc(m.kind)}</span><b>${esc(m.name||'?')}</b><span class="mut">(${esc(m.farm||'silinmiş')}) · Sv ${m.lv??'?'} · ${when(m.t)}${m.app?' · '+esc(m.app):''}</span></div>
+  <p style="margin:6px 0;white-space:pre-wrap">${esc(m.body)}</p>
+  ${m.reply?`<div class="post"><b>Yanıtın</b> <span class="mut">${when(m.reply_t)} · ${m.seen?'oyuncu gördü':'henüz görmedi'}</span><p style="white-space:pre-wrap">${esc(m.reply)}</p></div>`:''}
+  <textarea data-rt="${m.id}" rows="2" maxlength="2000" placeholder="${m.reply?'Yanıtı değiştir…':'Yanıt yaz…'}" style="width:100%;margin-top:6px;font-family:inherit;font-size:14px"></textarea>
+  <div class="row"><button class="b" data-rep="${m.id}">Yanıtla</button><button class="b g" data-mdone="${m.id}" data-d="${m.done?0:1}">${m.done?'Yeniden aç':'Yanıtsız kapat'}</button>${m.uid&&m.farm?`<button class="b r" data-ban="${m.uid}">Askıya al</button>`:''}</div></div>`).join(''):'<p class="mut">Yanıt bekleyen mesaj yok.</p>'}`;
+ $('#mall').onchange=e=>mesaj(e.target.checked);modBtns(()=>mesaj(all));
+ document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=async()=>{const t=document.querySelector(`[data-rt="${b.dataset.rep}"]`).value.trim();if(!t)return toast('Önce yanıtı yaz');b.disabled=true;try{await rpc('adm_msg_reply',{mid:+b.dataset.rep,txt:t});toast('Yanıt gönderildi');mesaj(all)}catch(e){b.disabled=false;toast(e.message)}});
+ document.querySelectorAll('[data-mdone]').forEach(b=>b.onclick=async()=>{try{await rpc('adm_msg_done',{mid:+b.dataset.mdone,done_:b.dataset.d==='1'});mesaj(all)}catch(e){toast(e.message)}})}
 function modBtns(re){document.querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{try{await rpc('adm_post_hide',{pid:+b.dataset.hide,hide:b.dataset.h==='1'});re()}catch(e){toast(e.message)}});
  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{try{await rpc('adm_report_done',{rid:+b.dataset.done,done_:b.dataset.d==='1'});re()}catch(e){toast(e.message)}});
  document.querySelectorAll('[data-ban]').forEach(b=>b.onclick=async()=>{const note=prompt('Neden askıya alınıyor?','');if(note===null)return;try{await rpc('adm_ban',{u:b.dataset.ban,on_:true,note});toast('Askıya alındı');re()}catch(e){toast(e.message)}})}

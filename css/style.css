@@ -270,3 +270,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .mrow.rare{background:linear-gradient(90deg,#fff3c4,transparent);border-radius:10px}
 /* dar ekranda market sekmeleri iki satıra iner (6 sekme) */
 @media (max-width:560px){.tabs{flex-wrap:wrap;row-gap:5px;padding-bottom:6px}.tabs button{padding:7px 12px;min-height:40px;border-radius:12px;flex:1 1 auto}}
+.ctk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}.ctk .btn{flex:1 1 auto;padding:8px 10px;font-size:14px}
+.ctm{background:#fff;border:3px solid #ead6ae;border-radius:14px;padding:10px 12px;margin:8px 0}.ctm.new{border-color:#7cc36a}
+.ctm p{margin:4px 0;white-space:pre-wrap;word-break:break-word}.ctm small{color:#8a6a48}
+.cta{margin-top:8px;padding:8px 10px;background:#eef8e6;border-radius:10px}
+.tag{display:inline-block;background:#e0533b;color:#fff;border-radius:8px;padding:0 6px;font-size:12px}

@@ -87,7 +87,8 @@
     eposta_gonderilemedi: 'E-posta gönderilemedi, adresi kontrol edip tekrar dene', eposta_hatali: 'E-posta ya da şifre yanlış',
     kod_yanlis: 'Kod yanlış, tekrar dene', kod_gecersiz: 'Kodun süresi doldu ya da çok kez yanlış girildi. Yeni kod iste',
     eposta_yok: 'Bu e-postaya bağlı çiftlik yok', eposta_bagli: 'Bu e-postaya bağlı bir çiftlik zaten var. E-postanla giriş yap',
-    eposta_baska: 'Bu e-posta başka bir çiftliğe bağlı', degistirilemedi: 'Şifre değiştirilemedi, tekrar dene'
+    eposta_baska: 'Bu e-posta başka bir çiftliğe bağlı', degistirilemedi: 'Şifre değiştirilemedi, tekrar dene',
+    kisa: 'Mesajın en az 5 karakter olmalı', gunluk_sinir_mesaj: 'Bugün çok mesaj gönderdin, yarın tekrar dene'
   };
   const say = e => ERR[e && e.code] || (e && e.status === 0 ? 'Sunucuya ulaşılamadı' : 'Bir sorun oldu, tekrar dene');
   const ready = (async () => { try { return await refresh(); } catch (e) { return false; } })();
@@ -230,6 +231,10 @@
         pull(); setInterval(pull, 20000); this._forumPull = pull; },
       async forumPost(p) { await wrap(api('forum_posts', { method: 'POST', prefer: 'return=minimal', body: { title: p.re ? null : String(p.title || '').slice(0, 80), body: String(p.body || '').slice(0, 1000), parent: p.re ? +p.re : null } })); if (this._forumPull) this._forumPull(); },
       /* Şikâyet ve engelleme. Şikâyeti yalnızca oyunun sahibi görür; engellenen oyuncunun mesajları sunucudan hiç gelmez. */
+      /* Bize ulaşın (contact tablosu): gönder, kendi mesajların ve yanıtlar, yanıtı gördüm */
+      msgSend(kind, body, app) { return wrap(api('contact', { method: 'POST', prefer: 'return=minimal', body: { kind, body, app } })); },
+      async msgMine() { const r = await api('contact?select=id,kind,body,t,reply,reply_t,seen,done&order=t.desc&limit=30'); return (r || []).map(x => Object.assign(x, { t: Date.parse(x.t), reply_t: x.reply_t ? Date.parse(x.reply_t) : null })); },
+      msgSeen() { return api('rpc/msg_seen', { method: 'POST', body: {} }).catch(() => {}); },
       report(d) { return api('reports', { method: 'POST', prefer: 'return=minimal', body: { target: d.target, post: d.post ? +d.post : null, kind: d.kind, reason: d.reason } }).catch(e => { if (e.status === 409) return; throw Object.assign(new Error(say(e)), { code: e.code }); }); },
       async blocks() { const r = await api('blocks?select=blocked'); return (r || []).map(x => x.blocked); },
       async block(id) { await api('blocks', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal', body: { blocked: id } }); if (this._forumPull) this._forumPull(); },

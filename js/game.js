@@ -496,6 +496,25 @@ function feedHTML(){if(!RM0||!Social.ready())return'<p>Akışlar için çevrimi�
  h+=L.length?L.map(x=>{const own=x.u===me,b=B[x.t]||{n:x.t};return`<div class="row frow"><img class="ic" src="${B[x.t]?pvURL(x.t):prev.field}" alt=""><div class="nm">${own?'Sen':nm(x.u)} kutudan <b>${esc(b.n)}</b> çıkardı! 🎉<small>${ago(x.at)} · ${x.n} tebrik</small></div>${own?(x.sh?`<button class="btn g" data-a="fshare" data-k="${x.id}">Linki paylaş</button>`:`<button class="btn y" data-a="fshare" data-k="${x.id}">Paylaş</button>`):feedMine.has(x.id)?'<b>Tebrik ettin ✓</b>':`<button class="btn y" data-a="cheer" data-k="${x.id}">Tebrik et</button>`}</div>`}).join(''):'<p class="note">Henüz paylaşım yok. Arkadaşlarına hediye gönder; etkinlik kutularından nadir hayvan çıkınca burada görürsün.</p>';
  h+=`<h2>Paylaşım kodu</h2><div class="row"><div class="nm">Linkle mi geldin?<small>Paylaşım sayfasındaki kodu gir, tebrik et ve ödülünü al</small></div><input id="fcode" class="inp" inputmode="numeric" maxlength="10" placeholder="Kod"><button class="btn" data-a="fcode">Bul</button></div>`;
  return h}
+/* Bize ulaşın: öneri, istek, şikâyet, destek, hata. Sunucuda contact tablosu; yanıtı yönetici panelden yazar. */
+const CTK=[['oneri','💡 Öneri'],['istek','🙋 İstek'],['sikayet','⚠️ Şikâyet'],['destek','🛟 Destek'],['hata','🐞 Hata bildirimi'],['diger','✉️ Diğer']];
+let ctK='oneri',ctList=null,ctSeenT=0,ctPull=0,ctBusy=false,appVer='';
+{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.getInfo)A.getInfo().then(i=>{appVer=i&&i.version||''}).catch(()=>{})}
+const ctApp=()=>((window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'Android '+(appVer||'?'):'Web')+' · '+(innerWidth+'x'+innerHeight);
+const ctOn=()=>RM0&&Social.ready&&Social.ready()&&!!Social.msgSend;
+async function ctLoad(){if(!ctOn())return;ctPull=Date.now();try{ctList=await Social.msgMine()}catch(e){}if(tab==='ayarlar')renderPage()}
+function contactHTML(){let h='<h2>Bize ulaşın</h2>';const mail='<a href="mailto:zorkanstudio@gmail.com">zorkanstudio@gmail.com</a>';
+ if(!ctOn())return h+`<p class="note">Öneri, istek, şikâyet ya da destek için bize ${mail} adresinden yazabilirsin.</p>`;
+ if(Date.now()-ctPull>60000)ctLoad();
+ h+=`<p class="sub">Öneri, istek, şikâyet, destek… Ne olursa yaz, oyunu geliştiren ekibe doğrudan ulaşır. Yanıtımız burada görünür.</p>`;
+ h+=`<div class="ctk">${CTK.map(([k,n])=>`<button class="btn ${ctK===k?'':'g'}" data-a="ctk" data-k="${k}" aria-pressed="${ctK===k}">${n}</button>`).join('')}</div>`;
+ h+=`<form class="post" data-f="contact"><textarea class="inp" id="ctbody" maxlength="2000" rows="4" placeholder="${{oneri:'Oyuna ne eklensin, ne değişsin?',istek:'Ne istiyorsun?',sikayet:'Neden memnun kalmadın?',destek:'Ne konuda yardım lazım? Ne oldu, ne bekliyordun?',hata:'Ne yaparken oldu? Ne görmeyi bekliyordun, ne gördün?',diger:'Mesajın'}[ctK]}" required></textarea><small class="note">Gerçek adını, telefonunu ya da adresini yazmana gerek yok. Çiftlik adın ve cihaz türün mesajla birlikte gelir.</small><button class="btn" type="submit"${ctBusy?' disabled':''}>Gönder</button></form>`;
+ const L=ctList||[];if(L.length){h+='<h3 class="gh">Mesajların</h3>';const nm=Object.fromEntries(CTK);
+  h+=L.map(m=>`<div class="ctm${m.reply&&!m.seen?' new':''}"><div class="ctq"><b>${nm[m.kind]||''}</b> <small>${dayLabel(m.t)} ${new Date(m.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</small><p>${esc(m.body)}</p></div>${m.reply?`<div class="cta"><b>Bereket Vadisi ekibi${!m.seen?' <span class="tag">Yeni</span>':''}</b> <small>${dayLabel(m.reply_t)}</small><p>${esc(m.reply)}</p></div>`:`<small class="note">${m.done?'Okundu':'Ekibe ulaştı, yanıt bekliyor'}</small>`}</div>`).join('');
+  if(L.some(m=>m.reply&&!m.seen)&&!ctSeenT)ctSeenT=setTimeout(()=>{ctSeenT=0;if(tab==='ayarlar'){Social.msgSeen();(ctList||[]).forEach(m=>m.seen=true)}},4000)}
+ return h+`<p class="note">Dilersen ${mail} adresine e-posta da atabilirsin.</p>`}
+/* açılışta yeni yanıt var mı */
+setTimeout(async()=>{if(!ctOn())return;await ctLoad();const n=(ctList||[]).filter(m=>m.reply&&!m.seen).length;if(n&&tab!=='ayarlar')toast('Mesajına yanıt geldi: Ayarlar → Bize ulaşın')},9000);
 /* Uygulama linki (bereketvadisi://p/123) ya da web adresi (?p=123) ile gelen paylaşım */
 {const CapApp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App,pick=u=>{const m=/[?&\/]p[=\/](\d+)/.exec(u||'');return m&&+m[1]};
  if(CapApp){CapApp.addListener('appUrlOpen',e=>{const id=pick(e&&e.url);if(id)feedOpen(id)});if(CapApp.getLaunchUrl)CapApp.getLaunchUrl().then(r=>{const id=pick(r&&r.url);if(id)setTimeout(()=>feedOpen(id),1500)}).catch(()=>{})}
@@ -976,6 +995,7 @@ function settingsHTML(){const sw=(k,t,d)=>`<label class="sw"><div class="nm">${t
  h+=sw('ready','Ekin hazır olduğunda','Hasat zamanı gelince haber verir.')+sw('rot','Ekin çürümeden 30 dakika önce','Arkadaşın canlandırmadan önce kendin kurtar.')+sw('bld','Üretim binasında ürün hazır olduğunda','Fırın, değirmen gibi binalarda iş bitince haber verir.');
  h+='<p class="note">Bildirimler telefonunun içinde planlanır, sunucuya bilgi gönderilmez. Oyun açıkken bildirim gelmez. Telefonun pil tasarrufu bildirimleri birkaç dakika geciktirebilir.</p>';
  h+=blockSilHTML();
+ h+=contactHTML();
  h+='<h2>Hakkında</h2><div class="row"><div class="nm">Gizlilik politikası<small>Hangi bilgilerin tutulduğu ve nasıl silindiği</small></div><a class="btn g" href="https://zorkanstudio-glitch.github.io/bereket-vadisi/gizlilik.html" target="_blank" rel="noopener">Aç</a></div>';
  return h}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.n;if(!k)return;NS[k]=e.target.checked?1:0;nSave();
@@ -1127,6 +1147,8 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
  if(RM&&f.dataset.f==='elogin')return busy(btn0,async()=>{try{const r=await Account.emailLogin($('#eem').value.trim(),$('#epw').value,$('#erem').checked);farmRemember(r.farm);toast('Çiftliğin yükleniyor…');location.reload()}catch(e){$('#epw').value='';toast(Account.message(e))}});
  if(RM&&f.dataset.f==='recover')return busy(btn0,async()=>{const p1=$('#kp1').value,p2=$('#kp2').value;if(p1!==p2)return toast('Yeni şifreler aynı değil');const er=pwErr(p1,$('#kfarm').value);if(er)return toast(er);
   try{await Account.recover($('#kfarm').value,$('#kw').value,p1);farmRemember($('#kfarm').value);toast('Şifren yenilendi, çiftliğin yükleniyor…');location.reload()}catch(e){toast(Account.message(e).replace('Çiftlik adı ya da şifre','Çiftlik adı ya da kurtarma kelimeleri'))}});
+ if(f.dataset.f==='contact'){const v=($('#ctbody').value||'').trim();if(v.length<5)return toast('Biraz daha ayrıntı yaz (en az 5 karakter)');ctBusy=true;
+  return busy(btn0,async()=>{try{await Social.msgSend(ctK,v,ctApp());$('#ctbody').value='';toast('Mesajın bize ulaştı, teşekkürler! 💚');await ctLoad()}catch(e){toast(e.message||'Gönderilemedi, tekrar dene')}ctBusy=false;renderPage()})}
  if(RM&&f.dataset.f==='hsil')return busy(btn0,async()=>{if(!$('#hs2').checked)return toast('Önce onay kutusunu işaretle');
   try{await Account.deleteAccount(S.farm,$('#hs1').value)}catch(e){return toast(Account.message(e))}
   farmForget(S.farm);
@@ -1286,6 +1308,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='gopen')return busy(t,()=>openGift(+k));
  if(a==='fshare'){const x=feedRows.find(q=>q.id===+k);if(x)return x.sh?shareLink(x.id,x.t):sharePost(x.id,x.t);return}
  if(a==='cheer')return busy(t,async()=>{try{const g=(await gAct([{op:'cheer',id:+k}]))[0];feedMine.add(+k);const x=feedRows.find(q=>q.id===+k);if(x)x.n++;toast('Tebrik ettin! '+(g?gotTxt(g):''))}catch(e){toast(({[REJ.sinir]:'Bugünkü tebrik hakkın doldu ('+FD().max+')',[REJ.tamam]:'Bunu zaten tebrik ettin'})[e.message]||e.message)}renderPage()});
+ if(a==='ctk'){ctK=k;return renderPage()}
  if(a==='fcode'){const v=($('#fcode')||{}).value;if(!/^\d+$/.test((v||'').trim()))return toast('Kodu rakamlarla gir');return feedOpen(+v.trim())}
  if(a==='evodds'){evOdds=!evOdds;renderSheet();return}
  if(a==='boxput'){closeSheet();mode='normal';seed=null;place={kind:'box',t:k};updBanner();setBar();toast(B[k].n+' — yerleştirmek istediğin yere dokun');return}
