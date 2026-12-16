@@ -254,7 +254,9 @@
  "ikon_zeytin": {
   "delik": 1
  },
- "inek": {},
+ "inek": {
+  "k": 0.8
+ },
  "inek_cik": {},
  "inek_cil": {},
  "kaya": {
