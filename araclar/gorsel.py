@@ -28,7 +28,7 @@ KOK = Path(__file__).resolve().parent.parent
 HAM, CIKTI = KOK / 'gorsel' / 'ham', KOK / 'img'
 UZ = ('.png', '.jpg', '.jpeg', '.webp')
 # varsayılan genişlik katı: resim, nesnenin kapladığı karelerin genişliğine göre çizilir
-VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8}
+VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8, 'kus_evi': 0.6, 'odun': 0.6, 'bank': 0.6, 'fici': 0.55, 'posta': 0.55, 'kus_banyosu': 0.55, 'ruzgar_gulu': 0.7, 'cardak': 0.95}
 
 
 def arka_sil(im, delik=False):

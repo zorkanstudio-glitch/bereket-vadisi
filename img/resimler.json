@@ -92,6 +92,9 @@
  "aycicegi_3": {
   "delik": 1
  },
+ "bank": {
+  "k": 0.6
+ },
  "bogurtlen_2": {
   "bosluk": 1
  },
@@ -106,6 +109,10 @@
  },
  "cali": {
   "k": 0.7
+ },
+ "cardak": {
+  "k": 0.95,
+  "delik": 1
  },
  "cicek": {
   "bosluk": 1,
@@ -130,6 +137,12 @@
  "dokuma.modern": {
   "aci": 1
  },
+ "domates_2": {
+  "delik": 1
+ },
+ "domates_3": {
+  "delik": 1
+ },
  "ev": {
   "aci": 1
  },
@@ -138,6 +151,9 @@
  },
  "ev.modern": {
   "aci": 1
+ },
+ "fici": {
+  "k": 0.55
  },
  "filiz": {
   "delik": 1
@@ -185,6 +201,9 @@
  "ikon_cilek": {},
  "ikon_cileklisut": {},
  "ikon_coin": {},
+ "ikon_domates": {
+  "delik": 1
+ },
  "ikon_ekmek": {
   "delik": 1
  },
@@ -210,6 +229,9 @@
   "delik": 1
  },
  "ikon_koyunyemi": {
+  "delik": 1
+ },
+ "ikon_misir": {
   "delik": 1
  },
  "ikon_misirekmegi": {
@@ -281,6 +303,12 @@
   "aci": 1,
   "delik": 1
  },
+ "kus_banyosu": {
+  "k": 0.55
+ },
+ "kus_evi": {
+  "k": 0.6
+ },
  "kuyu": {
   "k": 0.75
  },
@@ -293,10 +321,22 @@
  "mandira.modern": {
   "aci": 1
  },
+ "misir_3": {
+  "delik": 1
+ },
+ "odun": {
+  "k": 0.6
+ },
  "pano": {
   "duz": 1,
   "k": 0.8,
   "dy": -8
+ },
+ "posta": {
+  "k": 0.55
+ },
+ "ruzgar_gulu": {
+  "k": 0.7
  },
  "soya_2": {
   "bosluk": 1
