@@ -614,8 +614,10 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||place){hover=t
  if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>7)drag.moved=true;
  if(drag.moved){if(drag.fence)drag.fence.list=lineEdges(drag.fence.v0,vertexAt(e.clientX,e.clientY));else if(drag.paint)applyPaint(e.clientX,e.clientY,drag.paint);else{camX+=e.clientX-drag.lx;camY+=e.clientY-drag.ly;clampCam();cv.style.cursor='grabbing'}}
  drag.lx=e.clientX;drag.ly=e.clientY});
-function endPtr(e){ptrs.delete(e.pointerId);cv.style.cursor='';if(ptrs.size<2)pinch=null;if(drag&&e.type==='pointerup'){if(drag.fence&&drag.moved){if(drag.fence.list.length)placeLine(drag.fence.list)}else if(drag.did)save();else if(!drag.moved)tap(e.clientX,e.clientY)}drag=null}
-cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+function endPtr(e){ptrs.delete(e.pointerId);cv.style.cursor='';if(ptrs.size<2)pinch=null;if(drag&&e.type==='pointerup'){if(drag.fence&&drag.moved){if(drag.fence.list.length)placeLine(drag.fence.list)}else if(drag.did)save();else if(!drag.moved){swallowT=performance.now()+600;tap(e.clientX,e.clientY)}}drag=null}
+cv.addEventListener('pointerup',endPtr);
+/* Dokunmatikte tarlaya/binaya dokununca açılan pencere, aynı dokunuşun ardından gelen "click" ile hemen kapanmasın (ya da içindeki düğmeye basılmasın) */
+let swallowT=0;document.addEventListener('click',e=>{if(!swallowT)return;const t=swallowT;swallowT=0;if(e.target!==cv&&performance.now()<t){e.stopPropagation();e.preventDefault()}},true);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12)},{passive:false});
 $('#zin').onclick=()=>zoomAt(vw/2,vh/2,1.25);$('#zout').onclick=()=>zoomAt(vw/2,vh/2,.8);
 /* Telefon uygulaması: Android geri tuşu önce pencereyi, sonra sekmeyi, ziyareti ve aracı kapatır; en sonda uygulamayı arka plana alır */
