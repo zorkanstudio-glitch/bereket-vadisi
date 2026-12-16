@@ -4,4 +4,6 @@
     <string name="title_activity_main">Bereket Vadisi</string>
     <string name="package_name">com.bereketvadisi.app</string>
     <string name="custom_url_scheme">com.bereketvadisi.app</string>
+    <!-- AdMob uygulama kimliği: şimdilik Google deneme kimliği. AdMob hesabı açılınca gerçeğiyle değiştir. -->
+    <string name="admob_app_id">ca-app-pub-6048875094256377~4625946495</string>
 </resources>
