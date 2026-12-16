@@ -255,3 +255,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:480px){.tools.mini{grid-template-columns:50px}}
 .tip.lbl{z-index:60;min-width:0;font-weight:700;font-size:15px}
 .req[title],.pips i[title]{cursor:help}
+/* Yakınlaştırma düğmeleri küçük araç çubuğunun üstünde dursun (telefonda alt çubuk boşluğu dahil) */
+.zoom{bottom:calc(104px + env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right))}
+@media(max-width:480px){.zoom{bottom:calc(178px + env(safe-area-inset-bottom))}}
