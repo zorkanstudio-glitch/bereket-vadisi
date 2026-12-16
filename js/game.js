@@ -440,7 +440,7 @@ const gInbox=()=>{if(!Social.ready())return[];const me=Social.me().uid,lim=trDay
 const giftCount=()=>(dailyNext().got?0:1)+Math.min(gInbox().length,Math.max(0,GF().openMax-gToday()));
 async function gLoad(){if(!RM0||!Social.ready()||!Social.gifts)return;gPull=Date.now();try{gRows=await Social.gifts(trDay(now()-GF().keepDays*864e5))}catch(e){}
  const ids=[...new Set(gRows.map(g=>g.from).concat(S.friends||[]))].filter(id=>!fcache[id]);if(ids.length)try{const pr=await Social.profiles(ids);for(const id in pr)fcache[id]=Object.assign(fcache[id]||{},pr[id])}catch(e){}
- if(sheet==='gifts')renderSheet()}
+ if(sheet==='gifts')renderSheet();if(tab==='kayitlar'&&ksub==='hed')renderPage()}
 function giftTick(){if(visit)return;{const n=achReady(),d=$('#achdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}$('.tools').classList.toggle('alert',!!(n||giftCount()))}const n=giftCount(),d=$('#giftdot');if(d){d.textContent=n;d.style.display=n?'grid':'none'}
  if(RM0&&Date.now()-gPull>60000)gLoad();
  const td=trDay();if(gAuto!==td&&!dailyNext().got&&!sheet&&!place&&!needStyle()&&S.intro&&(!RM0||gSynced)){gAuto=td;openGifts()}}
@@ -497,6 +497,15 @@ function evHTML(){const e=EV(),box=S.box||{},bk=Object.keys(box).filter(k=>box[k
  h+=bx;
  h+=`<h3 class="gh">Etkinlik ödülleri</h3><p class="sub">Bu etkinlikte ${ev.n} hediye açtın.</p>`+e.goals.map((q,i)=>{const got=(ev.g||[]).includes(i),ok=ev.n>=q.n;return`<div class="row"><img class="ic" src="${pvURL(q.t)}" alt=""><div class="nm">${esc(B[q.t].n)}<small>${q.n} hediye aç · ${Math.min(ev.n,q.n)}/${q.n}</small></div>${got?'<b>Alındı ✓</b>':`<button class="btn y" data-a="evgoal" data-k="${i}" ${ok?'':'disabled'}>Al</button>`}</div>`}).join('');
  h+=`<h3 class="gh">Etkinlik paketleri</h3><p class="sub">Yalnızca etkinlik süresince. İçindekiler etkinlik kutuna gelir.</p>`+e.packs.map(p=>`<div class="row"><div class="nm">${esc(p.n)}<small>${Object.keys(p.t).map(k=>esc(B[k].n)+(p.t[k]>1?' ×'+p.t[k]:'')).join(' + ')}</small></div><button class="btn y" data-a="evpack" data-k="${esc(p.id)}" ${(S.bv||0)<p.bvc?'disabled':''}>${img('bv')} ${p.bvc}</button></div>`).join('');
+ return h}
+/* Kayıtlar › Hediyeler: açılan arkadaş hediyelerinden (şans kutularından) ne çıktığı */
+function giftLogHTML(){if(!RM0||!Social.ready())return'<p>Hediye kayıtları için çevrimiçi hesapla oynaman gerekiyor.</p>';if(Date.now()-gPull>30000)gLoad();
+ const me=Social.me().uid,L=gRows.filter(g=>g.to===me&&g.opened).sort((a,b)=>b.t-a.t),nm=id=>esc(fcache[id]&&fcache[id].name||'Bir arkadaşın');
+ let h=`<p class="sub">Son ${GF().keepDays} günde açtığın arkadaş hediyeleri ve içinden çıkanlar.</p>`;
+ if(!L.length)return h+'<p class="note">Henüz açılmış hediye yok. Arkadaşlarının gönderdiği hediyeleri Hediyeler düğmesinden açabilirsin.</p>';
+ const days={};for(const g of L){const k=dayLabel(g.t);(days[k]=days[k]||[]).push(g)}
+ for(const k of Object.keys(days)){h+=`<h2>${k}</h2>`+days[k].map(g=>{const x=g.got||{},rare=x.t&&B[x.t]&&B[x.t].pet,ic=x.t&&B[x.t]?`<img class="ic" src="${pvURL(x.t)}" alt="">`:x.bv?img('bv','ic'):x.i&&ITEMS[x.i]?img(x.i,'ic'):img('coin','ic');
+   return`<div class="row mrow${rare?' rare':''}">${ic}<div class="nm">${nm(g.from)} gönderdi<small>${new Date(g.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}${x.ev?' · şans kutusu':''}</small></div><b class="amt pos">${esc(g.got?gotTxt(x).replace(' (etkinlik kutuna eklendi)',''):'—')}${rare?' 🎉':''}</b></div>`}).join('')}
  return h}
 function giftsHTML(){const dn=dailyNext(),D=GF().daily;let h=(RM0?evHTML():'')+`<p class="sub">Her gün gel, hediyeni al. Art arda geldiğin günlerde hediye büyür; bir gün kaçırırsan seri 1. günden başlar.</p><div class="dly">`;
  D.forEach((e,i)=>{const n=i+1,done=n<dn.n||(dn.got&&n===dn.n),cur=!dn.got&&n===dn.n;h+=`<div class="dl ${done?'ok':''} ${cur?'cur':''}"><b>${n}. gün</b><span>${giftParts(e)}</span>${done?'<i>✓</i>':''}</div>`});
@@ -1059,8 +1068,9 @@ function visitEntry(u,t){const L=S.vlog=S.vlog||[];for(let i=L.length-1;i>=Math.
  const e={t:t||now(),u,rev:{}};L.push(e);L.sort((a,b)=>a.t-b.t);if(L.length>200)L.splice(0,L.length-200);return e}
 function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
  if(tab==='arkadaslar'){h+='<h1>Arkadaşlarım</h1>'+friendsHTML()}
- else if(tab==='kayitlar'){const M=visit?visit.me:S;h+=`<h1>Kayıtlar</h1><div class="seg" role="tablist"><button role="tab" aria-selected="${ksub==='para'}" class="${ksub==='para'?'on':''}" data-a="ksub" data-k="para">Gelir ve gider</button><button role="tab" aria-selected="${ksub==='ziy'}" class="${ksub==='ziy'?'on':''}" data-a="ksub" data-k="ziy">Arkadaş yardımları</button><button role="tab" aria-selected="${ksub==='akis'}" class="${ksub==='akis'?'on':''}" data-a="ksub" data-k="akis">Akışlar</button></div>`;
+ else if(tab==='kayitlar'){const M=visit?visit.me:S;h+=`<h1>Kayıtlar</h1><div class="seg" role="tablist"><button role="tab" aria-selected="${ksub==='para'}" class="${ksub==='para'?'on':''}" data-a="ksub" data-k="para">Gelir ve gider</button><button role="tab" aria-selected="${ksub==='ziy'}" class="${ksub==='ziy'?'on':''}" data-a="ksub" data-k="ziy">Arkadaş yardımları</button><button role="tab" aria-selected="${ksub==='hed'}" class="${ksub==='hed'?'on':''}" data-a="ksub" data-k="hed">Hediyeler</button><button role="tab" aria-selected="${ksub==='akis'}" class="${ksub==='akis'?'on':''}" data-a="ksub" data-k="akis">Akışlar</button></div>`;
   if(ksub==='akis')h+=feedHTML();
+  else if(ksub==='hed')h+=giftLogHTML();
   else if(ksub==='para'){const L=M.mlog||[],td=dayLabel(now());let gi=0,go=0;for(const e of L)if(dayLabel(e.t)===td){if(e.d>0)gi+=e.d;else go-=e.d}
    const f=v=>v.toLocaleString('tr-TR');
    h+=`<div class="sum"><div><small>Kasada</small><b>${img('coin')}${f(M.coins)}</b></div><div><small>Bugün gelen</small><b class="pos">${gi?'+'+f(gi):'0'}</b></div><div><small>Bugün giden</small><b class="neg">${go?'−'+f(go):'0'}</b></div><div><small>Bugün net</small><b class="${gi-go<0?'neg':'pos'}">${gi-go<0?'−':gi-go>0?'+':''}${f(Math.abs(gi-go))}</b></div></div>`;

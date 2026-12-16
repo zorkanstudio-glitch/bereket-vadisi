@@ -211,8 +211,8 @@
       async feedOne(id) { const r = await api('feed?select=id,uid,t,cheers,shared,shared_at,created&id=eq.' + (+id) + '&shared=eq.true'); const x = r && r[0];
         return x ? { id: +x.id, u: x.uid, t: x.t, n: +x.cheers, sh: true, at: Date.parse(x.shared_at || x.created) } : null; },
       /* Hediyeler: son günlerin gelen ve giden hediyeleri (yazma yalnızca act > gsend / gopen) */
-      async gifts(since) { const r = await api('gifts?select=id,from_id,to_id,day,opened,t&or=(to_id.eq.' + uid + ',from_id.eq.' + uid + ')&day=gte.' + encodeURIComponent(since) + '&order=t.desc&limit=300');
-        return (r || []).map(x => ({ id: +x.id, from: x.from_id, to: x.to_id, day: x.day, opened: !!x.opened, t: Date.parse(x.t) })); },
+      async gifts(since) { const r = await api('gifts?select=id,from_id,to_id,day,opened,t,got&or=(to_id.eq.' + uid + ',from_id.eq.' + uid + ')&day=gte.' + encodeURIComponent(since) + '&order=t.desc&limit=300');
+        return (r || []).map(x => ({ id: +x.id, from: x.from_id, to: x.to_id, day: x.day, opened: !!x.opened, t: Date.parse(x.t), got: x.got || null })); },
       sendRevive(owner, f, pt) { return wrap(api('revives', { method: 'POST', prefer: 'return=minimal', body: { to_id: owner, field: f, pt } })); },
       onRevives(cb) { poll(async () => { if (!uid) return; try {
         const r = await api('revives?select=from_id,field,pt,t&to_id=eq.' + uid + '&order=t.desc&limit=300');
