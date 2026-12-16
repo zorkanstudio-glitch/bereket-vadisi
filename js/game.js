@@ -31,7 +31,7 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else if(e&&e.code==='yasakli')toast('Hesabın yönetici tarafından askıya alındı. Oyunda işlem yapamazsın.');else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
+const REJ={kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
@@ -450,10 +450,36 @@ async function claimDaily(){const dn=dailyNext();if(dn.got)return;let g;
  if(RM0){try{g=(await gAct([{op:'daily'}]))[0]}catch(e){return toast(e.message)}}
  else{const e=GF().daily[dn.n-1]||{};g={};act(()=>{const c=(e.c||0)+(e.cl||0)*S.lv;const k=e.crop&&topCrop();if(k&&invTotal()+e.crop<=S.cap){give(k,e.crop);g.i=k;g.q=e.crop}if(c){money(c,'Günlük hediye','box');g.c=c}if(e.bv){S.bv=(S.bv||0)+e.bv;g.bv=e.bv}if(e.xp){addXP(e.xp);g.xp=e.xp}});S.daily={d:trDay(),n:dn.n}}
  if(g)toast('Günlük hediye: '+gotTxt(g));save();hud();renderSheet()}
-async function openGift(id){try{const g=(await gAct([{op:'gopen',id}]))[0];const x=gRows.find(q=>q.id===id);if(x){x.opened=true;x.t=now()}if(g){const who_=(fcache[g.from]&&fcache[g.from].name||'Arkadaşın');if(g.t&&B[g.t]&&B[g.t].pet)ask('🎉 Çok nadir hediye!',who_+' sana hediye gönderdi ve kutudan <b>'+esc(B[g.t].n)+'</b> çıktı! Etkinlik kutuna eklendi; Hediyeler › Etkinlik kutun bölümünden çiftliğine yerleştirebilirsin.',()=>{},'Harika!');else toast(who_+' sana hediye gönderdi: '+gotTxt(g))}}catch(e){toast(e.message)}hud();renderSheet()}
+async function openGift(id){try{const g=(await gAct([{op:'gopen',id}]))[0];const x=gRows.find(q=>q.id===id);if(x){x.opened=true;x.t=now()}if(g){const who_=(fcache[g.from]&&fcache[g.from].name||'Arkadaşın');if(g.t&&B[g.t]&&B[g.t].pet)ask('🎉 Tebrikler!',who_+' sana hediye gönderdi ve kutudan çok nadir <b>'+esc(B[g.t].n)+'</b> çıktı! Etkinlik kutuna eklendi; Hediyeler › Etkinlik kutun bölümünden çiftliğine yerleştirebilirsin.'+(g.fid?'<br><br>Paylaşırsan arkadaşların Akışlar\'da seni tebrik eder ve küçük ödüller kazanır. Linki başka yerlerde de paylaşabilirsin.':''),()=>{if(g.fid)sharePost(g.fid,g.t)},g.fid?'Paylaş':'Harika!');else toast(who_+' sana hediye gönderdi: '+gotTxt(g))}}catch(e){toast(e.message)}hud();renderSheet()}
 async function sendGift(to){const me=Social.me().uid,sent=new Set(gRows.filter(g=>g.from===me&&g.day===trDay()).map(g=>g.to)),list=(to?[to]:(S.friends||[])).filter(id=>!sent.has(id));
  if(!list.length)return toast('Bugün bütün arkadaşlarına hediye gönderdin');
  try{await gAct(list.map(id=>({op:'gsend',to:id})));toast(list.length>1?list.length+' arkadaşına hediye gönderildi':'Hediye gönderildi')}catch(e){toast(e.message)}await gLoad()}
+/* Akışlar: nadir hayvan paylaşımları (feed tablosu). Kaydı sunucu açar; oyuncu paylaşır, arkadaşları ya da linkle gelenler tebrik eder (act > cheer, küçük ödül). */
+let feedRows=[],feedMine=new Set(),feedLink=new Set(),feedPull=0;
+const FD=()=>Object.assign({max:10,site:'https://zorkanstudio-glitch.github.io/bereket-vadisi/p.html'},DATA.feed||{});
+async function feedLoad(){if(!RM0||!Social.ready()||!Social.feed)return;feedPull=Date.now();try{const r=await Social.feed();feedRows=r.rows;feedMine=r.mine}catch(e){}
+ const ids=[...new Set(feedRows.map(x=>x.u))].filter(id=>!fcache[id]);if(ids.length)try{const pr=await Social.profiles(ids);for(const id in pr)fcache[id]=Object.assign(fcache[id]||{},pr[id])}catch(e){}
+ if(tab==='kayitlar'&&ksub==='akis')renderPage()}
+async function feedOpen(id){id=+id;if(!id)return;feedLink.add(id);ksub='akis';showTab('kayitlar');if(!RM0||!Social.ready())return;
+ if(!feedRows.some(x=>x.id===id))try{const x=await Social.feedOne(id);if(x){feedRows.unshift(x);const pr=await Social.profiles([x.u]).catch(()=>({}));Object.assign(fcache,pr)}else toast('Paylaşım bulunamadı')}catch(e){}
+ renderPage()}
+function shareURL(id){return FD().site+'?id='+id}
+async function shareLink(id,t){const url=shareURL(id),n=B[t]?B[t].n:'nadir bir hayvan',text='Bereket Vadisi\'nde hediye kutusundan '+n+' çıktı! 🎉 Tebrik et, sen de ödül kazan:';
+ const SH=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
+ try{if(SH){await SH.share({title:'Bereket Vadisi',text,url,dialogTitle:'Paylaş'});return}if(navigator.share){await navigator.share({title:'Bereket Vadisi',text,url});return}}catch(e){if(e&&/cancel|abort/i.test(e.message||e.name||''))return}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Link kopyalandı, istediğin yere yapıştırabilirsin')}catch(e){ask('Paylaşım linki','Bu linki kopyalayıp paylaşabilirsin:<br><b>'+esc(url)+'</b>',()=>{},'Tamam')}}
+async function sharePost(id,t){try{await gAct([{op:'share',id}]);const x=feedRows.find(q=>q.id===id);if(x)x.sh=true;feedLoad()}catch(e){return toast(e.message)}await shareLink(id,t)}
+function feedHTML(){if(!RM0||!Social.ready())return'<p>Akışlar için çevrimiçi hesapla oynaman gerekiyor.</p>';if(Date.now()-feedPull>30000)feedLoad();
+ const me=Social.me().uid,fr=new Set(S.friends||[]),today=trDay(),nm=id=>esc(fcache[id]&&fcache[id].name||'Bir çiftçi');
+ let h=`<p class="sub">Arkadaşların kutudan nadir hayvan çıkarıp paylaşınca burada görünür. Tebrik edersen küçük bir ödül kazanırsın (günde en çok ${FD().max} tebrik).</p>`;
+ const L=feedRows.filter(x=>(x.sh&&(fr.has(x.u)||feedLink.has(x.id)))||x.u===me);
+ h+=L.length?L.map(x=>{const own=x.u===me,b=B[x.t]||{n:x.t};return`<div class="row frow"><img class="ic" src="${B[x.t]?pvURL(x.t):prev.field}" alt=""><div class="nm">${own?'Sen':nm(x.u)} kutudan <b>${esc(b.n)}</b> çıkardı! 🎉<small>${ago(x.at)} · ${x.n} tebrik</small></div>${own?(x.sh?`<button class="btn g" data-a="fshare" data-k="${x.id}">Linki paylaş</button>`:`<button class="btn y" data-a="fshare" data-k="${x.id}">Paylaş</button>`):feedMine.has(x.id)?'<b>Tebrik ettin ✓</b>':`<button class="btn y" data-a="cheer" data-k="${x.id}">Tebrik et</button>`}</div>`}).join(''):'<p class="note">Henüz paylaşım yok. Arkadaşlarına hediye gönder; etkinlik kutularından nadir hayvan çıkınca burada görürsün.</p>';
+ h+=`<h2>Paylaşım kodu</h2><div class="row"><div class="nm">Linkle mi geldin?<small>Paylaşım sayfasındaki kodu gir, tebrik et ve ödülünü al</small></div><input id="fcode" class="inp" inputmode="numeric" maxlength="10" placeholder="Kod"><button class="btn" data-a="fcode">Bul</button></div>`;
+ return h}
+/* Uygulama linki (bereketvadisi://p/123) ya da web adresi (?p=123) ile gelen paylaşım */
+{const CapApp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App,pick=u=>{const m=/[?&\/]p[=\/](\d+)/.exec(u||'');return m&&+m[1]};
+ if(CapApp){CapApp.addListener('appUrlOpen',e=>{const id=pick(e&&e.url);if(id)feedOpen(id)});if(CapApp.getLaunchUrl)CapApp.getLaunchUrl().then(r=>{const id=pick(r&&r.url);if(id)setTimeout(()=>feedOpen(id),1500)}).catch(()=>{})}
+ const id0=pick(location.search);if(id0)setTimeout(()=>feedOpen(id0),1500)}
 /* Etkinlik: game_config > event. Arkadaş hediyeleri etkinlik süresince şans kutusudur (kurayı sunucu yapar). Kazanılan süs ve hayvanlar
    S.box'a (etkinlik kutusu) girer; oradan yerleştirilir, silme modunda kutuya geri kalkar. */
 const EV=()=>DATA.event||null,evOn=()=>{const e=EV(),d=trDay();return!!(e&&d>=e.from&&d<=e.to)};
@@ -1033,8 +1059,9 @@ function visitEntry(u,t){const L=S.vlog=S.vlog||[];for(let i=L.length-1;i>=Math.
  const e={t:t||now(),u,rev:{}};L.push(e);L.sort((a,b)=>a.t-b.t);if(L.length>200)L.splice(0,L.length-200);return e}
 function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
  if(tab==='arkadaslar'){h+='<h1>Arkadaşlarım</h1>'+friendsHTML()}
- else if(tab==='kayitlar'){const M=visit?visit.me:S;h+=`<h1>Kayıtlar</h1><div class="seg" role="tablist"><button role="tab" aria-selected="${ksub==='para'}" class="${ksub==='para'?'on':''}" data-a="ksub" data-k="para">Gelir ve gider</button><button role="tab" aria-selected="${ksub==='ziy'}" class="${ksub==='ziy'?'on':''}" data-a="ksub" data-k="ziy">Arkadaş yardımları</button></div>`;
-  if(ksub==='para'){const L=M.mlog||[],td=dayLabel(now());let gi=0,go=0;for(const e of L)if(dayLabel(e.t)===td){if(e.d>0)gi+=e.d;else go-=e.d}
+ else if(tab==='kayitlar'){const M=visit?visit.me:S;h+=`<h1>Kayıtlar</h1><div class="seg" role="tablist"><button role="tab" aria-selected="${ksub==='para'}" class="${ksub==='para'?'on':''}" data-a="ksub" data-k="para">Gelir ve gider</button><button role="tab" aria-selected="${ksub==='ziy'}" class="${ksub==='ziy'?'on':''}" data-a="ksub" data-k="ziy">Arkadaş yardımları</button><button role="tab" aria-selected="${ksub==='akis'}" class="${ksub==='akis'?'on':''}" data-a="ksub" data-k="akis">Akışlar</button></div>`;
+  if(ksub==='akis')h+=feedHTML();
+  else if(ksub==='para'){const L=M.mlog||[],td=dayLabel(now());let gi=0,go=0;for(const e of L)if(dayLabel(e.t)===td){if(e.d>0)gi+=e.d;else go-=e.d}
    const f=v=>v.toLocaleString('tr-TR');
    h+=`<div class="sum"><div><small>Kasada</small><b>${img('coin')}${f(M.coins)}</b></div><div><small>Bugün gelen</small><b class="pos">${gi?'+'+f(gi):'0'}</b></div><div><small>Bugün giden</small><b class="neg">${go?'−'+f(go):'0'}</b></div><div><small>Bugün net</small><b class="${gi-go<0?'neg':'pos'}">${gi-go<0?'−':gi-go>0?'+':''}${f(Math.abs(gi-go))}</b></div></div>`;
    if(!L.length)h+='<p>Henüz para hareketi yok. Tohum ektiğinde, pazarda sattığında, sipariş teslim ettiğinde burada görünecek.</p>';
@@ -1222,6 +1249,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='daily')return busy(t,claimDaily);
  if(a==='ach')return busy(t,()=>claimAch(k));
  if(a==='gopen')return busy(t,()=>openGift(+k));
+ if(a==='fshare'){const x=feedRows.find(q=>q.id===+k);if(x)return x.sh?shareLink(x.id,x.t):sharePost(x.id,x.t);return}
+ if(a==='cheer')return busy(t,async()=>{try{const g=(await gAct([{op:'cheer',id:+k}]))[0];feedMine.add(+k);const x=feedRows.find(q=>q.id===+k);if(x)x.n++;toast('Tebrik ettin! '+(g?gotTxt(g):''))}catch(e){toast(({[REJ.sinir]:'Bugünkü tebrik hakkın doldu ('+FD().max+')',[REJ.tamam]:'Bunu zaten tebrik ettin'})[e.message]||e.message)}renderPage()});
+ if(a==='fcode'){const v=($('#fcode')||{}).value;if(!/^\d+$/.test((v||'').trim()))return toast('Kodu rakamlarla gir');return feedOpen(+v.trim())}
  if(a==='evodds'){evOdds=!evOdds;renderSheet();return}
  if(a==='boxput'){closeSheet();mode='normal';seed=null;place={kind:'box',t:k};updBanner();setBar();toast(B[k].n+' — yerleştirmek istediğin yere dokun');return}
  if(a==='evgoal')return busy(t,async()=>{try{await gAct([{op:'evgoal',i:+k}]);toast(B[EV().goals[+k].t].n+' etkinlik kutuna eklendi')}catch(e){toast('Ödül alınamadı')}renderSheet()});

@@ -205,6 +205,11 @@
       async profiles(ids) { const r = {}; if (!ids.length) return r; const rows = await api('players?select=id,name,farm,lv&id=in.(' + ids.map(encodeURIComponent).join(',') + ')');
         for (const x of rows || []) r[x.id] = { name: clean(x.name), farm: clean(x.farm), lv: x.lv }; return r; },
       async getFarm(id) { const r = await api('farms?select=snap&id=eq.' + encodeURIComponent(id)); return r && r[0] ? r[0].snap : null; },
+      /* Akışlar: paylaşılmış nadir hayvan kayıtları (+ kendi paylaşılmamışlarım) ve tebrik ettiklerim. Yazma yalnızca act > share / cheer */
+      async feed() { const [r, c] = await Promise.all([api('feed?select=id,uid,t,cheers,shared,shared_at,created&or=(shared.eq.true,uid.eq.' + uid + ')&order=created.desc&limit=200'), api('feed_cheers?select=post&uid=eq.' + uid + '&limit=1000')]);
+        return { rows: (r || []).map(x => ({ id: +x.id, u: x.uid, t: x.t, n: +x.cheers, sh: !!x.shared, at: Date.parse(x.shared_at || x.created) })), mine: new Set((c || []).map(x => +x.post)) }; },
+      async feedOne(id) { const r = await api('feed?select=id,uid,t,cheers,shared,shared_at,created&id=eq.' + (+id) + '&shared=eq.true'); const x = r && r[0];
+        return x ? { id: +x.id, u: x.uid, t: x.t, n: +x.cheers, sh: true, at: Date.parse(x.shared_at || x.created) } : null; },
       /* Hediyeler: son günlerin gelen ve giden hediyeleri (yazma yalnızca act > gsend / gopen) */
       async gifts(since) { const r = await api('gifts?select=id,from_id,to_id,day,opened,t&or=(to_id.eq.' + uid + ',from_id.eq.' + uid + ')&day=gte.' + encodeURIComponent(since) + '&order=t.desc&limit=300');
         return (r || []).map(x => ({ id: +x.id, from: x.from_id, to: x.to_id, day: x.day, opened: !!x.opened, t: Date.parse(x.t) })); },

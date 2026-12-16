@@ -265,3 +265,4 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .evb .btn{justify-self:start}
 .odds{border-collapse:collapse;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;font-size:14px}.odds td{padding:4px 10px;border-bottom:1px solid rgba(255,255,255,.15)}.odds td:last-child{text-align:right;font-weight:800}
 .evb .note{color:#ffe6a8}
+.frow .nm b{color:var(--wood)}

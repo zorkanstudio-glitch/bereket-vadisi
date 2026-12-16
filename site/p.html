@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bereket Vadisi — Tebrik et!</title>
+<meta property="og:title" content="Bereket Vadisi'nde çok nadir bir hayvan çıktı! 🎉">
+<meta property="og:description" content="Tebrik et, sen de altın ve XP kazan. Ücretsiz çiftlik oyunu Bereket Vadisi.">
+<link rel="stylesheet" href="stil.css">
+<style>.kart{background:#fff;border:1px solid #d9cfb4;border-radius:16px;padding:22px;margin:18px 0;text-align:center}
+.kart h2{margin:6px 0;font-size:1.35rem}.kart .buyuk{font-size:52px;line-height:1}.dugme{display:block;margin:12px auto 0;max-width:340px;padding:14px 18px;border-radius:12px;font-weight:800;text-decoration:none;color:#fff;background:#b3412e}
+.dugme.y{background:var(--g)}.kod{display:inline-block;font-size:1.6rem;font-weight:800;letter-spacing:.08em;background:#f6f1e3;border:2px dashed #bfb393;border-radius:10px;padding:4px 16px;margin:6px 0}
+ol{text-align:left;max-width:440px;margin:10px auto}</style></head>
+<body><main>
+<h1>Bereket Vadisi</h1><p class="t">Çiftlik kurma ve ticaret oyunu</p>
+<div class="kart" id="kart"><p>Yükleniyor…</p></div>
+<nav><a href="index.html">Oyun hakkında</a><a href="gizlilik.html">Gizlilik politikası</a></nav>
+</main>
+<script>
+(async()=>{
+  const U='https://rugvwkwlclsxggqfgtnr.supabase.co',K='sb_publishable_PNqWNtmcMEyP21fzOcAUqg_P8slrHOh';
+  const id=+(new URLSearchParams(location.search).get('id')||0),kart=document.getElementById('kart');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const play='https://play.google.com/store/apps/details?id=com.bereketvadisi.app';
+  let p=null;
+  if(id)try{const r=await fetch(U+'/rest/v1/rpc/feed_public',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({p:id})});if(r.ok)p=await r.json()}catch(e){}
+  if(!p){kart.innerHTML='<p>Bu paylaşım bulunamadı.</p><a class="dugme y" href="'+play+'">Bereket Vadisi\'ni indir</a>';return}
+  const emoji=p.t==='inek_cik'?'🍫🐄':p.t==='inek_cil'?'🍓🐄':'🎉';
+  kart.innerHTML='<div class="buyuk">'+emoji+'</div><h2>'+esc(p.name)+' hediye kutusundan <b>'+esc(p.n||'nadir bir hayvan')+'</b> çıkardı!</h2>'
+   +'<p>'+(+p.cheers||0)+' kişi tebrik etti. Sen de tebrik et, <b>altın ve XP</b> kazan; şansın yaver giderse <b>BV</b> de çıkar!</p>'
+   +'<a class="dugme" href="bereketvadisi://p/'+p.id+'">Uygulamada aç ve tebrik et</a>'
+   +'<a class="dugme y" href="'+play+'">Oyunu indir (ücretsiz)</a>'
+   +'<p style="margin-top:18px">Oyunu yeni mi indirdin?</p><ol><li>Uygulamayı aç ve çiftliğini kur.</li><li><b>Kayıtlar › Akışlar</b> bölümüne gir.</li><li><b>Paylaşım kodu</b> kutusuna bu kodu yaz ve tebrik et:</li></ol><div class="kod">'+p.id+'</div>';
+})();
+</script>
+</body></html>
