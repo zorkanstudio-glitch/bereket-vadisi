@@ -258,3 +258,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 /* Yakınlaştırma düğmeleri küçük araç çubuğunun üstünde dursun (telefonda alt çubuk boşluğu dahil) */
 .zoom{bottom:calc(104px + env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right))}
 @media(max-width:480px){.zoom{bottom:calc(178px + env(safe-area-inset-bottom))}}
+/* Etkinlik */
+.evb{background:linear-gradient(135deg,#6b3d1e,#a0602f);color:#fff;border-radius:14px;padding:12px 14px;margin:4px 0 8px;display:grid;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.evb>b{font-size:20px}.evb small{color:#ffe6a8;font-weight:700}.evb p{margin:0;font-size:14.5px;line-height:1.35}
+.evp{display:flex;flex-wrap:wrap;gap:6px}.evp span{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.16);border-radius:10px;padding:3px 8px 3px 3px;font-weight:700;font-size:13.5px}.evp img{width:34px;height:34px;object-fit:contain}
+.evb .btn{justify-self:start}
+.odds{border-collapse:collapse;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;font-size:14px}.odds td{padding:4px 10px;border-bottom:1px solid rgba(255,255,255,.15)}.odds td:last-child{text-align:right;font-weight:800}
+.evb .note{color:#ffe6a8}
