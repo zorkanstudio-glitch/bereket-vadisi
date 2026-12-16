@@ -254,6 +254,7 @@
  "ikon_zeytin": {
   "delik": 1
  },
+ "inek": {},
  "inek_cik": {},
  "inek_cil": {},
  "kaya": {
@@ -265,6 +266,7 @@
  "korkuluk": {
   "k": 0.55
  },
+ "koyun": {},
  "kumes": {
   "aci": 1,
   "delik": 1
@@ -300,6 +302,7 @@
  "soya_3": {
   "delik": 1
  },
+ "tavuk": {},
  "tohum": {},
  "wtree": {
   "k": 0.8
