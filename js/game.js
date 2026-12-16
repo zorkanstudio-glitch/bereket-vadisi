@@ -315,7 +315,7 @@ function drawBale(x,y,c,k=1){const x0=x+.17*k,y0=y+.27*k,W_=.66*k,D_=.46*k,H=18*
  for(let k=0;k<5;k++){const u=.15+k*.17,p=iso(x0+W_*u,y0+D_);ln(p[0],p[1]-H*.2-(k%2)*5,p[0]+2,p[1]-H*.2-(k%2)*5-3,tint(c,-.4),1)}}
 /* resimli nesne: yapı adı (tarza göre ad.koy / ad.modern önce), ağaçta ad_olgun, tarlada ekin_1/2/3 ve curuk */
 function sprObj(o,t){const b=B[o.t];if(!Object.keys(SPR).length||b.mini)return false;const w=b.w,h=b.h,cx=iso(o.x+w/2,o.y+h/2)[0],by=iso(o.x+w,o.y+h)[1],fw=(w+h)*TW/2;
- if(o.t==='field'){const st=cropStage(o);if(st<0)return true;let k=st===4?'curuk':o.crop+'_'+Math.max(1,st);if(!SPR[k]&&st<2&&SPR.filiz)k='filiz';if(!SPR[k])return false;spr(k,cx,by-4,fw*.9);
+ if(o.t==='field'){const st=cropStage(o);if(st<0)return true;let k=st===4?'curuk':o.crop+'_'+Math.max(1,st);if(st===0&&SPR.tohum)k='tohum';else if(!SPR[k]&&st<2&&SPR.filiz)k='filiz';if(!SPR[k])return false;spr(k,cx,by-4,fw*.9);
   if(st===3){const c=iso(o.x+.5,o.y+.5),s=(t/400+o.x*1.3+o.y)%6;if(s<1){const a=s*Math.PI;circ(c[0]+10,c[1]-18-s*4,2.2*Math.sin(a)+.1,'#fff')}}return true}
  if(b.fruit){const st=o.pv?3:treeStage(o),k=st===3&&SPR[o.t+'_olgun']?o.t+'_olgun':o.t;if(!spr(k,cx,by,fw))return false;if(b.pet){if(st===3&&!o.pv){const c=iso(o.x+.5,o.y+.5);bubble(c[0],c[1]-58,b.fruit)}return true}
   if(st===3&&!o.pv){const c=iso(o.x+.5,o.y+.5),s=(t/400+o.x*1.3+o.y)%6;if(s<1){const a=s*Math.PI;circ(c[0]+12,c[1]-56-s*4,2.2*Math.sin(a)+.1,'#fff')}}return true}
