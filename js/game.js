@@ -709,7 +709,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
    <div class="warn"><b>Bu 4 kelimeyi bir kâğıda yaz.</b> Şifreni unutursan hesabını yalnızca bu kelimelerle kurtarabilirsin. Kelimeler <b>değiştirilemez</b> ve bir daha gösterilmez. Hem şifreni hem bu kelimeleri kaybedersen hesabın kurtarılamaz.</div>
    <label class="chk"><input type="checkbox" id="rwok"> Kelimeleri bir yere yazdım.</label>
    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px"><button class="btn g" data-a="regback">Geri</button><button class="btn" data-a="regdone">Kaydı tamamla</button></div>`}
- else if(sheet==='gkayit'){h+=`<p>Google hesabın doğrulandı. Bu Google hesabına bağlı bir çiftlik yok; şimdi yenisini kuralım. Daha önce çiftlik adı ve şifreyle oynadıysan <b>Vazgeç</b>'e bas, o çiftliğe gir ve <b>Arkadaşlarım → Hesabım → Google hesabı → Bağla</b> ile Google'ı ona bağla.</p>
+ else if(sheet==='gkayit'){h+=`<p>Google hesabın doğrulandı. Bu Google hesabına bağlı bir çiftlik yok; şimdi yenisini kuralım. Daha önce çiftlik adı ve şifreyle oynadıysan <b>Vazgeç</b>'e bas, o çiftliğe gir ve <b>Ayarlar → Giriş yolları → Google hesabı → Bağla</b> ile Google'ı ona bağla.</p>
    <h3 class="st">1. Takma adın <small>Arkadaşların ve forum bunu görür</small></h3>${nickHTML(regData&&regData.nick||{a:NICK_A[Math.random()*NICK_A.length|0],b:NICK_B[Math.random()*NICK_B.length|0]})}
    <h3 class="st">2. Çiftlik adın</h3><input id="gfarm" class="inp wide" maxlength="20" placeholder="Örn. Kovan Çiftliği" autocomplete="off">
    <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn g" data-a="gcancel">Vazgeç</button><button class="btn" data-a="gkayitdone">Çiftliği kur</button></div>`;el.innerHTML=h;regPrev();return}
@@ -857,13 +857,22 @@ function loginWaysHTML(){if(!RM||!Account.signedIn||!Account.signedIn())return '
  const r=`${RM&&Account.googleAvailable&&Account.googleAvailable()?`<div class="row"><div class="nm">Google hesabı<small>${gStat&&gStat.linked?'Bağlı. Bu çiftliğe Google ile girebilirsin.':'Bağlarsan çiftlik adını ve şifreni unutsan da Google ile girersin.'}</small></div>${gStat&&gStat.linked?'<b>Bağlı ✓</b>':'<button class="btn" data-a="glink">Bağla</button>'}</div>`:''}
 ${RM&&(feat.eposta||eStat&&eStat.linked)?`<div class="row"><div class="nm">E-posta<small>${eStat&&eStat.linked?'Bağlı. E-postan ve şifrenle girebilir, şifreni unutursan e-postayla yenileyebilirsin. Adresin sunucuda açık hâliyle saklanmaz.':'Bağlarsan çiftlik adını unutsan da e-postan ve şifrenle girersin; şifreni unutursan e-postayla yenilersin.'}</small></div>${eStat&&eStat.linked?'<b>Bağlı ✓</b>'+(feat.eposta?'<button class="btn g" data-a="elink">Değiştir</button>':'')+'<button class="btn g" data-a="eunlink">Kaldır</button>':'<button class="btn" data-a="elink">Bağla</button>'}</div>`:''}`;
  return '<h2>Giriş yolları</h2>'+(g||em?r:'<p class="note">Google hesabı bağlama telefon uygulamasında çalışır.</p>')+'<p class="note">Çiftlik adın ve şifrenle girmeye her zaman devam edebilirsin.</p>'}
+/* Ayarlar sekmesindeki hesap bölümleri */
+function accountHTML(){return `<h2>Hesabım</h2>
+  <div class="row"><div class="nm">Takma adın<small>Arkadaşların ve forum bunu görür</small></div><b>${esc(myName())}</b><button class="btn g" data-a="rename">Değiştir</button></div>
+  <div class="row"><div class="nm">Çiftlik adın<small>Girişte kullanırsın</small></div><b>${esc(S.farm||'—')}</b></div>
+  <div class="row"><div class="nm">Şifre<small>İstediğin zaman değiştirebilirsin</small></div><button class="btn g" data-a="pwopen">Değiştir</button></div>
+  <div class="row"><div class="nm">Kurtarma kelimeleri<small>Kayıtta verilen 4 kelime. Değiştirilemez, bir daha gösterilmez.</small></div></div>
+  <div class="row"><div class="nm">Çıkış yap<small>Bu cihazda bir dahaki girişte şifre sorulur</small></div><button class="btn r" data-a="logout">Çıkış yap</button></div>`}
+function blockSilHTML(){return `<h2>Engellediklerin</h2>${blk.size?(names([...blk]),[...blk].map(u=>`<div class="row"><div class="nm">${esc(who(u))}</div><button class="btn g" data-a="unblock" data-k="${esc(u)}">Engeli kaldır</button></div>`).join('')):'<p class="note">Kimseyi engellemedin. Forumda bir mesajın yanındaki "Engelle" düğmesiyle engelleyebilirsin.</p>'}`+(RM&&Account.deleteAccount?`<h2>Hesabı silme</h2><div class="row"><div class="nm">Hesabımı sil<small>Çiftliğin, ambarın, altının, forum mesajların ve pazar ilanların kalıcı olarak silinir. Geri alınamaz.</small></div><button class="btn r" data-a="hsilopen">Hesabımı sil</button></div>`:'')}
 function settingsHTML(){const sw=(k,t,d)=>`<label class="sw"><div class="nm">${t}<small>${d}</small></div><input type="checkbox" data-n="${k}"${NS[k]?' checked':''}${LN&&nPerm==='denied'?' disabled':''}></label>`;
- let h='<h1>Ayarlar</h1>'+loginWaysHTML()+'<h2>Bildirimler</h2>';
+ let h='<h1>Ayarlar</h1>'+accountHTML()+loginWaysHTML()+'<h2>Bildirimler</h2>';
  if(!LN)h+='<p class="note">Bildirimler yalnızca telefon uygulamasında çalışır. Buradaki seçimler telefonda da geçerli olur.</p>';
  else if(nPerm==='denied')h+='<div class="warn">Bildirim izni kapalı. Açmak için telefonunun <b>Ayarlar → Uygulamalar → Bereket Vadisi → Bildirimler</b> bölümüne gir.</div>';
  else if(nPerm!=='granted')h+='<div class="row"><div class="nm">Bildirim izni<small>Bildirim gönderebilmemiz için telefonun izin vermesi gerekiyor.</small></div><button class="btn" data-a="nperm">İzin ver</button></div>';
  h+=sw('ready','Ekin hazır olduğunda','Hasat zamanı gelince haber verir.')+sw('rot','Ekin çürümeden 30 dakika önce','Arkadaşın canlandırmadan önce kendin kurtar.')+sw('bld','Üretim binasında ürün hazır olduğunda','Fırın, değirmen gibi binalarda iş bitince haber verir.');
  h+='<p class="note">Bildirimler telefonunun içinde planlanır, sunucuya bilgi gönderilmez. Oyun açıkken bildirim gelmez. Telefonun pil tasarrufu bildirimleri birkaç dakika geciktirebilir.</p>';
+ h+=blockSilHTML();
  h+='<h2>Hakkında</h2><div class="row"><div class="nm">Gizlilik politikası<small>Hangi bilgilerin tutulduğu ve nasıl silindiği</small></div><a class="btn g" href="https://zorkanstudio-glitch.github.io/bereket-vadisi/gizlilik.html" target="_blank" rel="noopener">Aç</a></div>';
  return h}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.n;if(!k)return;NS[k]=e.target.checked?1:0;nSave();
@@ -979,14 +988,7 @@ function mlogAdd(d,s,ic){if(!d)return;S.mlog=S.mlog||[];const l=S.mlog[S.mlog.le
 function visitEntry(u,t){const L=S.vlog=S.vlog||[];for(let i=L.length-1;i>=Math.max(0,L.length-40);i--){const e=L[i];if(e.u===u&&Math.abs(e.t-t)<30*60000)return e}
  const e={t:t||now(),u,rev:{}};L.push(e);L.sort((a,b)=>a.t-b.t);if(L.length>200)L.splice(0,L.length-200);return e}
 function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
- if(tab==='arkadaslar'){h+='<h1>Arkadaşlarım</h1>'+friendsHTML()+`<h2>Hesabım</h2>
-  <div class="row"><div class="nm">Takma adın<small>Arkadaşların ve forum bunu görür</small></div><b>${esc(myName())}</b><button class="btn g" data-a="rename">Değiştir</button></div>
-  <div class="row"><div class="nm">Çiftlik adın<small>Girişte kullanırsın</small></div><b>${esc(S.farm||'—')}</b></div>
-  <div class="row"><div class="nm">Şifre<small>İstediğin zaman değiştirebilirsin</small></div><button class="btn g" data-a="pwopen">Değiştir</button></div>
-  <div class="row"><div class="nm">Kurtarma kelimeleri<small>Kayıtta verilen 4 kelime. Değiştirilemez, bir daha gösterilmez.</small></div></div>
-  <div class="row"><div class="nm">Çıkış yap<small>Bu cihazda bir dahaki girişte şifre sorulur</small></div><button class="btn r" data-a="logout">Çıkış yap</button></div>
-  <h2>Engellediklerin</h2>${blk.size?(names([...blk]),[...blk].map(u=>`<div class="row"><div class="nm">${esc(who(u))}</div><button class="btn g" data-a="unblock" data-k="${esc(u)}">Engeli kaldır</button></div>`).join('')):'<p class="note">Kimseyi engellemedin. Forumda bir mesajın yanındaki "Engelle" düğmesiyle engelleyebilirsin.</p>'}
-  ${RM&&Account.deleteAccount?`<h2>Hesabı silme</h2><div class="row"><div class="nm">Hesabımı sil<small>Çiftliğin, ambarın, altının, forum mesajların ve pazar ilanların kalıcı olarak silinir. Geri alınamaz.</small></div><button class="btn r" data-a="hsilopen">Hesabımı sil</button></div>`:''}`}
+ if(tab==='arkadaslar'){h+='<h1>Arkadaşlarım</h1>'+friendsHTML()}
  else if(tab==='kayitlar'){const M=visit?visit.me:S;h+=`<h1>Kayıtlar</h1><div class="seg" role="tablist"><button role="tab" aria-selected="${ksub==='para'}" class="${ksub==='para'?'on':''}" data-a="ksub" data-k="para">Gelir ve gider</button><button role="tab" aria-selected="${ksub==='ziy'}" class="${ksub==='ziy'?'on':''}" data-a="ksub" data-k="ziy">Arkadaş yardımları</button></div>`;
   if(ksub==='para'){const L=M.mlog||[],td=dayLabel(now());let gi=0,go=0;for(const e of L)if(dayLabel(e.t)===td){if(e.d>0)gi+=e.d;else go-=e.d}
    const f=v=>v.toLocaleString('tr-TR');
