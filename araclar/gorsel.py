@@ -28,7 +28,7 @@ KOK = Path(__file__).resolve().parent.parent
 HAM, CIKTI = KOK / 'gorsel' / 'ham', KOK / 'img'
 UZ = ('.png', '.jpg', '.jpeg', '.webp')
 # varsayılan genişlik katı: resim, nesnenin kapladığı karelerin genişliğine göre çizilir
-VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8, 'kus_evi': 0.6, 'odun': 0.6, 'bank': 0.6, 'fici': 0.55, 'posta': 0.55, 'kus_banyosu': 0.55, 'ruzgar_gulu': 0.7, 'cardak': 0.95}
+VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8, 'kus_evi': 0.6, 'odun': 0.6, 'bank': 0.6, 'fici': 0.55, 'posta': 0.55, 'kus_banyosu': 0.55, 'ruzgar_gulu': 0.7, 'cardak': 0.95, 'el_arabasi': 0.65}
 
 
 def arka_sil(im, delik=False):
@@ -58,7 +58,8 @@ def arka_sil(im, delik=False):
     m = (alfa > 0) & (alfa < 1)
     aa = np.maximum(alfa[..., None], 1e-3)
     rgb = np.where(m[..., None], np.clip((rgb - (1 - aa) * key) / aa, 0, 255), rgb)
-    if delik:  # kenarlarda kalan mor hareyi griye çek, çok morsa şeffaflaştır
+    if delik and delik != 'oz':  # 'oz': mor/pembe nesne, yalnızca kapalı boşluklar silinir, renk düzeltmesi yok
+    # kenarlarda kalan mor hareyi griye çek, çok morsa şeffaflaştır
         fazla = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, None)
         if delik == 'bosluk':  # mor nesne: yalnızca dış kenara yakın ince şeritte (içteki mor meyveler kalır)
             bant = alfa < 0.5
@@ -177,7 +178,8 @@ def main():
         if '--duz' in sys.argv: e['duz'] = 1
         if '--delik' in sys.argv: e['delik'] = 1
         if '--bosluk' in sys.argv: e['bosluk'] = 1
-        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), True if e.get('delik') else ('bosluk' if e.get('bosluk') else False)) is not None:
+        if '--oz' in sys.argv: e['oz'] = 1
+        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), True if e.get('delik') else ('bosluk' if e.get('bosluk') else ('oz' if e.get('oz') else False))) is not None:
             if 'k' not in e and ad in VARS_K:
                 e['k'] = VARS_K[ad]
             man[ad] = e
