@@ -71,6 +71,12 @@
   "aci": 1,
   "delik": 1
  },
+ "ahududu_2": {
+  "delik": 1
+ },
+ "ahududu_3": {
+  "delik": 1
+ },
  "ambar": {
   "aci": 1
  },
@@ -80,12 +86,36 @@
  "ambar.modern": {
   "aci": 1
  },
+ "aycicegi_2": {
+  "delik": 1
+ },
+ "aycicegi_3": {
+  "delik": 1
+ },
+ "bogurtlen_2": {
+  "bosluk": 1
+ },
+ "bogurtlen_3": {
+  "bosluk": 1
+ },
+ "bugday_2": {
+  "delik": 1
+ },
+ "bugday_3": {
+  "delik": 1
+ },
  "cali": {
   "k": 0.7
  },
  "cicek": {
   "bosluk": 1,
   "k": 0.9
+ },
+ "cilek_2": {
+  "delik": 1
+ },
+ "cilek_3": {
+  "delik": 1
  },
  "curuk": {
   "delik": 1
@@ -119,6 +149,12 @@
  },
  "firin.modern": {
   "aci": 1
+ },
+ "havuc_2": {
+  "delik": 1
+ },
+ "havuc_3": {
+  "delik": 1
  },
  "havuz": {},
  "ikon_ahududu": {
@@ -250,8 +286,20 @@
   "k": 0.8,
   "dy": -8
  },
+ "soya_2": {
+  "bosluk": 1
+ },
+ "soya_3": {
+  "delik": 1
+ },
  "wtree": {
   "k": 0.8
+ },
+ "yabanmersini_2": {
+  "delik": 1
+ },
+ "yabanmersini_3": {
+  "bosluk": 1
  },
  "yem": {
   "aci": 1
