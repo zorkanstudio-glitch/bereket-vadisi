@@ -203,8 +203,15 @@
  "ikon_aycicegi": {
   "delik": 1
  },
+ "ikon_bal": {},
+ "ikon_biber": {
+  "oz": 1
+ },
  "ikon_bogurtlen": {
   "delik": 1
+ },
+ "ikon_bogurtlenreceli": {
+  "bosluk": 1
  },
  "ikon_box": {
   "delik": 1
@@ -216,6 +223,7 @@
  "ikon_cikolatalisut": {},
  "ikon_cilek": {},
  "ikon_cileklisut": {},
+ "ikon_cilekreceli": {},
  "ikon_coin": {},
  "ikon_domates": {
   "delik": 1
@@ -226,24 +234,32 @@
  "ikon_elma": {
   "delik": 1
  },
+ "ikon_elmasuyu": {},
  "ikon_erik": {
   "bosluk": 1
  },
  "ikon_havuc": {
   "delik": 1
  },
+ "ikon_incir": {
+  "bosluk": 1
+ },
  "ikon_inekyemi": {
   "delik": 1
  },
+ "ikon_kabak": {},
  "ikon_kazak": {
   "delik": 1
  },
+ "ikon_kecipeyniri": {},
+ "ikon_kecisutu": {},
  "ikon_kek": {
   "delik": 1
  },
  "ikon_kiraz": {
   "delik": 1
  },
+ "ikon_kirazreceli": {},
  "ikon_koyunyemi": {
   "delik": 1
  },
@@ -256,12 +272,15 @@
  "ikon_nar": {
   "delik": 1
  },
+ "ikon_narsuyu": {},
+ "ikon_pamuk": {},
  "ikon_peynir": {
   "delik": 1
  },
  "ikon_portakal": {
   "delik": 1
  },
+ "ikon_portakalsuyu": {},
  "ikon_seftali": {
   "delik": 1
  },

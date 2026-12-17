@@ -252,7 +252,7 @@ try{const r=await fetch('img/resimler.json',{cache:'no-cache'});if(r.ok){SPRM=aw
 /* resmi, alt ortası (cx, by) noktasına gelecek ve fw genişliğinde (× k) çizer */
 function spr(k,cx,by,fw){const im=SPR[k];if(!im)return false;const m=SPRM[k]||{},w=fw*(m.k||1),h=w*im.height/im.width;g.drawImage(im,cx-w/2+(m.dx||0),by-h+(m.dy||0),w,h);return true}
 const icons={},iconURL={};
-for(const k in IC){const c=document.createElement('canvas');c.width=c.height=64;g=c.getContext('2d');g.translate(32,32);if(SPR['ikon_'+k]){const im=SPR['ikon_'+k],q=56/Math.max(im.width,im.height);g.drawImage(im,-im.width*q/2,-im.height*q/2,im.width*q,im.height*q)}else IC[k]();icons[k]=c;iconURL[k]=c.toDataURL()}
+for(const k of new Set([...Object.keys(IC),...Object.keys(SPR).filter(n=>n.startsWith('ikon_')).map(n=>n.slice(5))])){const c=document.createElement('canvas');c.width=c.height=64;g=c.getContext('2d');g.translate(32,32);if(SPR['ikon_'+k]){const im=SPR['ikon_'+k],q=56/Math.max(im.width,im.height);g.drawImage(im,-im.width*q/2,-im.height*q/2,im.width*q,im.height*q)}else if(IC[k])IC[k]();icons[k]=c;iconURL[k]=c.toDataURL()}
 g=main;
 const img=(k,cl='')=>`<img class="${cl}" src="${iconURL[k]}" alt="">`;
 
