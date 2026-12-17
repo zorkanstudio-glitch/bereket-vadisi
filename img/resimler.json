@@ -95,6 +95,12 @@
  "bank": {
   "k": 0.6
  },
+ "biber_2": {
+  "delik": 1
+ },
+ "biber_3": {
+  "delik": 1
+ },
  "bogurtlen_2": {
   "bosluk": 1
  },
@@ -285,6 +291,12 @@
  },
  "inek_cik": {},
  "inek_cil": {},
+ "kabak_2": {
+  "delik": 1
+ },
+ "kabak_3": {
+  "delik": 1
+ },
  "kaya": {
   "k": 0.7
  },
@@ -333,6 +345,12 @@
  },
  "odun": {
   "k": 0.6
+ },
+ "pamuk_2": {
+  "delik": 1
+ },
+ "pamuk_3": {
+  "delik": 1
  },
  "pano": {
   "duz": 1,
