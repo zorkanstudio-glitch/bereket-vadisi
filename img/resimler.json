@@ -415,6 +415,8 @@
  "posta": {
   "k": 0.55
  },
+ "recel": {},
+ "recel.koy": {},
  "recel.modern": {},
  "ruzgar_gulu": {
   "k": 0.7
@@ -423,6 +425,8 @@
   "oz": 1,
   "k": 0.6
  },
+ "sikma": {},
+ "sikma.koy": {},
  "sikma.modern": {},
  "soya_2": {
   "bosluk": 1
