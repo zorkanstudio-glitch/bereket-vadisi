@@ -28,7 +28,7 @@ KOK = Path(__file__).resolve().parent.parent
 HAM, CIKTI = KOK / 'gorsel' / 'ham', KOK / 'img'
 UZ = ('.png', '.jpg', '.jpeg', '.webp')
 # varsayılan genişlik katı: resim, nesnenin kapladığı karelerin genişliğine göre çizilir
-VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8, 'kus_evi': 0.6, 'odun': 0.6, 'bank': 0.6, 'fici': 0.55, 'posta': 0.55, 'kus_banyosu': 0.55, 'ruzgar_gulu': 0.7, 'cardak': 0.95, 'el_arabasi': 0.65}
+VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8, 'kus_evi': 0.6, 'odun': 0.6, 'bank': 0.6, 'fici': 0.55, 'posta': 0.55, 'kus_banyosu': 0.55, 'ruzgar_gulu': 0.7, 'cardak': 0.95, 'el_arabasi': 0.65, 'kovan': 0.6, 'keci': 0.85}
 
 
 def arka_sil(im, delik=False):
@@ -122,8 +122,30 @@ def kirp_kutu(im):
     return (max(xs.min() - 2, 0), max(ys.min() - 2, 0), min(xs.max() + 3, a.shape[1]), min(ys.max() + 3, a.shape[0]))
 
 
-def isle(ad, yol, aci=False, duz=False, delik=False):
+def tek_parca(im):
+    """Yalnızca en büyük bağlı parçayı tutar (kopuk süs parçaları, uçan arılar silinir)."""
+    a = np.array(im.convert('RGBA'))
+    m = a[..., 3] > 24
+    lab = np.zeros(m.shape, np.int32); n = 0; boy = {}
+    for y0, x0 in zip(*np.nonzero(m)):
+        if lab[y0, x0]: continue
+        n += 1; yig = [(y0, x0)]; lab[y0, x0] = n; c = 0
+        while yig:
+            y, x = yig.pop(); c += 1
+            for yy, xx in ((y+1, x), (y-1, x), (y, x+1), (y, x-1)):
+                if 0 <= yy < m.shape[0] and 0 <= xx < m.shape[1] and m[yy, xx] and not lab[yy, xx]:
+                    lab[yy, xx] = n; yig.append((yy, xx))
+        boy[n] = c
+    if n > 1:
+        en = max(boy, key=boy.get)
+        a[..., 3] = np.where((lab == en) | ~m, a[..., 3], 0)
+    return Image.fromarray(a, 'RGBA')
+
+
+def isle(ad, yol, aci=False, duz=False, delik=False, tek=False):
     im = arka_sil(Image.open(yol), delik)
+    if tek:
+        im = tek_parca(im); print('  yalnızca ana parça tutuldu')
     if duz:
         kutu = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
         im = duz_yatir(im.crop(kutu)); print('  düz nesne x eksenine yatırıldı')
@@ -179,7 +201,8 @@ def main():
         if '--delik' in sys.argv: e['delik'] = 1
         if '--bosluk' in sys.argv: e['bosluk'] = 1
         if '--oz' in sys.argv: e['oz'] = 1
-        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), True if e.get('delik') else ('bosluk' if e.get('bosluk') else ('oz' if e.get('oz') else False))) is not None:
+        if '--tek' in sys.argv: e['tek'] = 1
+        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), True if e.get('delik') else ('bosluk' if e.get('bosluk') else ('oz' if e.get('oz') else False)), bool(e.get('tek'))) is not None:
             if 'k' not in e and ad in VARS_K:
                 e['k'] = VARS_K[ad]
             man[ad] = e
