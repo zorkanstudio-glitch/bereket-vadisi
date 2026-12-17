@@ -98,6 +98,13 @@
  "aycicegi_3": {
   "delik": 1
  },
+ "bal_kabagi": {
+  "k": 0.55
+ },
+ "balon": {
+  "delik": 1,
+  "k": 0.95
+ },
  "bank": {
   "k": 0.6
  },
@@ -105,6 +112,11 @@
   "delik": 1
  },
  "biber_3": {
+  "delik": 1
+ },
+ "bisiklet": {
+  "oz": 1,
+  "k": 0.6,
   "delik": 1
  },
  "bogurtlen_2": {
@@ -182,6 +194,14 @@
  },
  "firin.modern": {
   "aci": 1
+ },
+ "gul_kemeri": {
+  "oz": 1,
+  "k": 0.7
+ },
+ "guvercinlik": {
+  "oz": 1,
+  "k": 0.55
  },
  "havuc_2": {
   "delik": 1
@@ -322,6 +342,9 @@
  "kabak_3": {
   "delik": 1
  },
+ "kamp_atesi": {
+  "k": 0.6
+ },
  "kaya": {
   "k": 0.7
  },
@@ -396,12 +419,24 @@
  "ruzgar_gulu": {
   "k": 0.7
  },
+ "salincak": {
+  "oz": 1,
+  "k": 0.6
+ },
  "sikma.modern": {},
  "soya_2": {
   "bosluk": 1
  },
  "soya_3": {
   "delik": 1
+ },
+ "su_pompasi": {
+  "k": 0.55,
+  "oz": 1
+ },
+ "tabela": {
+  "k": 0.55,
+  "oz": 1
  },
  "tavuk": {},
  "tohum": {},
