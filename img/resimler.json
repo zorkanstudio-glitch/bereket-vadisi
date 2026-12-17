@@ -138,6 +138,12 @@
   "delik": 1,
   "k": 0.95
  },
+ "cay_2": {
+  "delik": 1
+ },
+ "cay_3": {
+  "delik": 1
+ },
  "cicek": {
   "bosluk": 1,
   "k": 0.9
@@ -345,6 +351,12 @@
  "kamp_atesi": {
   "k": 0.6
  },
+ "karpuz_2": {
+  "delik": 1
+ },
+ "karpuz_3": {
+  "delik": 1
+ },
  "kaya": {
   "k": 0.7
  },
@@ -411,6 +423,12 @@
   "duz": 1,
   "dy": -8,
   "k": 0.8
+ },
+ "patates_2": {
+  "delik": 1
+ },
+ "patates_3": {
+  "delik": 1
  },
  "posta": {
   "k": 0.55
