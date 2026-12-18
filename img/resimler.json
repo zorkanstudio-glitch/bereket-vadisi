@@ -5,6 +5,12 @@
  "ag_armut_olgun": {
   "delik": 1
  },
+ "ag_ceviz": {
+  "delik": 1
+ },
+ "ag_ceviz_olgun": {
+  "delik": 1
+ },
  "ag_elma": {
   "delik": 1
  },
@@ -17,16 +23,32 @@
  "ag_erik_olgun": {
   "bosluk": 1
  },
+ "ag_fistik": {
+  "delik": 1
+ },
+ "ag_fistik_olgun": {
+  "delik": 1,
+  "bosluk": 1
+ },
  "ag_incir": {
   "delik": 1
  },
  "ag_incir_olgun": {
   "delik": 1
  },
+ "ag_kayisi_olgun": {
+  "delik": 1
+ },
  "ag_kiraz": {
   "delik": 1
  },
  "ag_kiraz_olgun": {
+  "delik": 1
+ },
+ "ag_limon": {
+  "delik": 1
+ },
+ "ag_limon_olgun": {
   "delik": 1
  },
  "ag_nar": {
