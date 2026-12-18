@@ -3,7 +3,7 @@ import json, random, pathlib
 random.seed(250)
 objs, occ, fences = [], set(), []
 nid = [1]
-SZ = {'ev': (3, 3), 'ambar': (2, 2), 'pano': (2, 1), 'firin': (2, 2), 'mandira': (2, 2), 'dokuma': (2, 2), 'havuz': (2, 2), 'cardak': (2, 2), 'cik_selale': (2, 2)}
+SZ = {'ev': (3, 3), 'ambar': (2, 2), 'pano': (2, 1), 'firin': (2, 2), 'mandira': (2, 2), 'dokuma': (2, 2), 'havuz': (2, 2), 'cardak': (2, 2), 'cik_selale': (2, 2), 'recel': (2, 2), 'sikma': (2, 2), 'salca': (2, 2), 'balon': (2, 2), 'saat_kulesi': (2, 2)}
 def add(t, x, y, **ex):
     w, h = SZ.get(t, (1, 1))
     if 'mini' not in ex:
@@ -48,7 +48,7 @@ add('korkuluk', 12, 21); add('korkuluk', 3, 26); add('el_arabasi', 12, 25); add(
 TREES = ['ag_elma', 'ag_armut', 'ag_kiraz', 'ag_seftali', 'ag_erik', 'ag_portakal', 'ag_nar', 'ag_zeytin']
 for i, t in enumerate(TREES):
     for j in range(4): add(t, 25 + i, 6 + j, g=1.05)
-pen(25, 6, 32, 9, 'b:25:8')
+pen(25, 4, 32, 9, 'b:25:8')
 add('ruzgar_gulu', 24, 6); add('kus_evi', 24, 10)
 # Bahçe: önde göl, çardak, çeşme, banklar
 add('havuz', 20, 22); add('cardak', 24, 21); add('cesme', 18, 20)
@@ -65,11 +65,38 @@ for x in range(16, 23):
         if (x + y) % 2 == 0 and (x, y) != (19, 28): add('cicek', x, y)
 add('kus_banyosu', 19, 28); add('fener', 16, 25); add('fener', 21, 25); add('fener', 16, 30); add('fener', 22, 30)
 add('havuz', 27, 27); add('bank', 26, 26); add('bank', 29, 28); add('kus_evi', 27, 26)
-add('ruzgar_gulu', 13, 29); add('balya_sari', 13, 30); add('balya_kirmizi', 14, 30); add('korkuluk', 8, 30)
+add('ruzgar_gulu', 13, 29); add('balya_sari', 13, 30); add('balya_kirmizi', 14, 30); add('korkuluk', 12, 31)
 for p in [(29, 13), (30, 14), (31, 13), (32, 15), (30, 18), (31, 20), (32, 17), (29, 21), (28, 31), (30, 30), (31, 32), (25, 31), (15, 32), (24, 30)]:
     add('wtree', *p)
 for p in [(29, 16), (31, 22), (27, 30), (17, 32), (23, 31), (29, 24)]:
     add('cali', *p)
+# --- 21-40. seviye eklentileri ---
+add('recel', 24, 11); add('sikma', 27, 11); add('salca', 30, 11); add('tas_firin', 14, 13)
+for i, t in enumerate(['ag_incir', 'ag_limon', 'ag_ceviz', 'ag_fistik']):
+    for dx in range(2):
+        for j in range(2): add(t, 25 + 2 * i + dx, 4 + j, g=1.05)
+for r, c in enumerate(['kabak', 'pamuk', 'biber', 'karpuz', 'patates', 'cay']):
+    for i in range(8): add('field', 4 + i, 29 + r, crop=c, g=1.02 if i != 5 else 0.5)
+add('traktor', 12, 27)
+for p in [(23, 27), (23, 29), (24, 28)]: add('kovan', *p, g=1.05)
+for i in range(3):
+    for s_ in range(2): add('keci', 9 + i, 16, s=s_, g=1.05 if s_ == 0 else 0.5, mini=1)
+    occ.add((9 + i, 16))
+add('bal_kabagi', 9, 17); add('kopek_kulubesi', 10, 17); add('bal_kabagi', 11, 17)
+pen(9, 16, 11, 17, 'a:10:18')
+for i in range(3):
+    for s_ in range(2):
+        for j in range(2): add('alpaka', 5 + i, 15 + j, s=s_, g=1.05 if s_ == 0 else 0.6, mini=1)
+for i in range(3):
+    for j in range(2): occ.add((5 + i, 15 + j))
+pen(5, 15, 7, 16, 'a:6:17')
+for x, y in [(30, 26), (31, 26), (30, 27), (31, 27)]:
+    for s_ in range(4): add('ordek', x, y, s=s_, g=1.05 if (x + s_) % 2 else 0.4, mini=1)
+    occ.add((x, y))
+add('salincak', 13, 22); add('kamp_atesi', 28, 22); add('gul_kemeri', 19, 25); add('bisiklet', 14, 20)
+add('guvercinlik', 23, 18); add('tabela', 14, 18); add('su_pompasi', 24, 16); add('balon', 12, 15)
+add('hamak', 27, 23); add('tas_kopru', 26, 29); add('gunes_saati', 19, 21); add('cicek_kulesi', 17, 23)
+add('mini_sera', 13, 19); add('su_carki', 22, 23); add('kopek_kulubesi', 19, 17); add('saat_kulesi', 27, 13)
 # Kenarlarda yabani ağaç, çalı, kaya
 n = 0
 while n < 70:
