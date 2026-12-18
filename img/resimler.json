@@ -173,6 +173,10 @@
   "bosluk": 1,
   "k": 0.9
  },
+ "cicek_kulesi": {
+  "delik": 1,
+  "k": 0.55
+ },
  "cik_selale": {},
  "cilek_2": {
   "delik": 1
@@ -230,9 +234,17 @@
   "k": 0.7,
   "oz": 1
  },
+ "gunes_saati": {
+  "delik": 1,
+  "k": 0.5
+ },
  "guvercinlik": {
   "k": 0.55,
   "oz": 1
+ },
+ "hamak": {
+  "delik": 1,
+  "k": 0.6
  },
  "havuc_2": {
   "delik": 1
@@ -245,6 +257,7 @@
  "ikon_ahududu": {
   "delik": 1
  },
+ "ikon_alpakayunu": {},
  "ikon_armut": {
   "delik": 1
  },
@@ -258,6 +271,7 @@
  "ikon_biber": {
   "oz": 1
  },
+ "ikon_bibersalcasi": {},
  "ikon_bogurtlen": {
   "delik": 1
  },
@@ -271,6 +285,9 @@
   "delik": 1
  },
  "ikon_bv": {},
+ "ikon_cay": {},
+ "ikon_ceviz": {},
+ "ikon_cevizlikek": {},
  "ikon_cikolatalisut": {},
  "ikon_cilek": {},
  "ikon_cileklisut": {},
@@ -279,6 +296,7 @@
  "ikon_domates": {
   "delik": 1
  },
+ "ikon_domatessalcasi": {},
  "ikon_ekmek": {
   "delik": 1
  },
@@ -289,9 +307,11 @@
  "ikon_erik": {
   "bosluk": 1
  },
+ "ikon_fistik": {},
  "ikon_havuc": {
   "delik": 1
  },
+ "ikon_hirka": {},
  "ikon_incir": {
   "bosluk": 1
  },
@@ -299,6 +319,9 @@
   "delik": 1
  },
  "ikon_kabak": {},
+ "ikon_karpuz": {},
+ "ikon_kayisi": {},
+ "ikon_kayisireceli": {},
  "ikon_kazak": {
   "delik": 1
  },
@@ -314,6 +337,8 @@
  "ikon_koyunyemi": {
   "delik": 1
  },
+ "ikon_limon": {},
+ "ikon_limonata": {},
  "ikon_misir": {
   "delik": 1
  },
@@ -324,7 +349,9 @@
   "delik": 1
  },
  "ikon_narsuyu": {},
+ "ikon_ordekyumurtasi": {},
  "ikon_pamuk": {},
+ "ikon_patates": {},
  "ikon_peynir": {
   "delik": 1
  },
@@ -391,6 +418,10 @@
  "kervan": {
   "delik": 1
  },
+ "kopek_kulubesi": {
+  "delik": 1,
+  "k": 0.6
+ },
  "korkuluk": {
   "k": 0.55
  },
@@ -428,6 +459,10 @@
  },
  "mandira.modern": {
   "aci": 1
+ },
+ "mini_sera": {
+  "delik": 1,
+  "k": 0.6
  },
  "misir_2": {
   "delik": 1
@@ -467,6 +502,10 @@
  "ruzgar_gulu": {
   "k": 0.7
  },
+ "saat_kulesi": {
+  "delik": 1,
+  "k": 0.95
+ },
  "salca": {
   "delik": 1
  },
@@ -489,6 +528,10 @@
  "soya_3": {
   "delik": 1
  },
+ "su_carki": {
+  "delik": 1,
+  "k": 0.6
+ },
  "su_pompasi": {
   "k": 0.55,
   "oz": 1
@@ -497,8 +540,20 @@
   "k": 0.55,
   "oz": 1
  },
+ "tas_firin": {
+  "delik": 1,
+  "k": 0.6
+ },
+ "tas_kopru": {
+  "delik": 1,
+  "k": 0.6
+ },
  "tavuk": {},
  "tohum": {},
+ "traktor": {
+  "delik": 1,
+  "k": 0.6
+ },
  "wtree": {
   "k": 0.8
  },

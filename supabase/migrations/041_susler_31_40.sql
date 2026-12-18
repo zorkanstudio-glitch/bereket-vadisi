@@ -1,0 +1,7 @@
+-- 041: 31-40. seviye süsleri.
+update public.game_config set data = data
+  || jsonb_build_object('buildings', data->'buildings' || '{"hamak": {"n": "Hamak", "cat": "dec", "w": 1, "h": 1, "H": 30, "c": 850, "lv": 31, "xp": 12}, "tas_kopru": {"n": "Taş köprü", "cat": "dec", "w": 1, "h": 1, "H": 30, "c": 900, "lv": 32, "xp": 12}, "traktor": {"n": "Eski traktör", "cat": "dec", "w": 1, "h": 1, "H": 34, "c": 1000, "lv": 33, "xp": 13}, "gunes_saati": {"n": "Güneş saati", "cat": "dec", "w": 1, "h": 1, "H": 34, "c": 1050, "lv": 34, "xp": 13}, "cicek_kulesi": {"n": "Çiçek kulesi", "cat": "dec", "w": 1, "h": 1, "H": 40, "c": 1100, "lv": 35, "xp": 14}, "tas_firin": {"n": "Taş fırın", "cat": "dec", "w": 1, "h": 1, "H": 34, "c": 1200, "lv": 36, "xp": 14}, "mini_sera": {"n": "Mini sera", "cat": "dec", "w": 1, "h": 1, "H": 40, "c": 1300, "lv": 37, "xp": 15}, "su_carki": {"n": "Su çarkı", "cat": "dec", "w": 1, "h": 1, "H": 40, "c": 1400, "lv": 38, "xp": 15}, "kopek_kulubesi": {"n": "Köpek kulübesi", "cat": "dec", "w": 1, "h": 1, "H": 40, "c": 1500, "lv": 39, "xp": 16}, "saat_kulesi": {"n": "Saat kulesi", "cat": "dec", "w": 2, "h": 2, "H": 140, "c": 6000, "lv": 40, "xp": 60}}'::jsonb)
+  || jsonb_build_object('order', data->'order' || jsonb_build_object('buildings', (data->'order'->'buildings') || '["hamak", "tas_kopru", "traktor", "gunes_saati", "cicek_kulesi", "tas_firin", "mini_sera", "su_carki", "kopek_kulubesi", "saat_kulesi"]'::jsonb))
+  || jsonb_build_object('version', coalesce((data->>'version')::int,0) + 1),
+  updated_at = now()
+where id = 1;
