@@ -984,7 +984,7 @@ function coopHTML(){let h='<h1>CO-OP</h1>';
  else h+='<p class="sub">Bir görev bitmeden yenisine başlayamazsın.</p>';
  return h}
 function cpHarv(crop,n,c){if(!CP||!CP.active)return;const k=CP.mine.find(x=>x.id===CP.active);if(!k||k.done||!k.q.i[crop])return;const me=k.m.find(m=>m.u===cpMe());if(!me)return;
- const need=k.q.i[crop]-cpTot(k,crop);if(need<=0)return;const add=Math.min(n,need);me.prog=Object.assign({},me.prog);me.prog[crop]=(+me.prog[crop]||0)+add;floatTxt(c[0],c[1]-56,'🤝 Co-op +'+add,'#ffe27a')}
+ const need=k.q.i[crop]-cpTot(k,crop);if(need<=0)return;const add=Math.min(n,need);me.prog=Object.assign({},me.prog);me.prog[crop]=(+me.prog[crop]||0)+add;stat('coop_hasat',add);floatTxt(c[0],c[1]-56,'🤝 Co-op +'+add,'#ffe27a')}
 let cpN=0;setInterval(()=>{cpN++;if(tab==='coop'){if(document.activeElement&&document.activeElement.id==='cpkod')return;cpLoad()}else if(cpN%10===0)cpLoad()},30000);setTimeout(cpLoad,5000);
 function friendsHTML(){let h='';if(!Social.ready())h+='<p>Arkadaşlık için çevrimiçi bağlantı gerekiyor. Oyunu Claude üzerinden açtığında arkadaş ekleyebilirsin.</p>';else{const me=Social.me();S.friends=S.friends||[];
   h+=`<p class="sub">Arkadaşının ekinleri çürüdüyse çiftliğini ziyaret edip canlandırabilirsin. Canlandırdığın her ekin için +${E.reviveCoins} altın, +${E.reviveXp} XP. Üretim yapmadan yalnızca canlandırma yapan oyuncunun ${AB.noRewardDay}. günde ödülü kesilir, ${AB.banDay}. günde canlandırması kapanır.</p>${abuseHTML()}
@@ -1287,7 +1287,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='cpjoin'||a==='cpcode'){const kod=a==='cpcode'?($('#cpkod').value||'').trim():null;if(a==='cpcode'&&kod.length<6)return toast('6 haneli kodu gir');
   return busy(t,async()=>{try{await Social.coopJoin(a==='cpjoin'?+k:null,kod);toast('Co-op\'a katıldın!');await cpLoad()}catch(e){toast(e.message||'Katılamadın');cpLoad()}})}
  if(a==='cpleave'){const c=CP&&CP.mine.find(x=>x.id==k);const own=c&&c.owner===cpMe();return ask(own?'Co-op kapatılsın mı?':'Co-op\'tan ayrıl?',own?'Görev silinir. Başkaları katıldıysa kurucu ayrılamaz.':'Katkın görevden silinir.',()=>{Social.coopLeave(+k).then(()=>{toast(own?'Co-op kapatıldı':'Ayrıldın');cpLoad()},e=>toast(e.message||'Olmadı'))},own?'Kapat':'Ayrıl')}
- if(a==='cpclaim'){const c=CP&&CP.mine.find(x=>x.id==k);if(!c||!c.res)return;const r=c.res;act(()=>{if(r.c)money(r.c,'Co-op ödülü','coin');if(r.xp)addXP(r.xp);if(r.bv)S.bv=(S.bv||0)+r.bv});srv({op:'coopclaim',id:+k});save();hud();
+ if(a==='cpclaim'){const c=CP&&CP.mine.find(x=>x.id==k);if(!c||!c.res)return;const r=c.res;act(()=>{if(r.c)money(r.c,'Co-op ödülü','coin');if(r.xp)addXP(r.xp);if(r.bv)S.bv=(S.bv||0)+r.bv;if(r.tier)stat('coop',1);if(r.tier===3)stat('coop_altin',1)});srv({op:'coopclaim',id:+k});save();hud();
   if(r.tier)toast(CPT[r.tier]+' kademe! +'+r.c+' altın, +'+r.xp+' XP'+(r.bv?', +'+r.bv+' BV':''));CP.mine=CP.mine.filter(x=>x!==c);cpBadge();renderPage();setTimeout(cpLoad,2000);return}
  if(a==='newcode')return busy(t,async()=>{try{fcode=await Social.newCode();renderPage();toast('Yeni kodun: '+fcode.code+' · 5 dakika geçerli')}catch(e){toast(e.message||'Kod üretilemedi, tekrar dene')}});
  if(a==='copycode'){if(!fcode||fcode.exp<=Date.now())return toast('Kodun süresi doldu, yeni kod üret');const c=fcode.code;try{navigator.clipboard.writeText(c).then(()=>toast('Kod kopyalandı: '+c),()=>toast('Kodun: '+c))}catch(er){toast('Kodun: '+c)}return}
