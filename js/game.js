@@ -31,7 +31,7 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else if(e&&e.code==='yasakli')toast('Hesabın yönetici tarafından askıya alındı. Oyunda işlem yapamazsın.');else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={cark_kapali:'Çark 5. gününde açılır',cark_cevrildi:'Bugün çarkı çevirdin, gece 00:00\'da yenilenir',kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
+const REJ={cark_kapali:'Çark 5. seviyede açılır',cark_cevrildi:'Bugün çarkı çevirdin, gece 00:00\'da yenilenir',kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
@@ -1245,18 +1245,18 @@ function kvFill(i){const kv=S.kervan,c=kv&&kv.here&&kv.cr[i];if(!c||c.d)return;i
  if(kv.cr.every(x=>x.d)){act(()=>{money(kv.b.c,'Kervan bonusu','box');addXP(kv.b.xp)});S.kervan={here:false,until:now()+(KV().wait||14400)*1000,done:true};S.bv=(S.bv||0)+BVC().kervan;toast('Bütün sandıklar yüklendi, kervan yola çıktı! Bonus: +'+kv.b.c+' altın, +'+kv.b.xp+' XP, +'+BVC().kervan+' BV')}
  else toast('Sandık yüklendi! +'+c.c+' altın, +'+c.xp+' XP');save();hud();renderSheet()}
 function openKervan(){openSheet('kervan','Kervan')}
-/* Çark: kayıttan sonraki 5. günden itibaren günde bir kez (gece 00:00 TR'de yenilenir). Dilimler ve şanslar sunucudan (wheel_info). */
+/* Çark: 5. seviyeden itibaren günde bir kez (gece 00:00 TR'de yenilenir). Dilimler ve şanslar sunucudan (wheel_info). */
 let WH=null,whSpin=false,whRot=0;const WHC=['#ffd166','#7ed957','#ff9f68','#7cc6fe','#f7a8d8','#b9e769','#ffb4a2','#c3a6ff'];
 function whLoad(){if(!RM0||!Social.wheelInfo)return;Social.wheelInfo().then(w=>{if(!w||!w.segs)return;WH=w;WH.off=Date.now()-(+w.now||Date.now());whBtn();if(sheet==='cark'&&!whSpin)renderSheet()}).catch(()=>{})}
-const whSpun=()=>!!WH&&(WH.spun||(S.wheel&&S.wheel.d===trDay()));
-function whBtn(){const b=$('#b-cark');if(!b)return;b.hidden=!WH||!WH.open;const d=$('#ckdot');d.textContent='1';d.style.display=WH&&WH.open&&!whSpun()?'grid':'none'}
+const whOpen=()=>!!WH&&(WH.open||S.lv>=(WH.lv||5)),whSpun=()=>!!WH&&(WH.spun||(S.wheel&&S.wheel.d===trDay()));
+function whBtn(){const b=$('#b-cark');if(!b)return;b.hidden=!whOpen();const d=$('#ckdot');d.textContent='1';d.style.display=whOpen()&&!whSpun()?'grid':'none'}
 function whLab(g){return g.k==='coin'?g.n+' altın':g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'× '+(ITEMS[g.t]?ITEMS[g.t].n:g.t)+' tohumu':(B[g.t]?B[g.t].n:g.t)}
 function whShort(g){return g.k==='coin'?g.n.toLocaleString('tr-TR'):g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'×':'1×'}
 function whIc(g){return g.k==='coin'?iconURL.coin:g.k==='bv'?iconURL.bv:g.k==='seed'?iconURL[g.t]:pvURL(g.t)}
 const WHK={coin:'Altın',bv:'BV',seed:'Tohum',dec:'Süs',tree:'Ağaç',animal:'Hayvan'};
 function whLeft(){return WH?Math.max(0,Math.ceil((WH.next-(Date.now()-(WH.off||0)))/1000)):0}
 function openCark(){if(!WH){whLoad();return}const sp=whSpun();if(sp&&S.wheel&&S.wheel.i!=null&&!whSpin){const n=WH.segs.length;whRot=360-(S.wheel.i+.5)*360/n}openSheet('cark','Çark');whLoad()}
-function carkHTML(){if(!WH)return'<p class="sub">Yükleniyor…</p>';if(!WH.open)return`<p class="sub">Çark kasabaya ${WH.from}. gününde gelir. Bugün ${WH.day}. günün.</p>`;
+function carkHTML(){if(!WH)return'<p class="sub">Yükleniyor…</p>';if(!whOpen())return`<p class="sub">Çark kasabaya ${WH.lv||5}. seviyede gelir.</p>`;
  const sg=WH.segs,n=sg.length,a=360/n,tw=sg.reduce((x,g)=>x+(+g.w||0),0),sp=whSpun();
  const bg=sg.map((g,i)=>`${WHC[i%WHC.length]} ${i*a}deg ${(i+1)*a}deg`).join(',');
  let h=`<p class="sub">Her gün bir kez çevir; çark gece 00:00'da yenilenir. Süs, ağaç ve hayvanlar <b>Hediyeler › Etkinlik kutun</b>'a gelir; tohumlar ekerken altın yerine kullanılır.</p>
@@ -1471,7 +1471,7 @@ function frame(){const t=T();tickJobs();tickWQ(t);updTip();if(tab!=='ciftlik'){r
 await load();rebuild();for(const k in B)if(B[k].cat||k==='ambar')makePrev(k);
 resize();z=Math.max(.5,Math.min(1.1,Math.min(vw/1000,vh/620)));centerOn(18,17);
 addEventListener('resize',resize);hud();updBanner();setBar();
-setInterval(()=>{hud();if(sheet==='bld'||sheet==='oto')renderQueue();ordTick();codeTick();kvTick();giftTick();if(WH&&WH.open&&whSpun()){const l=whLeft();if(l<=0&&!whSpin){WH.spun=false;WH.next+=864e5;whLoad()}if(sheet==='cark')document.querySelectorAll('#shB [data-wh]').forEach(e=>e.textContent=fmt(l))}if(needStyle()&&!sheet&&!place)openYol()},1000);
+setInterval(()=>{hud();if(sheet==='bld'||sheet==='oto')renderQueue();ordTick();codeTick();kvTick();giftTick();if(whOpen()&&whSpun()){const l=whLeft();if(l<=0&&!whSpin){WH.spun=false;WH.next+=864e5;whLoad()}if(sheet==='cark')document.querySelectorAll('#shB [data-wh]').forEach(e=>e.textContent=fmt(l))}if(needStyle()&&!sheet&&!place)openYol()},1000);
 setInterval(save,5000);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 if(RM&&Account.signedIn()&&S.farm)farmRemember(S.farm);
 if(RM){if(!Account.signedIn())openLogin();else if(!S.nick){regStep=1;openReg()}else if(!S.intro){S.intro=1;save();openHelp()}}
