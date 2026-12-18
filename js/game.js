@@ -680,7 +680,7 @@ function tryPlace(x,y){
  if(bi.n>=bi.lim){toast(t==='field'?'Tarla sınırına ulaştın — seviye atla':b.cat==='tree'?'Ağaç hakkın doldu ('+bi.lim+') — her seviye 1 ağaç hakkı daha verir':'Bundan en fazla '+bi.lim+' tane');place=null;updBanner();return}
  if(S.coins<bi.c)return toast('Yeterli altın yok');if((S.bv||0)<(bi.bv||0))return toast('Yeterli BV yok');
  if(!canPlace(t,x,y))return toast(owned(x,y)?'Burası dolu':'Bu arazi henüz senin değil');
- act(()=>{if(bi.bv)S.bv-=bi.bv;else money(-bi.c,b.n+' satın alındı','box');if(b.xp)addXP(b.xp)});srv({op:'buy',t,x,y});const o={id:S.nid++,t,x,y};if(MINI(t))o.s=freeSlot(x,y,null,t);if(b.fruit)o.pt=now();if(b.R_){o.jobs=[];o.done=[]}if(t==='field')o.crop=null;if(b.fruit){o.pt=now();stat('tree',1)}S.objs.push(o);rebuild();
+ act(()=>{if(bi.bv)S.bv-=bi.bv;else money(-bi.c,b.n+' satın alındı','box');if(b.xp)addXP(b.xp)});srv({op:'buy',t,x,y});const o={id:S.nid++,t,x,y};if(MINI(t))o.s=freeSlot(x,y,null,t);if(b.fruit)o.pt=now();if(b.R_){o.jobs=[];o.done=[]}if(t==='field')o.crop=null;if(b.fruit)o.pt=now();if(b.cat==='tree')stat('tree',1);S.objs.push(o);rebuild();
  const c=iso(x+b.w/2,y+b.h/2);floatTxt(c[0],c[1]-20,bi.bv?'-'+bi.bv+' BV':'-'+bi.c,bi.bv?'#5fdc9f':'#ffc93c');
  if(t!=='field'&&b.cat!=='dec'){place=null;toast(b.n+' kuruldu!');}
  save();hud();updBanner();setBar()}
