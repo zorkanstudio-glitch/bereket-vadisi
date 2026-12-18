@@ -614,7 +614,7 @@ function harvest0(o){const st=cropStage(o);if(st!==3)return false;const Y=hY(o);
  const cr=CROPS[o.crop];give(o.crop,Y);stat('harvest',Y);const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,'+'+Y+' '+ITEMS[o.crop].n+(o.b?' ✨':''),o.b?'#ffe27a':'#fff');delete o.b;floatTxt(c[0],c[1]-38,'+'+cr.xp+' XP','#8fd6ff');o.crop=null;addXP(cr.xp);noteProd(1,true);hud();return true}
 function pickFruit(o,qt){const id=o.id,ok=act(()=>pickFruit0(o,qt));if(ok)srv({op:'pick',id});return ok}
 function pickFruit0(o,qt){if(treeStage(o)!==3)return false;const b=B[o.t],Y=b.fq||1;if(invTotal()+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}
- give(b.fruit,Y);const c=iso(o.x+.5,o.y+.5);if(!qt){floatTxt(c[0],c[1]-50,'+'+Y+' '+ITEMS[b.fruit].n,'#fff');if(b.fxp)floatTxt(c[0],c[1]-68,'+'+b.fxp+' XP','#8fd6ff')}o.pt=now();addXP(b.fxp||0);noteProd(1,true);hud();return true}
+ give(b.fruit,Y);stat('p_'+b.fruit,Y);const c=iso(o.x+.5,o.y+.5);if(!qt){floatTxt(c[0],c[1]-50,'+'+Y+' '+ITEMS[b.fruit].n,'#fff');if(b.fxp)floatTxt(c[0],c[1]-68,'+'+b.fxp+' XP','#8fd6ff')}o.pt=now();addXP(b.fxp||0);noteProd(1,true);hud();return true}
 function plantAt(o,id){const ok=act(()=>plantAt0(o,id));if(ok)srv({op:'plant',id:o.id,crop:id});return ok}
 function plantAt0(o,id){if(o.crop)return false;const cr=CROPS[id];if(cr.lv>S.lv)return false;if(S.coins<cr.c){toast('Yeterli altın yok');return false}
  money(-cr.c,ITEMS[id].n+' tohumu',id);o.crop=id;o.pt=now();const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,'-'+cr.c,'#ffc93c');hud();return true}
