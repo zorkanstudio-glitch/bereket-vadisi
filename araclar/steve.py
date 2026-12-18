@@ -71,7 +71,7 @@ for p in [(29, 13), (30, 14), (31, 13), (32, 15), (30, 18), (31, 20), (32, 17), 
 for p in [(29, 16), (31, 22), (27, 30), (17, 32), (23, 31), (29, 24)]:
     add('cali', *p)
 # --- 21-40. seviye eklentileri ---
-add('recel', 24, 11); add('sikma', 27, 11); add('salca', 30, 11); add('tas_firin', 14, 13)
+add('recel', 24, 11); add('sikma', 27, 11); add('salca', 30, 11); add('tas_firin', 22, 19)
 for i, t in enumerate(['ag_incir', 'ag_limon', 'ag_ceviz', 'ag_fistik']):
     for dx in range(2):
         for j in range(2): add(t, 25 + 2 * i + dx, 4 + j, g=1.05)
@@ -96,7 +96,7 @@ for x, y in [(30, 26), (31, 26), (30, 27), (31, 27)]:
 add('salincak', 13, 22); add('kamp_atesi', 28, 22); add('gul_kemeri', 19, 25); add('bisiklet', 14, 20)
 add('guvercinlik', 23, 18); add('tabela', 14, 18); add('su_pompasi', 24, 16); add('balon', 12, 15)
 add('hamak', 27, 23); add('tas_kopru', 26, 29); add('gunes_saati', 19, 21); add('cicek_kulesi', 17, 23)
-add('mini_sera', 13, 19); add('su_carki', 22, 23); add('kopek_kulubesi', 19, 17); add('saat_kulesi', 27, 13)
+add('mini_sera', 13, 19); add('su_carki', 22, 23); add('kopek_kulubesi', 14, 24); add('saat_kulesi', 27, 13)
 # Kenarlarda yabani ağaç, çalı, kaya
 n = 0
 while n < 70:

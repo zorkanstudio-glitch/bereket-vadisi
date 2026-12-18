@@ -28,7 +28,7 @@ KOK = Path(__file__).resolve().parent.parent
 HAM, CIKTI = KOK / 'gorsel' / 'ham', KOK / 'img'
 UZ = ('.png', '.jpg', '.jpeg', '.webp')
 # varsayılan genişlik katı: resim, nesnenin kapladığı karelerin genişliğine göre çizilir
-VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8, 'kus_evi': 0.6, 'odun': 0.6, 'bank': 0.6, 'fici': 0.55, 'posta': 0.55, 'kus_banyosu': 0.55, 'ruzgar_gulu': 0.7, 'cardak': 0.95, 'el_arabasi': 0.65, 'kovan': 0.6, 'keci': 0.85, 'balon': 0.95, 'su_pompasi': 0.55, 'tabela': 0.55, 'guvercinlik': 0.55, 'bisiklet': 0.6, 'gul_kemeri': 0.7, 'bal_kabagi': 0.55, 'kamp_atesi': 0.6, 'salincak': 0.6, 'ordek': 0.9, 'alpaka': 0.95, 'hamak': 0.6, 'tas_kopru': 0.6, 'traktor': 0.6, 'gunes_saati': 0.5, 'cicek_kulesi': 0.55, 'tas_firin': 0.6, 'mini_sera': 0.6, 'su_carki': 0.6, 'kopek_kulubesi': 0.6, 'saat_kulesi': 0.95}
+VARS_K = {'korkuluk': .55, 'kuyu': .75, 'wtree': .8, 'kaya': .7, 'cali': .7, 'cicek': .9, 'inek': .8, 'kus_evi': 0.6, 'odun': 0.6, 'bank': 0.6, 'fici': 0.55, 'posta': 0.55, 'kus_banyosu': 0.55, 'ruzgar_gulu': 0.7, 'cardak': 0.95, 'el_arabasi': 0.65, 'kovan': 0.7, 'keci': 0.85, 'balon': 0.95, 'su_pompasi': 0.7, 'tabela': 0.7, 'guvercinlik': 0.75, 'bisiklet': 0.75, 'gul_kemeri': 0.85, 'bal_kabagi': 0.65, 'kamp_atesi': 0.75, 'salincak': 0.8, 'ordek': 0.9, 'alpaka': 0.95, 'hamak': 0.85, 'tas_kopru': 0.85, 'traktor': 0.85, 'gunes_saati': 0.7, 'cicek_kulesi': 0.75, 'tas_firin': 0.85, 'mini_sera': 0.85, 'su_carki': 0.85, 'kopek_kulubesi': 0.8, 'saat_kulesi': 0.95}
 
 
 def arka_sil(im, delik=False):

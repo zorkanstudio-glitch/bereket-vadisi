@@ -124,7 +124,7 @@
   "delik": 1
  },
  "bal_kabagi": {
-  "k": 0.55
+  "k": 0.65
  },
  "balon": {
   "delik": 1,
@@ -141,7 +141,7 @@
  },
  "bisiklet": {
   "delik": 1,
-  "k": 0.6,
+  "k": 0.75,
   "oz": 1
  },
  "bogurtlen_2": {
@@ -175,7 +175,7 @@
  },
  "cicek_kulesi": {
   "delik": 1,
-  "k": 0.55
+  "k": 0.75
  },
  "cik_selale": {},
  "cilek_2": {
@@ -231,20 +231,20 @@
   "aci": 1
  },
  "gul_kemeri": {
-  "k": 0.7,
+  "k": 0.85,
   "oz": 1
  },
  "gunes_saati": {
   "delik": 1,
-  "k": 0.5
+  "k": 0.7
  },
  "guvercinlik": {
-  "k": 0.55,
+  "k": 0.75,
   "oz": 1
  },
  "hamak": {
   "delik": 1,
-  "k": 0.6
+  "k": 0.85
  },
  "havuc_2": {
   "delik": 1
@@ -401,7 +401,7 @@
   "delik": 1
  },
  "kamp_atesi": {
-  "k": 0.6
+  "k": 0.75
  },
  "karpuz_2": {
   "delik": 1
@@ -420,13 +420,13 @@
  },
  "kopek_kulubesi": {
   "delik": 1,
-  "k": 0.6
+  "k": 0.8
  },
  "korkuluk": {
   "k": 0.55
  },
  "kovan": {
-  "k": 0.6,
+  "k": 0.7,
   "tek": 1
  },
  "koyun": {},
@@ -462,7 +462,7 @@
  },
  "mini_sera": {
   "delik": 1,
-  "k": 0.6
+  "k": 0.85
  },
  "misir_2": {
   "delik": 1
@@ -516,7 +516,7 @@
   "delik": 1
  },
  "salincak": {
-  "k": 0.6,
+  "k": 0.8,
   "oz": 1
  },
  "sikma": {},
@@ -530,29 +530,29 @@
  },
  "su_carki": {
   "delik": 1,
-  "k": 0.6
+  "k": 0.85
  },
  "su_pompasi": {
-  "k": 0.55,
+  "k": 0.7,
   "oz": 1
  },
  "tabela": {
-  "k": 0.55,
+  "k": 0.7,
   "oz": 1
  },
  "tas_firin": {
   "delik": 1,
-  "k": 0.6
+  "k": 0.85
  },
  "tas_kopru": {
   "delik": 1,
-  "k": 0.6
+  "k": 0.85
  },
  "tavuk": {},
  "tohum": {},
  "traktor": {
   "delik": 1,
-  "k": 0.6
+  "k": 0.85
  },
  "wtree": {
   "k": 0.8
