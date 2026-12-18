@@ -295,3 +295,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cpres{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff;border:2px solid var(--c)}.cpres b{color:var(--c);font-size:18px}.cpres small{flex:1 1 60%}
 
 .visiting .hud .pill.rate{display:flex}
+/* Çark */
+.whw{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:8px auto 4px}
+.whl{position:absolute;inset:0;border-radius:50%;border:6px solid #8a5a2b;box-shadow:0 4px 0 #5e3b1a,0 8px 18px rgba(0,0,0,.25);overflow:hidden}
+.whs{position:absolute;left:50%;top:0;width:64px;margin-left:-32px;height:50%;transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;padding-top:8%}
+.whs img{width:52%;max-width:34px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.whs b{font-size:11px;color:#3b2412;margin-top:2px;white-space:nowrap}
+.whp{position:absolute;left:50%;top:-10px;margin-left:-13px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #d9443b;z-index:2;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+.whc{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff6e0;border:4px solid #8a5a2b;display:grid;place-items:center;z-index:2}
+.whc img{width:26px;height:26px}
+.whb{text-align:center;margin:10px 0}.whb .btn{font-size:17px;padding:10px 26px}
+.whn{text-align:center;font-weight:700;margin:10px 0}
+.whsw{width:12px;height:12px;border-radius:3px;flex:none;margin-right:2px;border:1px solid rgba(0,0,0,.15)}
+.whpc{margin-left:auto;font-size:15px}
+.price.fsd{background:#e3f7d5;color:#2d6a1e}

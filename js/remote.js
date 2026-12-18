@@ -229,6 +229,7 @@
       mktRows() { return api('market_listings?select=id,seller,item,q,price,t,exp,status,buyer,paid,seen&or=(status.eq.open,seller.eq.' + uid + ',buyer.eq.' + uid + ')&order=t.desc&limit=300').then(r => (r || []).map(x => Object.assign(x, { t: Date.parse(x.t), exp: Date.parse(x.exp) }))); },
       act(ops) { return api('rpc/act', { method: 'POST', body: { ops } }); },
       /* CO-OP: liste/pano, kur, katıl (id ya da kodla), ayrıl. Ödül act > coopclaim */
+      wheelInfo() { return wrap(api('rpc/wheel_info', { method: 'POST', body: {} })); },
       coopList() { return wrap(api('rpc/coop_list', { method: 'POST', body: {} })); },
       coopCreate(idx, acc) { return wrap(api('rpc/coop_create', { method: 'POST', body: { idx, acc } })); },
       coopJoin(id, kod) { return wrap(api('rpc/coop_join', { method: 'POST', body: { cid: id || null, kod: kod || null } })); },

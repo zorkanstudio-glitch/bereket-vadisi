@@ -31,7 +31,7 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else if(e&&e.code==='yasakli')toast('Hesabın yönetici tarafından askıya alındı. Oyunda işlem yapamazsın.');else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
+const REJ={cark_kapali:'Çark 5. gününde açılır',cark_cevrildi:'Bugün çarkı çevirdin, gece 00:00\'da yenilenir',kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
@@ -40,7 +40,7 @@ function srvSync(r,t0){if(!r)return;const t1=Date.now();SKEW=r.t-(t0+t1)/2;lastR
  if(mr)toast(REJ[mr.why]||'Pazar işlemi yapılamadı');
  else if(r.rej&&r.rej.length){console.warn('Sunucu bazı işlemleri kabul etmedi',r.rej);if(r.rej.some(x=>/ambar|altin|olmadi|curudu|seviye|yok|yer|sinir/.test(x.why)))toast('Bazı işlemler sunucuda geçersiz sayıldı; çiftliğin sunucudaki hâline döndü')}
  if(SQ.length||visit)return;
- S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('kervan' in r)S.kervan=r.kervan||null;if('bv' in r)S.bv=+r.bv||0;if('ads' in r)S.ads=r.ads||null;if('box' in r)S.box=r.box||{};if('ev' in r)S.ev=r.ev||{};if('daily' in r){S.daily=r.daily||null;gSynced=true}if(r.stats)S.stats=r.stats;if(r.ach)S.ach=r.ach;if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
+ S.coins=+r.coins;S.xp=+r.xp;S.lv=+r.lv;S.inv=r.inv||{};if('kervan' in r)S.kervan=r.kervan||null;if('wheel' in r)S.wheel=r.wheel||{};if('seeds' in r)S.seeds=r.seeds||{};if('bv' in r)S.bv=+r.bv||0;if('ads' in r)S.ads=r.ads||null;if('box' in r)S.box=r.box||{};if('ev' in r)S.ev=r.ev||{};if('daily' in r){S.daily=r.daily||null;gSynced=true}if(r.stats)S.stats=r.stats;if(r.ach)S.ach=r.ach;if('style' in r){const ns=r.style||null;if(ns!==(S.style||null)){S.style=ns;if(typeof stylePrevs==='function')stylePrevs()}}
  if(r.objs){/* yerleşimin tek sahibi veritabanı: nesneler, çitler, arazi ve ambar sunucudan */
   S.objs=r.objs;S.fences=r.fences||[];S.size=+r.size||S.size;S.cap=+r.cap||S.cap;S.ups=+r.ups||0;if(r.nid)S.nid=+r.nid;
   const byId=id=>S.objs.find(o=>o.id===id);if(place&&place.obj)place.obj=byId(place.obj.id)||(place=null,null);if(curB)curB=byId(curB.id)||curB;if(typeof rebuild==='function')rebuild()}
@@ -616,8 +616,8 @@ function pickFruit(o,qt){const id=o.id,ok=act(()=>pickFruit0(o,qt));if(ok)srv({o
 function pickFruit0(o,qt){if(treeStage(o)!==3)return false;const b=B[o.t],Y=b.fq||1;if(invTotal()+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}
  give(b.fruit,Y);stat('p_'+b.fruit,Y);const c=iso(o.x+.5,o.y+.5);if(!qt){floatTxt(c[0],c[1]-50,'+'+Y+' '+ITEMS[b.fruit].n,'#fff');if(b.fxp)floatTxt(c[0],c[1]-68,'+'+b.fxp+' XP','#8fd6ff')}o.pt=now();addXP(b.fxp||0);noteProd(1,true);hud();return true}
 function plantAt(o,id){const ok=act(()=>plantAt0(o,id));if(ok)srv({op:'plant',id:o.id,crop:id});return ok}
-function plantAt0(o,id){if(o.crop)return false;const cr=CROPS[id];if(cr.lv>S.lv)return false;if(S.coins<cr.c){toast('Yeterli altın yok');return false}
- money(-cr.c,ITEMS[id].n+' tohumu',id);o.crop=id;o.pt=now();const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,'-'+cr.c,'#ffc93c');hud();return true}
+function plantAt0(o,id){if(o.crop)return false;const cr=CROPS[id];if(cr.lv>S.lv)return false;const fs=(S.seeds||{})[id]>0;if(!fs&&S.coins<cr.c){toast('Yeterli altın yok');return false}
+ if(fs)S.seeds[id]--;else money(-cr.c,ITEMS[id].n+' tohumu',id);o.crop=id;o.pt=now();const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,fs?'🎁 tohum':'-'+cr.c,fs?'#7ed957':'#ffc93c');hud();return true}
 /* Sipariş panosu: 9 yer. Teslim edilen ya da değiştirilen siparişin yeri, ödülü kadar bekler (game_config > economy). */
 const OSLOT=()=>E.orderSlots||9,orderWait=od=>1000*((od.c||0)*(E.orderWaitCoin??2)+(od.xp||0)*(E.orderWaitXp??30));
 function fillOrders(){S.orders=S.orders||[];while(S.orders.length<OSLOT())S.orders.push(newOrder())}
@@ -721,7 +721,8 @@ function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='no
 const WQ=[],WQ_MS=1000,WQ_GMS=4000,wqO=q=>S.objs.find(x=>x.id===q.id),wqIds=q=>q.g||[q.id];
 function enq(o,k,sd){if(visit||WQ.some(q=>wqIds(q).includes(o.id)))return false;
  let grp=null;if(k==='f'&&MINI(o.t)){grp=[o,...minisAt(o.x,o.y,o)].filter(m=>TREE(m)&&treeStage(m)===3&&!WQ.some(q=>wqIds(q).includes(m.id)));if(!grp.length)return false}
- if(k==='p'){const cr=CROPS[sd];if(!cr||cr.lv>S.lv)return false;const res=WQ.reduce((a,q)=>a+(q.k==='p'?CROPS[q.sd].c:0),0);if(S.coins-res<cr.c){toast('Yeterli altın yok');return false}}
+ if(k==='p'){const cr=CROPS[sd];if(!cr||cr.lv>S.lv)return false;const sq={};WQ.forEach(q=>{if(q.k==='p')sq[q.sd]=(sq[q.sd]||0)+1});const fr=c=>(S.seeds||{})[c]||0;
+  if(fr(sd)-(sq[sd]||0)<=0){const res=Object.keys(sq).reduce((a,c)=>a+Math.max(0,sq[c]-fr(c))*CROPS[c].c,0);if(S.coins-res<cr.c){toast('Yeterli altın yok');return false}}}
  else{const Y=k==='h'?hY(o):grp?grp.reduce((a,m)=>a+(B[m.t].fq||1),0):(B[o.t].fq||1),res=WQ.reduce((a,q)=>a+(q.k==='h'?hY(wqO(q)):q.k==='f'?q.fq:0),0);if(invTotal()+res+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}}
  const q={id:o.id,k,sd,fq:B[o.t].fq||1,st:WQ.length?0:T()};if(grp){q.g=grp.map(m=>m.id);q.fq=grp.reduce((a,m)=>a+(B[m.t].fq||1),0);q.ms=WQ_GMS}WQ.push(q);return true}
 function tickWQ(t){if(visit||!WQ.length)return;const q=WQ[0],o=wqO(q);if(!o){WQ.shift();if(WQ.length)WQ[0].st=t;return}
@@ -784,14 +785,15 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('sh
 function hud(){$('#lvn').textContent=S.lv;$('#xpi').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#xpt').textContent=S.xp+'/'+need(S.lv)+' XP';
  $('#coins').textContent=S.coins.toLocaleString('tr-TR');$('#bvs').textContent=(S.bv||0).toLocaleString('tr-TR');const it=invTotal();$('#stor').textContent=it+'/'+S.cap;$('#stor').style.color=it>=S.cap?'#d9443b':'';
  const r=S.orders.filter(canDeliver).length,d=$('#orddot');d.textContent=r;d.style.display=r?'grid':'none';
- const kb=$('#b-kervan');if(kb){kb.hidden=!KV()||S.lv<KV().lv;const n=kvReady(),kd=$('#kvdot');kd.textContent=n;kd.style.display=n?'grid':'none'}}
+ const kb=$('#b-kervan');if(kb){kb.hidden=!KV()||S.lv<KV().lv;const n=kvReady(),kd=$('#kvdot');kd.textContent=n;kd.style.display=n?'grid':'none'}whBtn()}
+const fsd=k=>(S.seeds||{})[k]||0;
 function curSeed(){const k=S.lastSeed;return k&&CROPS[k]&&CROPS[k].lv<=S.lv?k:'bugday'}
 function setBar(){const pm=place&&(place.kind==='move'||place.kind==='fencemove');$('#b-hand').classList.toggle('on',!seed&&mode==='normal'&&!pm);$('#b-move').classList.toggle('on',mode==='move'||pm);$('#b-del').classList.toggle('on',mode==='del');$('#b-rot').classList.toggle('on',mode==='rot');$('#b-seed').classList.toggle('on',!!seed);
  const k=seed||curSeed();$('#seedimg').src=iconURL[k]}
 $('#coinimg').src=iconURL.coin;$('#bvimg').src=iconURL.bv;$('#stimg').src=iconURL.box;
 $('#bnrep').onclick=()=>{if(!visit)return;repT={kind:'ciftlik_adi',target:visit.uid,name:(fcache[visit.uid]&&fcache[visit.uid].name)||visit.name};openSheet('sikayet','Şikâyet et')};
 $('#bnx').onclick=()=>{if(visit)return endVisit();place=null;seed=null;mode='normal';updBanner();setBar();save()};
-$('#lvpill').onclick=()=>{if(!visit)openSheet('syolu','Seviye yolu')};$('#lvpill').style.cursor='pointer';$('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$('#b-ord').onclick=()=>openOrders();$('#b-pazar').onclick=()=>openPazar();$('#b-kervan').onclick=()=>openKervan();$('#stpill').onclick=()=>openStore();$('#helpb').onclick=()=>openHelp();
+$('#lvpill').onclick=()=>{if(!visit)openSheet('syolu','Seviye yolu')};$('#lvpill').style.cursor='pointer';$('#b-market').onclick=()=>openMarket();$('#b-ambar').onclick=()=>openStore();$('#b-ord').onclick=()=>openOrders();$('#b-pazar').onclick=()=>openPazar();$('#b-kervan').onclick=()=>openKervan();$('#b-cark').onclick=()=>{if(!visit)openCark()};$('#stpill').onclick=()=>openStore();$('#helpb').onclick=()=>openHelp();
 $('#b-hand').onclick=()=>{place=null;seed=null;mode='normal';updBanner();setBar()};
 $('#b-move').onclick=()=>{place=null;seed=null;mode='move';updBanner();setBar()};
 $('#b-del').onclick=()=>{place=null;seed=null;mode='del';updBanner();setBar()};
@@ -826,13 +828,14 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
  else if(sheet==='pazar')h+=pazarHTML();
  else if(sheet==='orders'){h+=`<p class="sub">Siparişleri teslim et, altın ve XP kazan. Beğenmediğini değiştir. Teslim ettiğin ya da değiştirdiğin siparişin yerine, ödülü kadar süre sonra yenisi gelir.</p><div class="orders">${S.orders.map((od,k)=>{if(!od||!od.i)return`<div class="ord wait"><div class="wt">Yeni sipariş geliyor</div><div class="cd" data-w="${od&&od.w||0}">${fmt(((od&&od.w||0)-now())/1000)}</div></div>`;const ok=canDeliver(od);return`<div class="ord ${ok?'ok':''}"><div class="its">${Object.keys(od.i).map(i=>`<span class="req ${have(i)<od.i[i]?'no':''}" title="${ITEMS[i].n}">${img(i)}${have(i)}/${od.i[i]}</span>`).join('')}</div><div class="rw"><span class="price">${img('coin')}${od.c}</span><span class="price">${img('xp')}${od.xp}</span></div><div class="act"><button class="btn" data-a="deliver" data-k="${k}" ${ok?'':'disabled'}>Teslim et</button><button class="btn g" data-a="trash" data-k="${k}" aria-label="Siparişi değiştir">Değiştir</button></div></div>`}).join('')}</div>`}
  else if(sheet==='kervan'){h+=kervanHTML()}
+ else if(sheet==='cark'){h+=carkHTML()}
  else if(sheet==='gifts'){h+=giftsHTML()}
  else if(sheet==='ach'){h+=achHTML()}
  else if(sheet==='oto'){h+=otoHTML();otoSig=otoSign()}
  else if(sheet==='bld'){const o=curB,b=B[o.t];h+=`<p class="sub">${b.d}. En fazla 3 iş sıraya alınır.</p><div class="q" id="qq"></div>`;
   h+=b.R_.map((r,i)=>{const lock=r.lv>S.lv,ok=!lock&&Object.keys(r.i).every(k=>have(k)>=r.i[k]);return`<div class="row" style="${lock?'opacity:.55':''}">${img(r.o,'ic')}<div class="nm">${ITEMS[r.o].n}${r.q>1?' ×'+r.q:''}<small>${lock?'Seviye '+r.lv:fmt(r.t)+' · +'+r.xp+' XP'}</small></div><div>${Object.keys(r.i).map(k=>`<span class="req ${have(k)<r.i[k]?'no':''}" title="${ITEMS[k].n}">${img(k)}${have(k)}/${r.i[k]}</span>`).join('')}</div><button class="btn" data-a="make" data-k="${i}" ${ok?'':'disabled'}>Üret</button></div>`}).join('');
   el.innerHTML=h;renderQueue();return}
- else if(sheet==='seeds'){h+=`<p class="sub">Bir tohum seç. Ekim modunda boş tarlalara dokunarak ya da parmağını sürükleyerek ekersin; alt bardaki tohum düğmesine tekrar basınca tohum değişir.</p><div class="grid">${Object.keys(CROPS).map(k=>{const c=CROPS[k],lock=c.lv>S.lv;return`<div class="card ${lock?'lock':''}">${img(k,'pv')}<h3>${ITEMS[k].n}</h3><small>${lock?'Seviye '+c.lv:fmt(c.t)+' · '+E.harvestYield+' adet · +'+c.xp+' XP'}</small><span class="price">${img('coin')}${c.c}</span><button class="btn" data-a="seed" data-k="${k}" ${lock||S.coins<c.c?'disabled':''}>Ek</button></div>`}).join('')}</div>`}
+ else if(sheet==='seeds'){h+=`<p class="sub">Bir tohum seç. Ekim modunda boş tarlalara dokunarak ya da parmağını sürükleyerek ekersin; alt bardaki tohum düğmesine tekrar basınca tohum değişir.</p><div class="grid">${Object.keys(CROPS).map(k=>{const c=CROPS[k],lock=c.lv>S.lv;return`<div class="card ${lock?'lock':''}">${img(k,'pv')}<h3>${ITEMS[k].n}</h3><small>${lock?'Seviye '+c.lv:fmt(c.t)+' · '+E.harvestYield+' adet · +'+c.xp+' XP'}</small>${fsd(k)?`<span class="price fsd">🎁 ×${fsd(k)} bedava</span>`:`<span class="price">${img('coin')}${c.c}</span>`}<button class="btn" data-a="seed" data-k="${k}" ${lock||(S.coins<c.c&&!fsd(k))?'disabled':''}>Ek</button></div>`}).join('')}</div>`}
  else if(sheet==='kayit'){
   if(regStep===1){const d=regData||{};const cur=d.nick||S.nick||{a:NICK_A[Math.random()*NICK_A.length|0],b:NICK_B[Math.random()*NICK_B.length|0]};
    h+=`<div class="warn"><b>Gerçek adını ve soyadını yazma.</b> Bu oyun seni tanımlayan hiçbir bilgi istemez: gerçek ad, telefon, e-posta, adres, kimlik numarası ya da doğum tarihi sorulmaz ve saklanmaz.</div>
@@ -985,7 +988,7 @@ function coopHTML(){let h='<h1>CO-OP</h1>';
  return h}
 function cpHarv(crop,n,c){if(!CP||!CP.active)return;const k=CP.mine.find(x=>x.id===CP.active);if(!k||k.done||!k.q.i[crop])return;const me=k.m.find(m=>m.u===cpMe());if(!me)return;
  const need=k.q.i[crop]-cpTot(k,crop);if(need<=0)return;const add=Math.min(n,need);me.prog=Object.assign({},me.prog);me.prog[crop]=(+me.prog[crop]||0)+add;stat('coop_hasat',add);floatTxt(c[0],c[1]-56,'🤝 Co-op +'+add,'#ffe27a')}
-let cpN=0;setInterval(()=>{cpN++;if(tab==='coop'){if(document.activeElement&&document.activeElement.id==='cpkod')return;cpLoad()}else if(cpN%10===0)cpLoad()},30000);setTimeout(cpLoad,5000);
+let cpN=0;setTimeout(whLoad,3000);setInterval(()=>{cpN++;if(cpN%20===0)whLoad();if(tab==='coop'){if(document.activeElement&&document.activeElement.id==='cpkod')return;cpLoad()}else if(cpN%10===0)cpLoad()},30000);setTimeout(cpLoad,5000);
 function friendsHTML(){let h='';if(!Social.ready())h+='<p>Arkadaşlık için çevrimiçi bağlantı gerekiyor. Oyunu Claude üzerinden açtığında arkadaş ekleyebilirsin.</p>';else{const me=Social.me();S.friends=S.friends||[];
   h+=`<p class="sub">Arkadaşının ekinleri çürüdüyse çiftliğini ziyaret edip canlandırabilirsin. Canlandırdığın her ekin için +${E.reviveCoins} altın, +${E.reviveXp} XP. Üretim yapmadan yalnızca canlandırma yapan oyuncunun ${AB.noRewardDay}. günde ödülü kesilir, ${AB.banDay}. günde canlandırması kapanır.</p>${abuseHTML()}
   ${fcode&&fcode.exp>Date.now()?`<div class="row"><div class="nm">Arkadaş kodun<small>Arkadaşına ver. <span data-cexp="${fcode.exp}">${cleft(fcode.exp)}</span> sonra geçersiz olur</small></div><b class="fcode">${esc(fcode.code)}</b><button class="btn g" data-a="copycode">Kopyala</button><button class="btn g" data-a="newcode">Yeni kod</button></div>`
@@ -1242,6 +1245,26 @@ function kvFill(i){const kv=S.kervan,c=kv&&kv.here&&kv.cr[i];if(!c||c.d)return;i
  if(kv.cr.every(x=>x.d)){act(()=>{money(kv.b.c,'Kervan bonusu','box');addXP(kv.b.xp)});S.kervan={here:false,until:now()+(KV().wait||14400)*1000,done:true};S.bv=(S.bv||0)+BVC().kervan;toast('Bütün sandıklar yüklendi, kervan yola çıktı! Bonus: +'+kv.b.c+' altın, +'+kv.b.xp+' XP, +'+BVC().kervan+' BV')}
  else toast('Sandık yüklendi! +'+c.c+' altın, +'+c.xp+' XP');save();hud();renderSheet()}
 function openKervan(){openSheet('kervan','Kervan')}
+/* Çark: kayıttan sonraki 5. günden itibaren günde bir kez (gece 00:00 TR'de yenilenir). Dilimler ve şanslar sunucudan (wheel_info). */
+let WH=null,whSpin=false,whRot=0;const WHC=['#ffd166','#7ed957','#ff9f68','#7cc6fe','#f7a8d8','#b9e769','#ffb4a2','#c3a6ff'];
+function whLoad(){if(!RM0||!Social.wheelInfo)return;Social.wheelInfo().then(w=>{if(!w||!w.segs)return;WH=w;WH.off=Date.now()-(+w.now||Date.now());whBtn();if(sheet==='cark'&&!whSpin)renderSheet()}).catch(()=>{})}
+const whSpun=()=>!!WH&&(WH.spun||(S.wheel&&S.wheel.d===trDay()));
+function whBtn(){const b=$('#b-cark');if(!b)return;b.hidden=!WH||!WH.open;const d=$('#ckdot');d.textContent='1';d.style.display=WH&&WH.open&&!whSpun()?'grid':'none'}
+function whLab(g){return g.k==='coin'?g.n+' altın':g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'× '+(ITEMS[g.t]?ITEMS[g.t].n:g.t)+' tohumu':(B[g.t]?B[g.t].n:g.t)}
+function whShort(g){return g.k==='coin'?g.n.toLocaleString('tr-TR'):g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'×':'1×'}
+function whIc(g){return g.k==='coin'?iconURL.coin:g.k==='bv'?iconURL.bv:g.k==='seed'?iconURL[g.t]:pvURL(g.t)}
+const WHK={coin:'Altın',bv:'BV',seed:'Tohum',dec:'Süs',tree:'Ağaç',animal:'Hayvan'};
+function whLeft(){return WH?Math.max(0,Math.ceil((WH.next-(Date.now()-(WH.off||0)))/1000)):0}
+function openCark(){if(!WH){whLoad();return}const sp=whSpun();if(sp&&S.wheel&&S.wheel.i!=null&&!whSpin){const n=WH.segs.length;whRot=360-(S.wheel.i+.5)*360/n}openSheet('cark','Çark');whLoad()}
+function carkHTML(){if(!WH)return'<p class="sub">Yükleniyor…</p>';if(!WH.open)return`<p class="sub">Çark kasabaya ${WH.from}. gününde gelir. Bugün ${WH.day}. günün.</p>`;
+ const sg=WH.segs,n=sg.length,a=360/n,tw=sg.reduce((x,g)=>x+(+g.w||0),0),sp=whSpun();
+ const bg=sg.map((g,i)=>`${WHC[i%WHC.length]} ${i*a}deg ${(i+1)*a}deg`).join(',');
+ let h=`<p class="sub">Her gün bir kez çevir; çark gece 00:00'da yenilenir. Süs, ağaç ve hayvanlar <b>Hediyeler › Etkinlik kutun</b>'a gelir; tohumlar ekerken altın yerine kullanılır.</p>
+ <div class="whw"><div class="whp"></div><div class="whl" id="whl" style="background:conic-gradient(${bg});transform:rotate(${whRot}deg)">${sg.map((g,i)=>`<div class="whs" style="transform:rotate(${(i+.5)*a}deg)"><img src="${whIc(g)}" alt=""><b>${esc(whShort(g))}</b></div>`).join('')}</div><div class="whc">${img('bv')}</div></div>`;
+ h+=sp?`<p class="whn">Yeni çevirme: <b data-wh>${fmt(whLeft())}</b></p>`:`<div class="whb"><button class="btn y" data-a="whspin" ${whSpin?'disabled':''}>Çarkı çevir</button></div>`;
+ h+=`<h3 class="gh">Ödüller ve şansları</h3>`+sg.map((g,i)=>[g,i]).sort((x,y)=>y[0].w-x[0].w).map(([g,i])=>`<div class="row"><span class="whsw" style="background:${WHC[i%WHC.length]}"></span><img class="ic" src="${whIc(g)}" alt=""><div class="nm">${esc(whLab(g))}<small>${WHK[g.k]||''}</small></div><b class="whpc">%${Math.round(100*g.w/tw)}</b></div>`).join('');
+ return h}
+function whWin(r){const where=r.k==='seed'?' — ekerken altın yerine kullanılır':['dec','tree','animal'].includes(r.k)?' — Hediyeler › Etkinlik kutun':'';toast('🎡 '+whLab(r)+where);if(r.k==='coin'||r.k==='bv'){S.mlog=S.mlog||[];mlogAdd(r.k==='coin'?r.n:0,'Çark ödülü','coin')}}
 function kervanHTML(){const kv=S.kervan;
  if(!kv||!kv.here)return`<div class="kvaway"><img src="${KVIMG()}" alt=""><p>${kv&&kv.done?'<b>Son kervanı bütün sandıklarıyla gönderdin, tebrikler!</b><br>':''}Kervan yolda. ${kv?`Yeni kervan <b data-kv="${kv.until}">${fmt(Math.max(0,kv.until-now())/1000)}</b> sonra gelir.`:'Birazdan gelir.'}</p></div>`;
  const left=kv.cr.filter(c=>!c.d).length;
@@ -1383,6 +1406,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='ctk'){ctK=k;return renderPage()}
  if(a==='fcode'){const v=($('#fcode')||{}).value;if(!/^\d+$/.test((v||'').trim()))return toast('Kodu rakamlarla gir');return feedOpen(+v.trim())}
  if(a==='evodds'){evOdds=!evOdds;renderSheet();return}
+ if(a==='whspin'){if(whSpin||whSpun()||!WH)return;whSpin=true;t.disabled=true;gAct([{op:'wheel'}]).then(gr=>{const g=gr.find(x=>x.k==='wheel');if(!g)throw new Error('Çark çevrilemedi');WH.spun=true;
+  const n=WH.segs.length,sa=360/n,t=((360-(g.i+.5)*sa)%360+360)%360,j=(Math.random()-.5)*sa*.6;whRot=whRot-((whRot%360)+360)%360+360*6+t+j;
+  const w=$('#whl');if(w){w.style.transition='transform 4.6s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${whRot}deg)`}
+  setTimeout(()=>{whSpin=false;whWin(g.r);whBtn();hud();if(sheet==='cark')renderSheet()},4800)}).catch(e=>{whSpin=false;toast(e.message);whLoad();if(sheet==='cark')renderSheet()});return}
  if(a==='boxput'){closeSheet();mode='normal';seed=null;place={kind:'box',t:k};updBanner();setBar();toast(B[k].n+' — yerleştirmek istediğin yere dokun');return}
  if(a==='evgoal')return busy(t,async()=>{try{await gAct([{op:'evgoal',i:+k}]);toast(B[EV().goals[+k].t].n+' etkinlik kutuna eklendi')}catch(e){toast('Ödül alınamadı')}renderSheet()});
  if(a==='evpack'){const p=EV().packs.find(q=>q.id===k);return ask(p.n+' alınsın mı?',Object.keys(p.t).map(q=>esc(B[q].n)).join(' + ')+' etkinlik kutuna gelir. Bedeli: <b>'+p.bvc+' BV</b> (sende '+(S.bv||0)+' BV var).',()=>busy(t,async()=>{try{await gAct([{op:'evpack',id:k}]);toast(p.n+' etkinlik kutuna eklendi')}catch(e){toast(e.message)}renderSheet()}),'Satın al · '+p.bvc+' BV')}
@@ -1444,7 +1471,7 @@ function frame(){const t=T();tickJobs();tickWQ(t);updTip();if(tab!=='ciftlik'){r
 await load();rebuild();for(const k in B)if(B[k].cat||k==='ambar')makePrev(k);
 resize();z=Math.max(.5,Math.min(1.1,Math.min(vw/1000,vh/620)));centerOn(18,17);
 addEventListener('resize',resize);hud();updBanner();setBar();
-setInterval(()=>{hud();if(sheet==='bld'||sheet==='oto')renderQueue();ordTick();codeTick();kvTick();giftTick();if(needStyle()&&!sheet&&!place)openYol()},1000);
+setInterval(()=>{hud();if(sheet==='bld'||sheet==='oto')renderQueue();ordTick();codeTick();kvTick();giftTick();if(WH&&WH.open&&whSpun()){const l=whLeft();if(l<=0&&!whSpin){WH.spun=false;WH.next+=864e5;whLoad()}if(sheet==='cark')document.querySelectorAll('#shB [data-wh]').forEach(e=>e.textContent=fmt(l))}if(needStyle()&&!sheet&&!place)openYol()},1000);
 setInterval(save,5000);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 if(RM&&Account.signedIn()&&S.farm)farmRemember(S.farm);
 if(RM){if(!Account.signedIn())openLogin();else if(!S.nick){regStep=1;openReg()}else if(!S.intro){S.intro=1;save();openHelp()}}
