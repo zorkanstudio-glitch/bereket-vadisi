@@ -115,8 +115,8 @@ async function startVisit(uid){if(!Social.ready())return;if(Social.reviveStatus)
  visit={me:S,uid,name,npc,rev:0,sent:new Set(),cam:[camX,camY,z],style:DATA.styles&&DATA.styles[f.style]?f.style:null};
  S={v:1,coins:0,xp:0,lv:f.lv||1,size:f.size||20,cap:0,ups:0,inv:{},orders:[],nid:0,fences:Array.isArray(f.fences)?f.fences.map(String):[],
   objs:(Array.isArray(f.objs)?f.objs:[]).filter(o=>o&&B[o.t]).map(o=>{const r={id:o.id,t:o.t,x:+o.x,y:+o.y};if(o.s>0&&o.s<4)r.s=o.s|0;if(o.r)r.r=1;if(o.crop&&CROPS[o.crop]){r.crop=o.crop;r.pt=+o.pt;if(o.b)r.b=1}if(B[o.t].fruit&&o.pt!=null)r.pt=+o.pt;if(B[o.t].R_){r.jobs=[];r.done=[]}return r})};
- rebuild();document.body.classList.add('visiting');updBanner();setBar();centerOn(18,17)}
-function endVisit(){if(!visit)return;const v=visit;S=v.me;visit=null;rebuild();document.body.classList.remove('visiting');[camX,camY,z]=v.cam;
+ rebuild();document.body.classList.add('visiting');if(Ratings.setFarm)Ratings.setFarm(uid);updBanner();setBar();centerOn(18,17)}
+function endVisit(){if(!visit)return;const v=visit;S=v.me;visit=null;if(Ratings.setFarm)Ratings.setFarm(null);rebuild();document.body.classList.remove('visiting');[camX,camY,z]=v.cam;
  if(v.rev){if(reviveNoReward())toast('Arkadaşına yardım ettin. Üretim yapmadığın için bu kez altın ve XP yok.');else{act(()=>{money(v.rev*E.reviveCoins,'Arkadaşa yardım: '+v.name,'xp');addXP(v.rev*E.reviveXp)});toast('Yardımın için +'+v.rev*E.reviveCoins+' altın, +'+v.rev*E.reviveXp+' XP')}}
  save();hud();updBanner();setBar();if(v.rev)srvPull();if(pendingRev){const l=pendingRev;pendingRev=null;applyRevives(l)}}
 /* Hile önleme: üretmeden yalnızca canlandırma yapan oyuncu. Kurallar game_config > abuse */
@@ -1406,12 +1406,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 /* ---------- puan ---------- */
 let ravg=0,rn=0,rmine=0,rhov=0;
 function drawRate(){const v=rhov||ravg;$('#sf').style.width=(v/5*100)+'%';$('#rcnt').textContent='('+rn.toLocaleString('tr-TR')+')';
- $('#rate').title=rn?('Ortalama '+ravg.toFixed(1)+' / 5'+(rmine?' · senin oyun: '+rmine:'')):'Henüz oy yok — ilk puanı sen ver'}
+ const fm=Ratings.perFarm?(visit?'Bu çiftliğin':'Çiftliğinin'):'Oyunun';$('#rate').title=rn?(fm+' puanı '+ravg.toFixed(1)+' / 5'+(rmine?' · senin oyun: '+rmine:'')):(Ratings.perFarm&&!visit?'Çiftliğine henüz kimse puan vermedi':'Henüz oy yok — ilk puanı sen ver')}
 const sb=$('#sbtn');
 sb.addEventListener('pointerover',e=>{const v=+e.target.dataset.v;if(v){rhov=v;drawRate()}});
 sb.addEventListener('pointerleave',()=>{rhov=0;drawRate()});
-sb.addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;if(!Ratings.ready())return toast('Oylama şu an kullanılamıyor');
- const was=rmine;rmine=v;drawRate();Ratings.vote(v).then(()=>toast(was?'Oyun güncellendi: '+v+' yıldız':'Teşekkürler! '+v+' yıldız verdin')).catch(()=>{rmine=was;drawRate();toast('Oy kaydedilemedi — oy verme izni yok')})});
+sb.addEventListener('click',e=>{const v=+e.target.dataset.v;if(!v)return;if(Ratings.perFarm&&!visit)return toast(rn?'Çiftliğinin puanı: '+ravg.toFixed(1)+' / 5 ('+rn+' oy). Kendi çiftliğine puan veremezsin.':'Kendi çiftliğine puan veremezsin. Ziyaretçiler çiftliğine puan verebilir.');if(!Ratings.ready())return toast('Oylama şu an kullanılamıyor');
+ const was=rmine;rmine=v;drawRate();Ratings.vote(v).then(()=>toast(Ratings.perFarm?(was?'Puanın güncellendi: ':'Teşekkürler! ')+(visit?visit.name+' çiftliğine ':'')+v+' yıldız':was?'Oyun güncellendi: '+v+' yıldız':'Teşekkürler! '+v+' yıldız verdin')).catch(()=>{rmine=was;drawRate();toast('Oy kaydedilemedi — oy verme izni yok')})});
 Ratings.connect(r=>{rn=r.n;ravg=r.avg;rmine=r.mine;drawRate()});
 drawRate();
 

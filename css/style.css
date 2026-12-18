@@ -293,3 +293,5 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tiers{display:flex;gap:6px;margin:8px 0}.tiers span{flex:1;text-align:center;font-size:12px;font-weight:800;border-radius:8px;padding:3px 0;background:#eee3cc;color:#8a7a68}.tiers span.on{background:var(--c);color:#fff}
 .cpm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.cpm div{background:#fff;border:1px solid #e6d3b0;border-radius:10px;padding:5px 8px;display:flex;flex-direction:column}.cpm .bos{border-style:dashed;background:transparent;align-items:center;justify-content:center;color:#a8957c}
 .cpres{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff;border:2px solid var(--c)}.cpres b{color:var(--c);font-size:18px}.cpres small{flex:1 1 60%}
+
+.visiting .hud .pill.rate{display:flex}

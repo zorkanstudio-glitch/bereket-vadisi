@@ -168,23 +168,26 @@
     async saveNow(state) { if (state) this.save(state); clearTimeout(saveTimer); await flush(); }
   };
 
-  /* ---------- Oylar ---------- */
+  /* ---------- Oylar: çiftlik başına yıldız puanı. Kendi çiftliğinde kendi puanın görünür; ziyaret ettiğin çiftliğe oy verirsin ---------- */
   window.Ratings = (() => {
-    let cb = null, last = { n: 0, avg: 0, mine: 0 }, on = false;
+    let cb = null, farm = null, last = { n: 0, avg: 0, mine: 0 }, on = false, seq = 0;
     const pull = async () => {
-      if (!uid) return;
+      if (!uid) return; const my = ++seq;
       try {
-        const [sum] = await api('rpc/rating_summary', { method: 'POST', body: {} });
-        const mine = await api('ratings?select=s&id=eq.' + uid);
-        last = { n: +(sum && sum.n) || 0, avg: +(sum && sum.avg) || 0, mine: mine && mine[0] ? mine[0].s : 0 }; on = true;
+        const r = await api('rpc/farm_rating', { method: 'POST', body: { f: farm || uid } });
+        if (my !== seq) return;
+        last = { n: +(r && r.n) || 0, avg: +(r && r.avg) || 0, mine: +(r && r.mine) || 0 }; on = true;
         if (cb) cb(last);
       } catch (e) {}
     };
     ready.then(() => { pull(); setInterval(pull, 60000); });
     return {
+      perFarm: true,
       ready: () => on && !!uid,
+      own: () => !farm || farm === uid,
       connect(f) { cb = f; f(last); },
-      async vote(v) { await api('ratings', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { id: uid, s: v } }); await pull(); }
+      setFarm(f) { farm = f || null; seq++; last = { n: 0, avg: 0, mine: 0 }; if (cb) cb(last); pull(); },
+      async vote(v) { const r = await api('rpc/farm_rate', { method: 'POST', body: { f: farm, v } }); last = { n: +r.n || 0, avg: +r.avg || 0, mine: +r.mine || 0 }; if (cb) cb(last); }
     };
   })();
 
