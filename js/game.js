@@ -446,7 +446,7 @@ function queueJob(o,ri){const b=B[o.t],r=b.R_[ri];if(r.lv>S.lv)return toast('Sev
  if(o.jobs.length+o.done.length>=3)return toast('Sıra dolu — önce ürünleri topla');
  for(const k in r.i)if(have(k)<r.i[k])return toast(ITEMS[k].n+' yetmiyor');
  act(()=>{for(const k in r.i)give(k,-r.i[k])});srv({op:'make',id:o.id,r:ri});const st=Math.max(now(),o.jobs.length?o.jobs[o.jobs.length-1].end:now());o.jobs.push({o:r.o,q:r.q,xp:r.xp,st,end:st+r.t*1000});save();hud();renderSheet()}
-function collect(o){let got=0;inAct++;try{while(o.done&&o.done.length){const d=o.done[0];if(invTotal()+d.q>S.cap){toast('Ambar dolu! Marketten genişlet');break}give(d.i,d.q);stat('p_'+d.i,d.q);addXP(d.xp);const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);floatTxt(c[0],c[1]-60-got*18,'+'+d.q+' '+ITEMS[d.i].n,'#fff');o.done.shift();got++}}finally{inAct--}if(got){srv({op:'collect',id:o.id});noteProd(got,true);save();hud()}return got}
+function collect(o){let got=0;inAct++;try{while(o.done&&o.done.length){const d=o.done[0];if(invTotal()+d.q>S.cap){toast('Ambar dolu! Marketten genişlet');break}give(d.i,d.q);stat('p_'+d.i,d.q);stat('mk_'+o.t,d.q);addXP(d.xp);const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);floatTxt(c[0],c[1]-60-got*18,'+'+d.q+' '+ITEMS[d.i].n,'#fff');o.done.shift();got++}}finally{inAct--}if(got){srv({op:'collect',id:o.id});noteProd(got,true);save();hud()}return got}
 
 /* ---------- eylemler ---------- */
 function floatTxt(x,y,s,c){floats.push({x,y,s,c,t:T()})}
@@ -565,7 +565,7 @@ function giftsHTML(){const dn=dailyNext(),D=GF().daily;let h=(RM0?evHTML():'')+`
  h+=fr.map(id=>`<div class="row"><img class="ic" src="${prev.field}" alt=""><div class="nm">${nm(id)}<small>${fcache[id]&&fcache[id].lv?'Seviye '+(+fcache[id].lv):''}</small></div>${sent.has(id)?'<span class="sub">Gönderildi ✓</span>':`<button class="btn" data-a="gsend" data-k="${esc(id)}">Gönder</button>`}</div>`).join('');
  return h}
 /* Başarımlar: game_config > ach (5 kademe), achR (kademe ödülleri). İlerleme S.stats sayaçlarından; ödül elle alınır (act > ach). */
-const ACH=()=>DATA.ach||[],ACHR=()=>DATA.achR||[];
+const ACH=()=>(DATA.ach||[]).filter(a=>!(a.lv>S.lv)),ACHN=()=>(DATA.ach||[]).filter(a=>a.lv>S.lv).length,ACHR=()=>DATA.achR||[];
 function stat(k,n){S.stats=Object.assign({},jobj(S.stats));S.stats[k]=(S.stats[k]||0)+n}
 const jobj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},achLv=a=>+jobj(S.ach)[a.k]||0,achVal=a=>+jobj(S.stats)[a.s]||0;
 const achReady=()=>ACH().filter(a=>achLv(a)<a.t.length&&achVal(a)>=a.t[achLv(a)]).length;
@@ -575,7 +575,7 @@ async function claimAch(k){const a=ACH().find(x=>x.k===k);if(!a)return;const n=a
  if(RM0){try{g=(await gAct([{op:'ach',k}]))[0]}catch(e){return toast(e.message)}}
  else{const e=ACHR()[n]||{};g={};act(()=>{if(e.c){money(e.c,'Başarım: '+a.n,'xp');g.c=e.c}if(e.bv){S.bv=(S.bv||0)+e.bv;g.bv=e.bv}if(e.xp){addXP(e.xp);g.xp=e.xp}});S.ach=Object.assign({},jobj(S.ach),{[k]:n+1})}
  if(g)toast(a.n+' '+(n+1)+'. kademe! '+gotTxt(g));save();hud();renderSheet()}
-function achHTML(){let h=`<p class="sub">Her başarımın 5 kademesi var. Hedefe ulaşınca ödülünü al, sıradaki kademe açılır.</p>`;
+function achHTML(){let h=`<p class="sub">Her başarımın 5 kademesi var. Hedefe ulaşınca ödülünü al, sıradaki kademe açılır.${ACHN()?' Seviye atladıkça '+ACHN()+' başarım daha açılacak.':''}</p>`;
  for(const a of ACH()){const n=achLv(a),v=achVal(a),done=n>=a.t.length,goal=done?a.t[a.t.length-1]:a.t[n],ok=!done&&v>=goal,pr=Math.min(1,v/goal);
   h+=`<div class="ach ${done?'done':''}">${img(a.ic||'box','ic')}<div class="nm"><b>${esc(a.n)}</b><small>${esc(a.d||'')}</small>
   <div class="pips">${a.t.map((x,i)=>`<i class="${i<n?'on':''}" title="${x}">${i+1}</i>`).join('')}</div>
@@ -632,7 +632,7 @@ function producible(){const out=Object.keys(CROPS).filter(k=>CROPS[k].lv<=S.lv);
 function newOrder(){const pool=producible().sort(()=>Math.random()-.5);const n=Math.max(1,Math.min(pool.length,1+Math.floor(Math.random()*Math.min(3,1+S.lv/3))));const i={};let val=0;
  for(let k=0;k<n;k++){const it=pool[k],p=ITEMS[it].p;const q=1+Math.floor(Math.random()*Math.max(1,Math.min(6,40/p)));i[it]=q;val+=q*p}
  return{i,c:Math.round(val*E.orderCoin),xp:Math.max(2,Math.round(val/E.orderXpDiv))}}
-function deliver(k){const od=S.orders[k];if(!canDeliver(od))return;act(()=>{for(const it in od.i)give(it,-od.i[it]);money(od.c,'Sipariş teslimi','box');addXP(od.xp)});srv({op:'deliver',k});noteProd(1,RM0);S.orders[k]={w:now()+orderWait(od)};toast('Teslim edildi! +'+od.c+' altın. Yeni sipariş '+fmt(orderWait(od)/1000)+' sonra');save();hud();renderSheet()}
+function deliver(k){const od=S.orders[k];if(!canDeliver(od))return;act(()=>{for(const it in od.i)give(it,-od.i[it]);money(od.c,'Sipariş teslimi','box');addXP(od.xp);stat('order',1)});srv({op:'deliver',k});noteProd(1,RM0);S.orders[k]={w:now()+orderWait(od)};toast('Teslim edildi! +'+od.c+' altın. Yeni sipariş '+fmt(orderWait(od)/1000)+' sonra');save();hud();renderSheet()}
 
 /* ---------- yerleştirme ---------- */
 function canPlace(t,x,y,ignore,r){const b=r?{...B[t],w:B[t].h,h:B[t].w}:B[t];if(MINI(t)){if(!owned(x,y))return false;const o=at(x,y);if(o&&o!==ignore&&!MINI(o.t))return false;return freeSlot(x,y,ignore,t)>=0}for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const X=x+i,Y=y+j;if(!owned(X,Y))return false;const o=at(X,Y);if(o&&o!==ignore)return false;if(i&&fset.has('b:'+X+':'+Y))return false;if(j&&fset.has('a:'+X+':'+Y))return false}return true}
