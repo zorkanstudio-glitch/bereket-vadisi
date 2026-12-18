@@ -88,7 +88,10 @@
     kod_yanlis: 'Kod yanlış, tekrar dene', kod_gecersiz: 'Kodun süresi doldu ya da çok kez yanlış girildi. Yeni kod iste',
     eposta_yok: 'Bu e-postaya bağlı çiftlik yok', eposta_bagli: 'Bu e-postaya bağlı bir çiftlik zaten var. E-postanla giriş yap',
     eposta_baska: 'Bu e-posta başka bir çiftliğe bağlı', degistirilemedi: 'Şifre değiştirilemedi, tekrar dene',
-    kisa: 'Mesajın en az 5 karakter olmalı', gunluk_sinir_mesaj: 'Bugün çok mesaj gönderdin, yarın tekrar dene'
+    kisa: 'Mesajın en az 5 karakter olmalı', gunluk_sinir_mesaj: 'Bugün çok mesaj gönderdin, yarın tekrar dene',
+    coop_var: 'Zaten süren bir co-op görevin var', coop_yok: 'Co-op bulunamadı ya da kod yanlış', coop_bitti: 'Bu co-op görevi bitti',
+    coop_arkadas: 'Bu co-op yalnızca kurucunun arkadaşlarına açık', coop_dolu: 'Bu co-op dolu', coop_kurucu: 'Başkaları katıldı, kurucu ayrılamaz',
+    seviye: 'Seviyen henüz yetmiyor'
   };
   const say = e => ERR[e && e.code] || (e && e.status === 0 ? 'Sunucuya ulaşılamadı' : 'Bir sorun oldu, tekrar dene');
   const ready = (async () => { try { return await refresh(); } catch (e) { return false; } })();
@@ -222,6 +225,11 @@
       } catch (e) {} }, 30000); },
       mktRows() { return api('market_listings?select=id,seller,item,q,price,t,exp,status,buyer,paid,seen&or=(status.eq.open,seller.eq.' + uid + ',buyer.eq.' + uid + ')&order=t.desc&limit=300').then(r => (r || []).map(x => Object.assign(x, { t: Date.parse(x.t), exp: Date.parse(x.exp) }))); },
       act(ops) { return api('rpc/act', { method: 'POST', body: { ops } }); },
+      /* CO-OP: liste/pano, kur, katıl (id ya da kodla), ayrıl. Ödül act > coopclaim */
+      coopList() { return wrap(api('rpc/coop_list', { method: 'POST', body: {} })); },
+      coopCreate(idx, acc) { return wrap(api('rpc/coop_create', { method: 'POST', body: { idx, acc } })); },
+      coopJoin(id, kod) { return wrap(api('rpc/coop_join', { method: 'POST', body: { cid: id || null, kod: kod || null } })); },
+      coopLeave(id) { return wrap(api('rpc/coop_leave', { method: 'POST', body: { cid: id } })); },
       reportProd(n) { return api('rpc/report_prod', { method: 'POST', body: { n } }).catch(() => {}); },
       async reviveStatus() { try { return await api('rpc/revive_status', { method: 'POST', body: {} }); } catch (e) { return null; } },
       forumSubscribe(cb) { const pull = async () => { try {

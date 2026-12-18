@@ -611,7 +611,7 @@ function rush(o){const c=rushCost(o);if(rushLeft(o)<=3000)return;if((S.bv||0)<c)
 function harvest(o){const id=o.id,ok=act(()=>harvest0(o));if(ok)srv({op:'harvest',id});return ok}
 const BOOST=()=>E.boostYield||1,hY=o=>E.harvestYield+(o&&o.b?BOOST():0);
 function harvest0(o){const st=cropStage(o);if(st!==3)return false;const Y=hY(o);if(invTotal()+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}
- const cr=CROPS[o.crop];give(o.crop,Y);stat('harvest',Y);const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,'+'+Y+' '+ITEMS[o.crop].n+(o.b?' ✨':''),o.b?'#ffe27a':'#fff');delete o.b;floatTxt(c[0],c[1]-38,'+'+cr.xp+' XP','#8fd6ff');o.crop=null;addXP(cr.xp);noteProd(1,true);hud();return true}
+ const cr=CROPS[o.crop];give(o.crop,Y);stat('harvest',Y);const c=iso(o.x+.5,o.y+.5);floatTxt(c[0],c[1]-20,'+'+Y+' '+ITEMS[o.crop].n+(o.b?' ✨':''),o.b?'#ffe27a':'#fff');delete o.b;floatTxt(c[0],c[1]-38,'+'+cr.xp+' XP','#8fd6ff');cpHarv(o.crop,Y,c);o.crop=null;addXP(cr.xp);noteProd(1,true);hud();return true}
 function pickFruit(o,qt){const id=o.id,ok=act(()=>pickFruit0(o,qt));if(ok)srv({op:'pick',id});return ok}
 function pickFruit0(o,qt){if(treeStage(o)!==3)return false;const b=B[o.t],Y=b.fq||1;if(invTotal()+Y>S.cap){toast('Ambar dolu! Pazarda sat ya da genişlet');return false}
  give(b.fruit,Y);stat('p_'+b.fruit,Y);const c=iso(o.x+.5,o.y+.5);if(!qt){floatTxt(c[0],c[1]-50,'+'+Y+' '+ITEMS[b.fruit].n,'#fff');if(b.fxp)floatTxt(c[0],c[1]-68,'+'+b.fxp+' XP','#8fd6ff')}o.pt=now();addXP(b.fxp||0);noteProd(1,true);hud();return true}
@@ -950,6 +950,42 @@ function openSeeds(o){seedFor=o;openSheet('seeds','Tohum seç')}
 function regPrev(){const p=$('#rnprev');if(p)p.textContent=($('#rn1').value.trim()+' '+$('#rn2').value.trim()).trim()}
 document.addEventListener('input',e=>{if(e.target.id==='rn1'||e.target.id==='rn2')regPrev()});document.addEventListener('change',e=>{if(e.target.id==='rn1'||e.target.id==='rn2')regPrev()});
 function openHelp(){openSheet('help','Nasıl oynanır')}
+/* CO-OP: birlikte hasat görevi (en fazla 4 kişi). Sunucu: coop_list / coop_create / coop_join / coop_leave, ödül act > coopclaim.
+   Görev ekinlerinin hasadı sunucuda kişinin etkin co-op'una sayılır; burada yalnızca gösterilir. */
+let CP=null,cpErr='';const CPA={arkadas:'Arkadaşlarım',acik:'Herkese açık',kod:'Kodla özel'},CPT=['Ödül yok','Bronz','Gümüş','Altın'],CPC=['#9a8a78','#c77b3a','#8d9aa6','#e0a91c'];
+const cpOn=()=>RM0&&!!Social.coopList&&Social.ready(),cpNow=()=>Date.now()-(CP&&CP.skew||0),cpMe=()=>Social.me&&Social.me().uid;
+async function cpLoad(){if(!cpOn())return;try{const r=await Social.coopList();r.skew=Date.now()-r.now;CP=r;cpErr=''}catch(e){cpErr=e.message||'Co-op bilgisi alınamadı'}cpBadge();if(tab==='coop')renderPage()}
+function cpBadge(){const a=document.querySelector('#topnav a[data-tab="coop"]');if(a)a.classList.toggle('cpdot',!!(CP&&CP.mine.some(c=>c.done&&c.m.some(m=>m.u===cpMe()&&!m.claimed))))}
+const cpTot=(c,k)=>c.m.reduce((a,m)=>a+(+(m.prog||{})[k]||0),0),cpSum=m=>Object.values(m.prog||{}).reduce((a,v)=>a+(+v||0),0);
+const cpRatio=c=>{let t=0,g=0;for(const k in c.q.i){t+=c.q.i[k];g+=Math.min(c.q.i[k],cpTot(c,k))}return t?g/t:0};
+const cpWho=m=>esc(m.name||m.farm||'Bir çiftçi');
+const cpRw=q=>`${img('coin')}${(+q.c).toLocaleString('tr-TR')} · ${q.xp} XP${q.bv?' · altında +'+q.bv+' BV':''}`;
+function cpItems(q,c){return Object.keys(q.i).map(k=>{const n=q.i[k],g=c?Math.min(n,cpTot(c,k)):0;return`<div class="cpi">${img(k,'ic')}<div class="nm"><b>${esc(ITEMS[k]?ITEMS[k].n:k)}</b>${c?`<div class="cap"><i style="width:${g/n*100}%"></i></div><small>${g} / ${n}</small>`:`<small>${n} adet hasat</small>`}</div></div>`}).join('')}
+function cpCard(c){const me=cpMe(),mm=c.m.find(m=>m.u===me),left=(c.ends-cpNow())/1000,r=c.res||{},all=c.m.reduce((a,m)=>a+cpSum(m),0);
+ let h=`<div class="cp mine"><div class="cph"><b>${c.done?'Görev bitti':'Süren görev'}</b><span class="tag">${CPA[c.access]}</span>${c.done?'':`<small>${fmt(left)} kaldı</small>`}</div>${cpItems(c.q,c)}`;
+ const rt=cpRatio(c);h+=`<div class="tiers">${[.5,.75,1].map((x,i)=>`<span class="${rt>=x?'on':''}" style="--c:${CPC[i+1]}">${CPT[i+1]} %${x*100}</span>`).join('')}</div>`;
+ h+=`<div class="cpm">${c.m.map(m=>`<div><b>${m.u===c.owner?'👑 ':''}${cpWho(m)}</b><small>${cpSum(m)} ürün${all?' · %'+Math.round(cpSum(m)/all*100):''}</small></div>`).join('')}${Array.from({length:Math.max(0,(CP.max||4)-c.m.length)},()=>'<div class="bos"><small>Boş yer</small></div>').join('')}</div>`;
+ if(c.code&&!c.done)h+=`<div class="row"><div class="nm">Davet kodu<small>Arkadaşına ver, CO-OP sekmesinde girsin</small></div><b class="fcode">${esc(c.code)}</b><button class="btn g" data-a="cpcopy" data-k="${esc(c.code)}">Kopyala</button></div>`;
+ if(c.done){if(mm&&!mm.claimed)h+=`<div class="cpres" style="--c:${CPC[r.tier||0]}"><b>${CPT[r.tier||0]}${r.tier?' kademe':''}</b><small>${r.tier?`Ödülün: ${cpRw(r)}${r.bonus?' (en az %10 katkı: +%50 ek pay)':''}`:'Hedefin yarısına ulaşılamadı.'}</small><button class="btn y" data-a="cpclaim" data-k="${c.id}">${r.tier?'Ödülü al':'Kapat'}</button></div>`}
+ else h+=`<p class="sub">Tam ödül: ${cpRw(c.q)}. Toplamın en az %10'unu getiren +%50 ek pay alır. Görev ekinlerini kendi tarlalarında hasat ettikçe sayılır.</p>${c.owner===me&&c.m.length>1?'':`<div style="text-align:right"><button class="btn g sm" data-a="cpleave" data-k="${c.id}">${c.owner===me?'Co-op\'u kapat':'Ayrıl'}</button></div>`}`;
+ return h+'</div>'}
+function coopHTML(){let h='<h1>CO-OP</h1>';
+ if(!RM0||!Social.coopList)return h+'<p>CO-OP çevrimiçi oyunda oynanır: arkadaşlarınla ya da başka çiftçilerle birlikte büyük hasat görevleri yaparsın.</p>';
+ if(!Social.ready())return h+'<p>CO-OP için giriş yapman gerekiyor.</p>';
+ if(!CP)return h+(cpErr?`<p>${esc(cpErr)}</p><button class="btn" data-a="cpre">Tekrar dene</button>`:'<p>Yükleniyor…</p>');
+ h+=`<p class="sub">En fazla ${CP.max} çiftçi birlikte bir hasat görevi yapar. Süre bitince ya da hedefler dolunca toplanan orana göre ödül: Bronz %50, Gümüş %75, Altın %100.</p>`;
+ if(CP.lv<CP.need)return h+`<div class="cp"><b>Seviye ${lvDe(CP.need)} açılır</b><p class="sub">Şu an seviye ${CP.lv}. Seviye yolundan neyin ne zaman açıldığını görebilirsin.</p></div>`;
+ for(const c of CP.mine)h+=cpCard(c);
+ if(!CP.active){h+=`<h2>Görev panosu <small class="sub">· yeni görevler ${fmt((CP.next-cpNow())/1000)} sonra</small></h2>`;
+  h+=CP.board.map(q=>`<div class="cp">${cpItems(q)}<div class="cpf"><small>Süre ${fmt(q.d)} · Tam ödül ${cpRw(q)}</small><button class="btn y" data-a="cpkur" data-k="${q.idx}">Kur</button></div></div>`).join('');
+  h+=`<div class="row"><div class="nm">Kodla katıl<small>Arkadaşının verdiği 6 haneli co-op kodu</small></div><input id="cpkod" class="inp" maxlength="6" placeholder="ABC123" autocomplete="off"><button class="btn" data-a="cpcode">Katıl</button></div>`;
+  h+='<h2>Katılabileceğin co-oplar</h2>';
+  h+=CP.open.length?CP.open.map(c=>`<div class="cp"><div class="cph"><b>${cpWho(c.m[0]||{})}</b><span class="tag">${CPA[c.access]}</span><small>${c.m.length}/${CP.max} kişi · ${fmt((c.ends-cpNow())/1000)} kaldı</small></div>${cpItems(c.q,c)}<div class="cpf"><small>Tam ödül ${cpRw(c.q)}</small><button class="btn" data-a="cpjoin" data-k="${c.id}">Katıl</button></div></div>`).join(''):'<p>Şu an katılabileceğin açık co-op yok. Panodan bir görev seçip sen kur; arkadaşların ya da herkes katılabilir.</p>'}
+ else h+='<p class="sub">Bir görev bitmeden yenisine başlayamazsın.</p>';
+ return h}
+function cpHarv(crop,n,c){if(!CP||!CP.active)return;const k=CP.mine.find(x=>x.id===CP.active);if(!k||k.done||!k.q.i[crop])return;const me=k.m.find(m=>m.u===cpMe());if(!me)return;
+ const need=k.q.i[crop]-cpTot(k,crop);if(need<=0)return;const add=Math.min(n,need);me.prog=Object.assign({},me.prog);me.prog[crop]=(+me.prog[crop]||0)+add;floatTxt(c[0],c[1]-56,'🤝 Co-op +'+add,'#ffe27a')}
+let cpN=0;setInterval(()=>{cpN++;if(tab==='coop'){if(document.activeElement&&document.activeElement.id==='cpkod')return;cpLoad()}else if(cpN%10===0)cpLoad()},30000);setTimeout(cpLoad,5000);
 function friendsHTML(){let h='';if(!Social.ready())h+='<p>Arkadaşlık için çevrimiçi bağlantı gerekiyor. Oyunu Claude üzerinden açtığında arkadaş ekleyebilirsin.</p>';else{const me=Social.me();S.friends=S.friends||[];
   h+=`<p class="sub">Arkadaşının ekinleri çürüdüyse çiftliğini ziyaret edip canlandırabilirsin. Canlandırdığın her ekin için +${E.reviveCoins} altın, +${E.reviveXp} XP. Üretim yapmadan yalnızca canlandırma yapan oyuncunun ${AB.noRewardDay}. günde ödülü kesilir, ${AB.banDay}. günde canlandırması kapanır.</p>${abuseHTML()}
   ${fcode&&fcode.exp>Date.now()?`<div class="row"><div class="nm">Arkadaş kodun<small>Arkadaşına ver. <span data-cexp="${fcode.exp}">${cleft(fcode.exp)}</span> sonra geçersiz olur</small></div><b class="fcode">${esc(fcode.code)}</b><button class="btn g" data-a="copycode">Kopyala</button><button class="btn g" data-a="newcode">Yeni kod</button></div>`
@@ -1033,11 +1069,11 @@ function eStatLoad(){if(RM&&feat.eposta&&Account.signedIn())Account.emailStatus(
 if(RM&&Account.feats)Account.feats().then(f=>{feat=f||{};if(sheet==='giris'||sheet==='kurtar'){const v=['lfarm','lpw','kfarm','kw'].map(i=>$('#'+i)&&$('#'+i).value);renderSheet();['lfarm','lpw','kfarm','kw'].forEach((i,k)=>{if($('#'+i)&&v[k]!=null)$('#'+i).value=v[k]})}if(tab==='arkadaslar'||tab==='ayarlar'){eStatLoad();renderPage()}});
 const gCancelled=e=>/cancel|iptal|vazgeç|16|aborted/i.test(String(e&&(e.message||e.code)||''));
 function gStatLoad(){if(RM&&Account.googleAvailable&&Account.googleAvailable()&&Account.signedIn())Account.googleStatus().then(st=>{gStat=st;if(tab==='arkadaslar'||tab==='ayarlar')renderPage()})}
-const TABS=['ciftlik','arkadaslar','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
+const TABS=['ciftlik','arkadaslar','coop','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
 function showTab(n){if(!TABS.includes(n))n='ciftlik';if((n==='arkadaslar'||n==='ayarlar')&&!gStat)gStatLoad();if((n==='arkadaslar'||n==='ayarlar')&&!eStat)eStatLoad();if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;
  document.querySelectorAll('#topnav a').forEach(a=>{const on=a.dataset.tab===n;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.body.classList.toggle('onpage',n!=='ciftlik');$('#page').hidden=n==='ciftlik';
- if(n==='arkadaslar')refreshFriends();else if(n==='forum'){fview=null;if(!fsub&&Social.ready()){fsub=true;Social.forumSubscribe(l=>{forum=l;names(l.map(p=>p.u));if(tab==='forum')renderPage()})}renderPage()}else renderPage()}
+ if(n==='coop'){renderPage();cpLoad()}else if(n==='arkadaslar')refreshFriends();else if(n==='forum'){fview=null;if(!fsub&&Social.ready()){fsub=true;Social.forumSubscribe(l=>{forum=l;names(l.map(p=>p.u));if(tab==='forum')renderPage()})}renderPage()}else renderPage()}
 addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 function names(ids){const need=[...new Set(ids)].filter(id=>!(id in pcache));if(!need.length||!Social.ready())return;need.forEach(id=>pcache[id]=null);
  Social.profiles(need).then(ps=>{for(const id of need)pcache[id]=ps[id]||{name:''};if(tab==='forum'||tab==='kayitlar')renderPage();if(sheet==='pazar')mkRender()})}
@@ -1133,6 +1169,7 @@ function visitEntry(u,t){const L=S.vlog=S.vlog||[];for(let i=L.length-1;i>=Math.
  const e={t:t||now(),u,rev:{}};L.push(e);L.sort((a,b)=>a.t-b.t);if(L.length>200)L.splice(0,L.length-200);return e}
 function renderPage(){if(tab==='ciftlik')return;const P=$('#page');let h='';
  if(tab==='arkadaslar'){h+='<h1>Arkadaşlarım</h1>'+friendsHTML()}
+ else if(tab==='coop')h+=coopHTML();
  else if(tab==='kayitlar'){const M=visit?visit.me:S;h+=`<h1>Kayıtlar</h1><div class="seg" role="tablist"><button role="tab" aria-selected="${ksub==='para'}" class="${ksub==='para'?'on':''}" data-a="ksub" data-k="para">Gelir ve gider</button><button role="tab" aria-selected="${ksub==='ziy'}" class="${ksub==='ziy'?'on':''}" data-a="ksub" data-k="ziy">Arkadaş yardımları</button><button role="tab" aria-selected="${ksub==='hed'}" class="${ksub==='hed'?'on':''}" data-a="ksub" data-k="hed">Hediyeler</button><button role="tab" aria-selected="${ksub==='akis'}" class="${ksub==='akis'?'on':''}" data-a="ksub" data-k="akis">Akışlar</button></div>`;
   if(ksub==='akis')h+=feedHTML();
   else if(ksub==='hed')h+=giftLogHTML();
@@ -1243,6 +1280,15 @@ function levelUp(){const L=S.lv,u=unlocksAt(L).filter(x=>!(x[1]==='Bina stili se
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,k=t.dataset.k;
  if(a==='close')return closeSheet();
  if(a==='syolu')return openSheet('syolu','Seviye yolu');
+ if(a==='cpre')return cpLoad();
+ if(a==='cpcopy'){try{navigator.clipboard.writeText(k).then(()=>toast('Kod kopyalandı: '+k),()=>toast('Kod: '+k))}catch(er){toast('Kod: '+k)}return}
+ if(a==='cpkur'){const go=acc=>{closeSheet();busy(t,async()=>{try{const c=await Social.coopCreate(+k,acc);toast(c.code?'Co-op kuruldu. Davet kodu: '+c.code:'Co-op kuruldu!');await cpLoad()}catch(e){toast(e.message||'Kurulamadı');cpLoad()}})};
+  return ask('Co-op kur','Kimler katılabilsin?<br><small><b>Arkadaşlarım:</b> yalnızca arkadaşların görür. <b>Herkese açık:</b> herkes görür ve katılabilir. <b>Kodla özel:</b> listede görünmez, verdiğin kodla katılınır.</small>',()=>go('arkadas'),'Arkadaşlarım',[{ok:'Herkese açık',cb:()=>go('acik')},{ok:'Kodla özel',cb:()=>go('kod')}])}
+ if(a==='cpjoin'||a==='cpcode'){const kod=a==='cpcode'?($('#cpkod').value||'').trim():null;if(a==='cpcode'&&kod.length<6)return toast('6 haneli kodu gir');
+  return busy(t,async()=>{try{await Social.coopJoin(a==='cpjoin'?+k:null,kod);toast('Co-op\'a katıldın!');await cpLoad()}catch(e){toast(e.message||'Katılamadın');cpLoad()}})}
+ if(a==='cpleave'){const c=CP&&CP.mine.find(x=>x.id==k);const own=c&&c.owner===cpMe();return ask(own?'Co-op kapatılsın mı?':'Co-op\'tan ayrıl?',own?'Görev silinir. Başkaları katıldıysa kurucu ayrılamaz.':'Katkın görevden silinir.',()=>{Social.coopLeave(+k).then(()=>{toast(own?'Co-op kapatıldı':'Ayrıldın');cpLoad()},e=>toast(e.message||'Olmadı'))},own?'Kapat':'Ayrıl')}
+ if(a==='cpclaim'){const c=CP&&CP.mine.find(x=>x.id==k);if(!c||!c.res)return;const r=c.res;act(()=>{if(r.c)money(r.c,'Co-op ödülü','coin');if(r.xp)addXP(r.xp);if(r.bv)S.bv=(S.bv||0)+r.bv});srv({op:'coopclaim',id:+k});save();hud();
+  if(r.tier)toast(CPT[r.tier]+' kademe! +'+r.c+' altın, +'+r.xp+' XP'+(r.bv?', +'+r.bv+' BV':''));CP.mine=CP.mine.filter(x=>x!==c);cpBadge();renderPage();setTimeout(cpLoad,2000);return}
  if(a==='newcode')return busy(t,async()=>{try{fcode=await Social.newCode();renderPage();toast('Yeni kodun: '+fcode.code+' · 5 dakika geçerli')}catch(e){toast(e.message||'Kod üretilemedi, tekrar dene')}});
  if(a==='copycode'){if(!fcode||fcode.exp<=Date.now())return toast('Kodun süresi doldu, yeni kod üret');const c=fcode.code;try{navigator.clipboard.writeText(c).then(()=>toast('Kod kopyalandı: '+c),()=>toast('Kodun: '+c))}catch(er){toast('Kodun: '+c)}return}
  if(a==='rename'){openSheet('takma','Takma adını değiştir');return}

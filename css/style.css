@@ -281,3 +281,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .syl{min-width:44px;text-align:center;font-weight:800;color:#1d5a8a}.syl b{display:block;font-size:24px}
 .syr{flex:1}.syr>small{color:#8a6a48;font-weight:700}.sy .unl{justify-content:flex-start;margin:4px 0 0;gap:6px}.sy .unl div{width:76px;font-size:12px}.sy .unl img{width:48px;height:42px}.sy .unl .em{font-size:30px;line-height:42px;height:42px}
 .npcrow{background:#fff6d8;border-color:#e2b84a}.tag.g{background:#4c9a3a}
+
+/* CO-OP */
+.topnav a.cpdot::after{content:'';width:8px;height:8px;border-radius:50%;background:#e2412f;margin-left:5px;box-shadow:0 0 0 2px #fff4da}
+@media(max-width:420px){.topnav{gap:2px;padding-left:4px;padding-right:4px}.topnav a{padding:0 6.5px;font-size:12.5px}.topnav a.gear{padding:0 5px}}
+.cp{border:2px solid #e6d3b0;border-radius:14px;background:#fffaf0;padding:10px 12px;margin:0 0 10px}
+.cp.mine{border-color:var(--sun);background:#fff6d8}
+.cph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.cph small{margin-left:auto;color:#7a5a3a}
+.cpi{display:flex;align-items:center;gap:10px;margin:4px 0}.cpi img.ic{width:40px;height:40px;object-fit:contain;flex:none}.cpi .nm{flex:1;display:flex;flex-direction:column}.cpi .cap{height:10px;margin:3px 0 1px}
+.cpf{display:flex;align-items:center;gap:8px;margin-top:6px}.cpf small{flex:1;color:#7a5a3a}.cpf small img,.cp p small img,.cpres small img,.cp .sub img{width:16px;height:16px;vertical-align:middle}
+.tiers{display:flex;gap:6px;margin:8px 0}.tiers span{flex:1;text-align:center;font-size:12px;font-weight:800;border-radius:8px;padding:3px 0;background:#eee3cc;color:#8a7a68}.tiers span.on{background:var(--c);color:#fff}
+.cpm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.cpm div{background:#fff;border:1px solid #e6d3b0;border-radius:10px;padding:5px 8px;display:flex;flex-direction:column}.cpm .bos{border-style:dashed;background:transparent;align-items:center;justify-content:center;color:#a8957c}
+.cpres{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff;border:2px solid var(--c)}.cpres b{color:var(--c);font-size:18px}.cpres small{flex:1 1 60%}
