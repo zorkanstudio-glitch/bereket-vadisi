@@ -234,7 +234,6 @@
       /* CO-OP: liste/pano, kur, katıl (id ya da kodla), ayrıl. Ödül act > coopclaim */
       wheelInfo() { return wrap(api('rpc/wheel_info', { method: 'POST', body: {} })); },
       birlikInfo(ara) { return wrap(api('rpc/bl_info', { method: 'POST', body: { ara: ara || null } })); },
-      birlikCreate(ad, acik) { return wrap(api('rpc/bl_create', { method: 'POST', body: { ad, acik: !!acik } })); },
       birlikApply(id) { return wrap(api('rpc/bl_apply', { method: 'POST', body: { bid: id } })); },
       birlikUnapply(id) { return wrap(api('rpc/bl_unapply', { method: 'POST', body: { bid: id } })); },
       birlikDecide(u, ok) { return wrap(api('rpc/bl_decide', { method: 'POST', body: { who: u, ok: !!ok } })); },
