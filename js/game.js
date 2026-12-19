@@ -1087,7 +1087,9 @@ function dayLabel(t){const a=new Date(t),b=new Date();const k=x=>x.getFullYear()
    Supabase: ilanlar market_listings tablosunda, her işlem sunucudaki act() ile (list/buy/cancel/ack).
    Claude sürümü: ilanlarım market/<uid>, alımlarım mbuys/<uid>. Alıcı öder ve ürünü hemen alır; satıcının
    oyunu alımı görünce satışı kesinleştirip parayı yazar. Aynı ilanı iki kişi alırsa ilk alan kazanır, öbürüne iade edilir. */
-const MK=Object.assign({slots:4,hours:24,merchantPct:50,maxQ:10,floor:{}},DATA.market||{});
+const MK=Object.assign({slots:1,slotEvery:5,hours:24,merchantPct:50,maxQ:10,floor:{}},DATA.market||{});
+/* Tezgâh sayısı: başlangıçta 1, her 5 seviyede +1 */
+const mkSlots=()=>(MK.slots||1)+Math.floor(S.lv/Math.max(1,MK.slotEvery||5)),mkNextLv=()=>(Math.floor(S.lv/Math.max(1,MK.slotEvery||5))+1)*Math.max(1,MK.slotEvery||5);
 const mkFloor=k=>MK.floor[k]!=null?+MK.floor[k]:1;
 const mkMerch=(k,q,p)=>Math.min(p,Math.max(mkFloor(k)*q,Math.round(ITEMS[k].p*q*MK.merchantPct/100)));
 let mkRows=null,mkBuys=[],mkTab='al',mkF='herkes',mkForm={k:null,q:1,p:null},mkTick=0,mkLoading=false;const mkSeen=new Set();
@@ -1129,9 +1131,9 @@ function pazarHTML(){$('#shTabs').innerHTML=[['al','Satın al'],['tezgah','Tezg�
   h+=L.map(l=>`<div class="row">${img(l.item,'ic')}<div class="nm">${ITEMS[l.item].n} ×${l.q}<small>${esc(who(l.seller))} · tanesi ${f(Math.round(l.price/l.q*10)/10)} · ${fmt((l.exp-now())/1000)} kaldı</small></div><span class="price">${img('coin')}${f(l.price)}</span><button class="btn" data-a="mkbuy" data-k="${esc(String(l.id))}" ${S.coins<l.price||invTotal()+l.q>S.cap?'disabled':''}>Al</button></div>`).join('');return h}
  const mine=mkMine(),open=mine.filter(l=>l.status==='open'),ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k]);
  if(!mkForm.k||!have(mkForm.k))mkForm={k:ks[0]||null,q:1,p:null};
- h+=`<p class="sub">Tezgâh ${open.length} / ${MK.slots} · Ürünler ${MK.hours} saat satışta kalır. Satılmazsa tüccar ürün değerinin %${MK.merchantPct}'sini (en az taban fiyatı) öder, ama senin fiyatından fazlasını değil. Fiyat en az tohum fiyatı, üst sınır yok.</p>`;
+ h+=`<p class="sub">Tezgâh ${open.length} / ${mkSlots()} (her tezgâha en fazla ${MK.maxQ} ürün · ${mkNextLv()}. seviyede +1 tezgâh) · Ürünler ${MK.hours} saat satışta kalır. Satılmazsa tüccar ürün değerinin %${MK.merchantPct}'sini (en az taban fiyatı) öder, ama senin fiyatından fazlasını değil. Fiyat en az tohum fiyatı, üst sınır yok.</p>`;
  if(!ks.length)h+='<p>Ambarın boş. Satacak bir şey yok.</p>';
- else if(open.length>=MK.slots)h+='<p>Tezgâhın dolu. Bir ürün satılınca ya da iptal edince yer açılır.</p>';
+ else if(open.length>=mkSlots())h+='<p>Tezgâhın dolu. Bir ürün satılınca ya da iptal edince yer açılır.</p>';
  else{const k=mkForm.k,mq=Math.min(have(k),MK.maxQ),q=Math.max(1,Math.min(mq,+mkForm.q||1)),p=mkForm.p==null?Math.max(mkFloor(k),ITEMS[k].p)*q:mkForm.p;
   h+=`<div class="mkform"><label>Ürün<select id="mkI">${ks.map(x=>`<option value="${x}" ${x===k?'selected':''}>${ITEMS[x].n} (${have(x)})</option>`).join('')}</select></label>
   <label>Adet<input id="mkQ" class="inp" type="number" min="1" max="${mq}" value="${q}" inputmode="numeric"></label>
@@ -1149,7 +1151,7 @@ document.addEventListener('input',e=>{const id=e.target.id;if(!/^mk[IQP]$/.test(
 async function mkList(){const k=mkForm.k,q=Math.floor(+($('#mkQ')||{}).value||0),p=Math.floor(+($('#mkP')||{}).value||0);
  if(!k||!ITEMS[k])return;if(q<1||q>MK.maxQ)return toast('Adet 1 ile '+MK.maxQ+' arasında olmalı');if(have(k)<q)return toast('Ambarda o kadar '+ITEMS[k].n+' yok');
  if(p<mkFloor(k)*q)return toast('Fiyat en az '+mkFloor(k)*q+' altın olmalı');if(p>1e8)return toast('Fiyat çok yüksek');
- if(mkMine().filter(l=>l.status==='open').length>=MK.slots)return toast('Tezgâhın dolu');
+ if(mkMine().filter(l=>l.status==='open').length>=mkSlots())return toast('Tezgâhın dolu');
  if(RM){act(()=>give(k,-q));srv({op:'list',item:k,q,price:p});await srvWait();mkForm={k:null,q:1,p:null};if(!lastRej.some(x=>x.op&&x.op.op==='list'))toast(ITEMS[k].n+' tezgâha kondu');await mkLoad();hud();return renderSheet()}
  give(k,-q);S.mk=S.mk||[];S.mk.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),item:k,q,price:p,t:now(),exp:now()+MK.hours*3600e3,status:'open'});
  mkForm={k:null,q:1,p:null};save();hud();try{await Social.mktSetMine(S.mk)}catch(e){toast('Pazara bağlanılamadı, sonra tekrar denenecek')}toast(ITEMS[k].n+' tezgâha kondu');await mkLoad();renderSheet()}
