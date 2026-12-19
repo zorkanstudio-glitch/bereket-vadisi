@@ -241,6 +241,8 @@
       birlikSet(acik) { return wrap(api('rpc/bl_set', { method: 'POST', body: { acik: !!acik } })); },
       birlikLeave() { return wrap(api('rpc/bl_leave', { method: 'POST', body: {} })); },
       birlikStart(idx) { return wrap(api('rpc/bl_start', { method: 'POST', body: { idx } })); },
+      turnuvaInfo() { return wrap(api('rpc/tr_info', { method: 'POST', body: {} })); },
+      turnuvaKaydol(on) { return wrap(api('rpc/tr_kaydol', { method: 'POST', body: { on_: !!on } })); },
       coopList() { return wrap(api('rpc/coop_list', { method: 'POST', body: {} })); },
       coopCreate(idx, acc) { return wrap(api('rpc/coop_create', { method: 'POST', body: { idx, acc } })); },
       coopJoin(id, kod) { return wrap(api('rpc/coop_join', { method: 'POST', body: { cid: id || null, kod: kod || null } })); },

@@ -991,14 +991,37 @@ function cpHarv(crop,n,c){if(!CP||!CP.active)return;const k=CP.mine.find(x=>x.id
 /* Birlik (seviye 40): lider kurar, kapasite 5'ten başlar, başarılan her birlik görevi +1 (en fazla 30). Sunucu: bl_* fonksiyonları. */
 let BL=null,blErr='',blAra='',csub='coop';
 const blOn=()=>RM0&&!!Social.birlikInfo&&Social.ready();
-async function blLoad(q){if(!blOn())return;if(q!=null)blAra=q;try{const r=await Social.birlikInfo(blAra);r.skew=Date.now()-r.now;BL=r;blErr=''}catch(e){blErr=e.message||'Birlik bilgisi alınamadı'}cpBadge();if(tab==='coop'&&csub==='birlik')renderPage()}
+async function blLoad(q){if(!blOn())return;if(q!=null)blAra=q;const tp=trLoad();try{const r=await Social.birlikInfo(blAra);r.skew=Date.now()-r.now;BL=r;blErr=''}catch(e){blErr=e.message||'Birlik bilgisi alınamadı'}await tp;cpBadge();if(tab==='coop'&&csub==='birlik')renderPage()}
 const blNow=()=>Date.now()-(BL&&BL.skew||0),blLead=()=>!!(BL&&BL.me&&BL.me.leader===cpMe());
-function blDot(){return !!(BL&&(BL.claims&&BL.claims.length||blLead()&&BL.me.apps.length))}
+function blDot(){return !!(BL&&(BL.claims&&BL.claims.length||blLead()&&BL.me.apps.length))||!!(TR&&TR.claims&&TR.claims.length)}
 const blRw=q=>`${img('coin')}${(+q.c).toLocaleString('tr-TR')} · ${q.xp} XP`;
 function blItems(q,tot){return Object.keys(q.i).map(k=>{const n=q.i[k],g=tot?Math.min(n,+(tot[k]||0)):0;return`<div class="cpi">${img(k,'ic')}<div class="nm"><b>${esc(ITEMS[k]?ITEMS[k].n:k)}</b>${tot?`<div class="cap"><i style="width:${g/n*100}%"></i></div><small>${g} / ${n}</small>`:`<small>${n} adet</small>`}</div></div>`}).join('')}
 function blHarv(item,n,c,qt){const g=BL&&BL.me&&BL.me.gorev;if(!g||g.done||!g.q.i[item])return;const need=g.q.i[item]-(+(g.tot[item]||0));if(need<=0)return;const add=Math.min(n,need);
  g.tot=Object.assign({},g.tot);g.tot[item]=(+(g.tot[item]||0))+add;const me=cpMe();let b=(g.by||[]).find(x=>x.u===me);if(!b){b={u:me,n:0};g.by=(g.by||[]).concat(b)}b.n+=add;
  if(!qt&&c)floatTxt(c[0],c[1]-74,'🛡️ Birlik +'+add,'#b9e3ff')}
+/* Birlik turnuvası: her Pazar 20:00 başlar, Cuma 20:00 biter. Lider kaydeder; ±2 üyeli 2–5 birlik eşleşir. 5 görev; ilk bitiren birlik sayısı kadar puan alır, sonrakiler birer eksik. İlk 3 birliğin üyeleri getirdikleri ürün bedelinin %100/%70/%40'ını alır. Sunucu: tr_* fonksiyonları. */
+let TR=null;
+async function trLoad(){if(!Social.turnuvaInfo)return;try{const r=await Social.turnuvaInfo();r.skew=Date.now()-r.now;TR=r}catch(e){}}
+const trNow=()=>Date.now()-(TR&&TR.skew||0);
+function tnGun(ms){const d=new Date(ms);return d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Istanbul'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'})}
+const trIn=k=>esc(ITEMS[k]?ITEMS[k].n:k);
+function trTask(t){return t.t==='hasat'?{ic:img(t.i,'ic'),tx:trIn(t.i)+' topla'}:t.t==='uretim'?{ic:img(t.i,'ic'),tx:trIn(t.i)+' üret'}:t.t==='kervan'?{ic:'<span class="trem">🐪</span>',tx:'Kervana sandık teslim et'}:{ic:'<span class="trem">📋</span>',tx:'Sipariş teslim et'}}
+const trOran=o=>'%'+Math.round(o*100);
+function trTable(v,myB){return`<div class="trt">${v.b.map(b=>`<div class="row${b.id===myB?' me':''}"><b class="trs">${b.sira}.</b><div class="nm">🛡️ ${esc(b.name)}<small>${b.uye} üye · ürün bedeli ${b.deger.toLocaleString('tr-TR')}</small></div><span class="tag">${b.puan} puan</span></div>`).join('')}</div>`}
+function trClaimsHTML(){if(!TR||!TR.claims)return'';return TR.claims.map(v=>{const p=v.pay||{};const me=v.b.find(b=>b.sira===p.sira)||{};
+ return`<div class="cp mine"><div class="cph"><b>🏆 Turnuva bitti: ${p.sira}. oldunuz${p.sira===1?' 🎉':''}</b></div>${trTable(v,me.id)}<div class="cpres" style="--c:#e0a91c"><b>Payın</b><small>${(+p.deger||0).toLocaleString('tr-TR')} değerinde ürün getirdin${p.oran>0?' · ödül oranı '+trOran(p.oran):' · ilk 3\'e giremediniz'}: ${img('coin')}${(+p.c||0).toLocaleString('tr-TR')}</small><button class="btn y" data-a="bltrc" data-k="${v.id}">${p.c>0?'Ödülü al':'Tamam'}</button></div></div>`}).join('')}
+function trHTML(lead){if(!TR)return'';const C=TR.cfg||{},o=C.oran||[1,.7,.4],now=trNow(),v=TR.cur;let h=`<h2>Birlik turnuvası</h2>`;
+ const run=v&&!v.done&&v.starts<=now;
+ if(run){const my=(v.mine&&v.mine.birlik)||(v.b.find(b=>b.id===BL.me.id)||{}).id,mb=v.b.find(b=>b.id===my)||v.b[0];
+  h+=`<div class="cp mine"><div class="cph"><b>Süren turnuva · ${v.n} birlik</b><small>${fmt((v.ends-now)/1000)} kaldı</small></div>`;
+  h+=v.g.map((t,i)=>{const T=trTask(t),g=Math.min(t.n,+((mb.prog||{})[i]||0)),fin=v.b.filter(b=>b.bitis&&b.bitis[i]!=null).sort((a,b)=>b.bitis[i]-a.bitis[i]);
+   return`<div class="cpi">${T.ic}<div class="nm"><b>${T.tx}</b><div class="cap"><i style="width:${g/t.n*100}%"></i></div><small>${g} / ${t.n}${mb.bitis&&mb.bitis[i]!=null?' · ✓ +'+mb.bitis[i]+' puan':' · ilk bitiren +'+Math.max(v.n-fin.length,1)+' puan'}${fin.length?' · bitirenler: '+fin.map(b=>esc(b.name)).join(', '):''}</small></div></div>`}).join('');
+  h+=`<p class="sub">Senin katkın: ${(v.mine?v.mine.deger:0).toLocaleString('tr-TR')} değerinde ürün. Turnuva bitince ilk 3 birliğin üyeleri getirdiklerinin ${trOran(o[0])} / ${trOran(o[1])} / ${trOran(o[2])}'ini altın olarak alır.</p>${trTable(v,my)}</div>`}
+ else if(TR.son==='yok')h+=`<div class="cp"><p class="sub">Bu hafta birliğine uygun rakip bulunamadı (en az ${C.minB||2} birlik, üye farkı en fazla ${C.fark||2}). Bir sonraki turnuvaya yeniden kaydolabilirsiniz.</p></div>`;
+ else if(v&&v.done&&!(TR.claims||[]).some(x=>x.id===v.id)&&now-v.ends<3*864e5){const me=v.b.find(b=>b.id===BL.me.id);h+=`<div class="cp"><div class="cph"><b>Son turnuva${me?': '+me.sira+'. oldunuz':''}</b></div>${trTable(v,me&&me.id)}</div>`}
+ h+=`<div class="cp"><div class="cph"><b>Sonraki turnuva</b><small>${fmt((TR.next-now)/1000)} sonra</small></div><p class="sub">${tnGun(TR.next)} başlar, ${Math.round((C.sureH||120)/24)} gün sürer. 5 görevi ilk bitiren birlik, turnuvadaki birlik sayısı kadar puan alır; sonra bitirenler birer puan eksik. En yüksek puanlı birlik kazanır.</p>`;
+ h+=lead?`<div class="cpf"><small>${TR.kayit?'Birliğin kayıtlı ✓':'Birliğin henüz kayıtlı değil'}</small><button class="btn ${TR.kayit?'g sm':'y'}" data-a="bltrk">${TR.kayit?'Kaydı geri al':'Kaydol'}</button></div>`:`<div class="cpf"><small>${TR.kayit?'Birliğin kayıtlı ✓':'Turnuvaya birlik lideri kaydeder.'}</small></div>`;
+ return h+'</div>'}
 function birlikHTML(){const C=BL&&BL.cfg||{};let h='';
  if(!RM0||!Social.birlikInfo)return'<p>Birlikler çevrimiçi oyunda: başka çiftçilerle bir birlik kurar, birlikte görev yaparsın.</p>';
  if(!Social.ready())return'<p>Birlikler için giriş yapman gerekiyor.</p>';
@@ -1006,6 +1029,7 @@ function birlikHTML(){const C=BL&&BL.cfg||{};let h='';
  h+=`<p class="sub">Birlik ${C.cap0||5} üyeyle başlar. Lider 24 saatlik birlik görevi başlatır; üyeler kendi tarlalarında hasat ettikçe ve hayvanlarından, ağaçlarından ürün topladıkça hedefe sayılır. Hedefe ulaşılırsa birliğe +1 üye yeri açılır (en fazla ${C.capMax||30}) ve katkı veren herkes getirdiğinin değerine göre altın ve XP kazanır.</p>`;
  if(BL.lv<BL.need)return h+`<div class="cp"><b>Seviye ${lvDe(BL.need)} açılır</b><p class="sub">Şu an seviye ${BL.lv}.</p></div>`;
  for(const g of BL.claims||[])h+=`<div class="cp mine"><div class="cph"><b>Birlik görevi başarıldı! 🎉</b></div>${blItems(g.q,g.tot)}<div class="cpres" style="--c:#e0a91c"><b>Payın</b><small>${g.res.n} ürün getirdin: ${blRw(g.res)}</small><button class="btn y" data-a="blclaim" data-k="${g.id}">Ödülü al</button></div></div>`;
+ h+=trClaimsHTML();
  const M=BL.me,me=cpMe();
  if(!M){
   h+=`<h2>Birlik kur</h2><div class="cp"><div class="row"><div class="nm">Birlik adı<small>3–20 karakter, harf ve rakam</small></div><input id="blad" class="inp" maxlength="20" placeholder="Bereket Ocağı" autocomplete="off"></div>
@@ -1020,6 +1044,7 @@ function birlikHTML(){const C=BL&&BL.cfg||{};let h='';
  h+=`<div class="cp mine"><div class="cph"><b>🛡️ ${esc(M.name)}</b><span class="tag">${M.acik?'Herkese açık':'Başvuruyla'}</span><small>${M.m.length}/${M.cap} üye · ${M.done} görev başarısı</small></div>`;
  if(lead)h+=`<div style="text-align:right"><button class="btn g sm" data-a="blset">${M.acik?'Başvuruya çevir':'Herkese aç'}</button></div>`;
  h+='</div>';
+ h+=trHTML(lead);
  if(g){const left=(g.ends-blNow())/1000,by={};for(const x of g.by||[])by[x.u]=x.n;
   h+=`<h2>Birlik görevi</h2><div class="cp ${act?'mine':''}"><div class="cph"><b>${act?'Süren görev':g.ok?'Görev başarıldı ✓':'Süre doldu'}</b>${act?`<small>${fmt(left)} kaldı</small>`:''}</div>${blItems(g.q,g.tot)}`;
   if(act)h+=`<p class="sub">Ödül havuzu ${blRw(g.q)}: herkes getirdiğinin değeri oranında pay alır. Hedefe ulaşılırsa birliğe +1 üye yeri.</p>`;
@@ -1034,6 +1059,8 @@ function birlikHTML(){const C=BL&&BL.cfg||{};let h='';
  return h}
 async function blAct(a,k,t){const run=(f,ok)=>busy(t,async()=>{try{const r=await f();if(ok)toast(typeof ok==='function'?ok(r):ok)}catch(e){toast(e.message||'Olmadı, tekrar dene')}await blLoad()});
  if(a==='blre')return blLoad();
+ if(a==='bltrk'){const on=!TR.kayit;return on?ask('Turnuvaya kaydol?','Birliğin '+tnGun(TR.next)+' başlayan turnuvaya kaydolur. Eşleşme üye sayısı yakın (±'+((TR.cfg||{}).fark||2)+') birliklerle yapılır.',()=>run(()=>Social.turnuvaKaydol(true),'Birlik turnuvaya kaydoldu!'),'Kaydol'):run(()=>Social.turnuvaKaydol(false),'Turnuva kaydı geri alındı')}
+ if(a==='bltrc')return busy(t,async()=>{try{const gr=await gAct([{op:'trclaim',id:+k}]);const g=gr.find(x=>x.k==='turnuva');if(g&&g.r){if(g.r.c>0)mlogAdd(g.r.c,'Turnuva ödülü','coin');toast(g.r.c>0?'Turnuva ödülü: +'+g.r.c.toLocaleString('tr-TR')+' altın':'Bu turnuvada ödül yok, bir dahaki sefere!')}hud();save()}catch(e){toast(e.message||'Ödül alınamadı')}await blLoad()});
  if(a==='blara')return blLoad(($('#blara')||{}).value||'');
  if(a==='blkur'){const ad=(($('#blad')||{}).value||'').trim(),ac=!!($('#blacik')||{}).checked;if(ad.length<3)return toast('Birlik adı en az 3 karakter olmalı');const cost=+((BL&&BL.cfg||{}).createCost||0);if(S.coins<cost)return toast('Birlik kurmak için '+cost.toLocaleString('tr-TR')+' altın gerekiyor');
   return ask('Birlik kurulsun mu?',`<b>${esc(ad)}</b> kurulur, ${cost.toLocaleString('tr-TR')} altın ödersin.`,()=>busy(t,async()=>{try{const gr=await gAct([{op:'blkur',ad,acik:ac}]);const g=gr.find(x=>x.k==='blkur');if(g&&g.c)mlogAdd(-g.c,'Birlik kuruldu: '+ad,'coin');hud();save();toast('Birlik kuruldu: '+ad)}catch(e){toast(e.message||'Birlik kurulamadı')}await blLoad()}),'Kur')}
