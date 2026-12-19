@@ -51,6 +51,7 @@ nesnede olmayan bir renk. Araç şeffaf arka planlı PNG verebiliyorsa o daha da
 5. Meyve ağaçları
 6. Köy ve modern tarz binaları
 7. Süsler, doğa, kervan
+8. Otomasyon (traktör, köylü işçi)
 
 ## 1. Yapılar
 
@@ -189,6 +190,21 @@ Her ağaç için iki resim: meyvesiz (büyürken) ve meyve dolu (toplamaya hazı
 | `kervan` | yaklaşık 2×1 | a covered wooden wagon with a cream canvas top and a small red flag, two wooden crates beside it, pulled by an ox, facing bottom-left |
 
 Çit, saman balyaları ve tarla toprağı şimdilik kodla çiziliyor.
+
+## 6. Otomasyon (seviye 15)
+
+Modern yolda traktör, Köy yolunda köylü işçi. İşlevleri aynı: 2×2 tarlayı tek işte hasat eder ya da eker.
+Çiftlikte durdukları yerin resmi ve iş sırasında tarlada gezen hâlleri:
+
+| Ad | Kare | Metin |
+|---|---|---|
+| `isci.modern` | 1×2 | a modern farm tractor parked on a 1x2 tile footprint, its length running along the right side so the long side faces bottom-right and the front points bottom-left: glossy green body, large black rear tires with yellow rims, smaller front tires, enclosed cab with clear blue-tinted glass, short black exhaust pipe, round headlights, small rear hitch, clean and new, no driver, no text or logo |
+| `isci.koy` | 2×1 | a small rustic farmhand's hut on a 2x1 tile footprint, the long wall facing bottom-left: low grey stone foundation, half-timbered cream walls with dark wooden beams, golden thatched straw roof, a wooden plank door on the long left wall, a small window on the short right wall, a wooden hoe and a pitchfork leaning on the wall beside the door, a small hay bundle on the ground next to it |
+| `is_koylu` | - | a small farmhand character, full body, walking toward bottom-left in three-quarter isometric view, holding a wooden hoe over the shoulder: wide straw hat, cream linen shirt with rolled sleeves, brown vest, brown trousers, sturdy boots, friendly round face, slightly chunky proportions; one single character, no ground, no shadow |
+
+Traktör tarlada gezerken `isci.modern` resmi küçültülüp kullanılır, ayrıca hareket resmi gerekmez.
+`is_koylu` için ortak stil metnindeki "isometric game asset ... walls" kısmı yerine
+`Game character sprite for a cozy mobile farming game, three-quarter isometric view` yaz; geri kalanı aynı.
 
 ## Teknik notlar (geliştirici için)
 
