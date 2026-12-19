@@ -91,6 +91,9 @@
     kisa: 'Mesajın en az 5 karakter olmalı', gunluk_sinir_mesaj: 'Bugün çok mesaj gönderdin, yarın tekrar dene',
     coop_var: 'Zaten süren bir co-op görevin var', coop_yok: 'Co-op bulunamadı ya da kod yanlış', coop_bitti: 'Bu co-op görevi bitti',
     coop_arkadas: 'Bu co-op yalnızca kurucunun arkadaşlarına açık', coop_dolu: 'Bu co-op dolu', coop_kurucu: 'Başkaları katıldı, kurucu ayrılamaz',
+    birlik_var: 'Zaten bir birliktesin', birlik_yok: 'Birlik bulunamadı', birlik_dolu: 'Birlik dolu', birlik_adi: 'Birlik adı 3–20 karakter olmalı: harf, rakam ve boşluk',
+    birlik_alinmis: 'Bu birlik adı alınmış, başka bir ad dene', basvuru_sinir: 'Aynı anda en fazla 3 birliğe başvurabilirsin', lider_degil: 'Bunu yalnızca birlik lideri yapabilir',
+    basvuru_yok: 'Başvuru artık yok', baska_birlikte: 'Bu oyuncu başka bir birliğe katılmış', gorev_var: 'Süren bir birlik görevi var',
     seviye: 'Seviyen henüz yetmiyor'
   };
   const say = e => ERR[e && e.code] || (e && e.status === 0 ? 'Sunucuya ulaşılamadı' : 'Bir sorun oldu, tekrar dene');
@@ -230,6 +233,15 @@
       act(ops) { return api('rpc/act', { method: 'POST', body: { ops } }); },
       /* CO-OP: liste/pano, kur, katıl (id ya da kodla), ayrıl. Ödül act > coopclaim */
       wheelInfo() { return wrap(api('rpc/wheel_info', { method: 'POST', body: {} })); },
+      birlikInfo(ara) { return wrap(api('rpc/bl_info', { method: 'POST', body: { ara: ara || null } })); },
+      birlikCreate(ad, acik) { return wrap(api('rpc/bl_create', { method: 'POST', body: { ad, acik: !!acik } })); },
+      birlikApply(id) { return wrap(api('rpc/bl_apply', { method: 'POST', body: { bid: id } })); },
+      birlikUnapply(id) { return wrap(api('rpc/bl_unapply', { method: 'POST', body: { bid: id } })); },
+      birlikDecide(u, ok) { return wrap(api('rpc/bl_decide', { method: 'POST', body: { who: u, ok: !!ok } })); },
+      birlikKick(u) { return wrap(api('rpc/bl_kick', { method: 'POST', body: { who: u } })); },
+      birlikSet(acik) { return wrap(api('rpc/bl_set', { method: 'POST', body: { acik: !!acik } })); },
+      birlikLeave() { return wrap(api('rpc/bl_leave', { method: 'POST', body: {} })); },
+      birlikStart(idx) { return wrap(api('rpc/bl_start', { method: 'POST', body: { idx } })); },
       coopList() { return wrap(api('rpc/coop_list', { method: 'POST', body: {} })); },
       coopCreate(idx, acc) { return wrap(api('rpc/coop_create', { method: 'POST', body: { idx, acc } })); },
       coopJoin(id, kod) { return wrap(api('rpc/coop_join', { method: 'POST', body: { cid: id || null, kod: kod || null } })); },

@@ -283,7 +283,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .npcrow{background:#fff6d8;border-color:#e2b84a}.tag.g{background:#4c9a3a}
 
 /* CO-OP */
-.topnav a.cpdot::after{content:'';width:8px;height:8px;border-radius:50%;background:#e2412f;margin-left:5px;box-shadow:0 0 0 2px #fff4da}
+.topnav a.cpdot::after,.seg button.cpdot::after{content:'';width:8px;height:8px;border-radius:50%;background:#e2412f;margin-left:5px;box-shadow:0 0 0 2px #fff4da}
 @media(max-width:420px){.topnav{gap:2px;padding-left:4px;padding-right:4px}.topnav a{padding:0 6.5px;font-size:12.5px}.topnav a.gear{padding:0 5px}}
 .cp{border:2px solid #e6d3b0;border-radius:14px;background:#fffaf0;padding:10px 12px;margin:0 0 10px}
 .cp.mine{border-color:var(--sun);background:#fff6d8}
@@ -309,3 +309,4 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .whsw{width:12px;height:12px;border-radius:3px;flex:none;margin-right:2px;border:1px solid rgba(0,0,0,.15)}
 .whpc{margin-left:auto;font-size:15px}
 .price.fsd{background:#e3f7d5;color:#2d6a1e}
+.seg button.cpdot::after{display:inline-block;vertical-align:middle}
