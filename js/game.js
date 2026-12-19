@@ -31,7 +31,7 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else if(e&&e.code==='yasakli')toast('Hesabın yönetici tarafından askıya alındı. Oyunda işlem yapamazsın.');else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={birlik_var:'Zaten bir birliktesin',birlik_adi:'Birlik adı 3–20 karakter olmalı: harf, rakam ve boşluk',birlik_alinmis:'Bu birlik adı alınmış, başka bir ad dene',seviye:'Seviyen henüz yetmiyor',cark_kapali:'Çark 5. seviyede açılır',cark_cevrildi:'Bugün çarkı çevirdin, gece 00:00\'da yenilenir',kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
+const REJ={isci_yok:'Önce çiftliğine traktör ya da köylü kulübesi yerleştir',birlik_var:'Zaten bir birliktesin',birlik_adi:'Birlik adı 3–20 karakter olmalı: harf, rakam ve boşluk',birlik_alinmis:'Bu birlik adı alınmış, başka bir ad dene',seviye:'Seviyen henüz yetmiyor',cark_kapali:'Çark 5. seviyede açılır',cark_cevrildi:'Bugün çarkı çevirdin, gece 00:00\'da yenilenir',kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
@@ -330,7 +330,8 @@ function sprObj(o,t){const b=B[o.t];if(!Object.keys(SPR).length||b.mini)return f
   if(st===3){const c=iso(o.x+.5,o.y+.5),s=(t/400+o.x*1.3+o.y)%6;if(s<1){const a=s*Math.PI;circ(c[0]+10,c[1]-18-s*4,2.2*Math.sin(a)+.1,'#fff')}}return true}
  if(b.fruit){const st=o.pv?3:treeStage(o),k=st===3&&SPR[o.t+'_olgun']?o.t+'_olgun':o.t;if(!spr(k,cx,by,fw))return false;if(b.bees)bees(cx,by-(b.H||34)*.75,t,o.id);if(b.pet){if(st===3&&!o.pv){const c=iso(o.x+.5,o.y+.5);bubble(c[0],c[1]-58,b.fruit)}return true}
   if(st===3&&!o.pv){const c=iso(o.x+.5,o.y+.5),s=(t/400+o.x*1.3+o.y)%6;if(s<1){const a=s*Math.PI;circ(c[0]+12,c[1]-56-s*4,2.2*Math.sin(a)+.1,'#fff')}}return true}
- const st=STY(),k=st&&SPR[o.t+'.'+st]?o.t+'.'+st:o.t;if(!SPR[k])return false;if(!b.pen&&!o.pv)poly(dia(o.x+.08,o.y+.12,w,h),'rgba(0,0,0,.13)');spr(k,cx,by,fw);
+ if(o.t==='isci'&&blkMod()&&WQ.length&&WQ[0].blk&&!o.pv){const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);ell(c[0],c[1],18,6,0,'rgba(60,40,20,.18)');return true}
+ const st=STY(),k=st&&SPR[o.t+'.'+st]?o.t+'.'+st:SPR[o.t]?o.t:SPR[o.t+'.koy']?o.t+'.koy':o.t;if(!SPR[k])return false;if(!b.pen&&!o.pv)poly(dia(o.x+.08,o.y+.12,w,h),'rgba(0,0,0,.13)');spr(k,cx,by,fw);
  if(b.pen){const busy=busyJob(o);for(let i=0;i<3;i++){const sp=busy?1:.35;const fx=o.x+1.9+Math.sin(t*.0004*sp*(i+1)+i*2.1)*.6,fy=o.y+1.7+i*.35+Math.cos(t*.0003*sp*(i+1.3)+i)*.35,q=iso(fx,fy);animal(b.pen,q[0],q[1],t,i,busy)}}
  if(b.R_){const ctr=iso(o.x+w/2,o.y+h/2),top=ctr[1]-(b.H||30)-(b.R||0)-26;if(o.done&&o.done.length)bubble(ctr[0],top,o.done[0].i);else if(o.jobs&&o.jobs.length){const j=o.jobs[0];if(j.st<=now())pbar(ctr[0],top+10,(now()-j.st)/(j.end-j.st))}}
  if(o.t==='pano'){const r=S.orders.filter(canDeliver).length;if(r){const q=up(iso(o.x+1,o.y+.5),58);circ(q[0],q[1]+Math.sin(t/260)*2,10,'#d9443b','#fff',2);g.fillStyle='#fff';g.font='800 13px "Baloo 2",sans-serif';g.textAlign='center';ftxt(r,q[0],q[1]+5+Math.sin(t/260)*2)}}
@@ -716,18 +717,20 @@ function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='no
  if(o.t==='ambar')return openStore();
  if(o.t==='pano')return openOrders();
  if(o.t==='ev')return openHelp();
+ if(o.t==='isci')return blkToggle();
  if(b.R_){if(o.done&&o.done.length){collect(o);return}return openBld(o)}
  toast(b.n)}
 /* Seviye 15 otomasyonu: Modern yolda traktör, Köy yolunda köylü işçi. Görünüş farklı, işlev aynı: 2×2 tarlayı tek işte (1 sn) hasat eder ya da eker.
    Kare başı ücret (traktöre benzin, köylüye yevmiye diye gösterilir). Sunucu: act 'isci' {n}. */
-const BLK=()=>Object.assign({lv:15,ucret:5,n:2},DATA.blok||{}),blkOpen=()=>!visit&&!!S&&S.lv>=BLK().lv,blkMod=()=>S.style==='modern';
+const BLK=()=>Object.assign({lv:15,ucret:5,n:2},DATA.blok||{}),blkMod=()=>S.style==='modern',blkOpen=()=>!visit&&!!S&&S.lv>=BLK().lv&&S.objs.some(o=>o.t==='isci');
 const blkAd=()=>blkMod()?'Traktör':'Köylü işçi',blkUc=()=>blkMod()?'benzin':'yevmiye';
 let isciOn=(()=>{try{return localStorage.getItem('bv_blk')==='1'}catch(e){return false}})(),blkKey='';
 const blkAct=()=>isciOn&&blkOpen();
 const wqFee=()=>WQ.reduce((a,q)=>a+(q.fee||0),0),wqY=q=>q.k==='h'?(q.g?q.g.reduce((a,id)=>a+hY(S.objs.find(x=>x.id===id)),0):hY(wqO(q))):q.k==='f'?q.fq:0;
 const SVG_TR='<svg viewBox="0 0 24 24"><circle cx="7" cy="16" r="4"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M4 12V5h6l2 6h7.5v4M12 11H4M17 11V7.5"/></svg>',
  SVG_KY='<svg viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="2.5"/><path d="M4 5.5h10M6.5 5.5c0-3.5 5-3.5 5 0M9 10.5v6M9 16.5l-3 5M9 16.5l3 5M5 13h8.5M18 3v18M18 3l3 2.5"/></svg>';
-function blkBar(force){const b=$('#b-blok');if(!b)return;const k=[blkOpen(),blkAct(),S&&S.style].join();if(!force&&k===blkKey)return;blkKey=k;
+function blkToggle(){if(visit||!blkOpen())return;isciOn=!isciOn;try{localStorage.setItem('bv_blk',isciOn?'1':'0')}catch(e){}setBar();updBanner();toast(isciOn?blkAd()+' işbaşında: 2×2 tarlayı tek seferde hasat eder ya da eker. Kare başı '+BLK().ucret+' altın '+blkUc()+'.':blkAd()+' dinlenmeye çekildi')}
+function blkBar(force){const b=$('#b-blok');if(!b)return;const k=[blkOpen(),blkAct(),S&&S.style].join();if(!force&&k===blkKey)return;blkKey=k;if(B.isci)B.isci.n=blkMod()?'Traktör':'Köylü kulübesi';
  b.hidden=!blkOpen();b.classList.toggle('on',blkAct());b.innerHTML=blkMod()?SVG_TR:SVG_KY;b.title=blkAd()+' — 2×2 tarlayı tek seferde hasat et ya da ek';b.setAttribute('aria-label',blkAd())}
 function blkFields(o,k){const N=BLK().n,qd=new Set(WQ.flatMap(wqIds)),ok=f=>f&&f.t==='field'&&!qd.has(f.id)&&(k==='h'?cropStage(f)===3:!f.crop);let best=null;
  for(let dy=0;dy<N;dy++)for(let dx=0;dx<N;dx++){const x0=o.x-dx,y0=o.y-dy,l=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const f=at(x0+i,y0+j);if(ok(f))l.push(f)}if(l.includes(o)&&(!best||l.length>best.l.length))best={x0,y0,l}}
@@ -754,8 +757,8 @@ function drawBlok(q,i,t){const N=BLK().n,d=dia(q.blk.x,q.blk.y,N,N),c=iso(q.blk.
   wx=A[0]+(B2[0]-A[0])*f,wy=A[1]+(B2[1]-A[1])*f,s=iso(wx,wy),dir=(B2[0]-A[0])-(B2[1]-A[1])>=0?1:-1;
  drawMach(blkMod(),s[0],s[1]+4,dir,t);pbar(c[0],c[1]-62,u)}
 /* tr: 1 traktör, 0 köylü. (x,y) alt orta nokta, dir: 1 sağa, -1 sola bakar */
-function drawMach(tr,x,y,dir,t){const k=tr?'is_traktor':'is_koylu';g.save();g.translate(x,y);g.scale(dir,1);
- if(SPR[k]){spr(k,0,0,tr?48:30);g.restore();return}
+function drawMach(tr,x,y,dir,t){const k=tr?'isci.modern':'is_koylu';g.save();g.translate(x,y);g.scale(dir,1);
+ if(SPR[k]){if(t)g.translate(0,tr?Math.sin(t/45)*.6:-Math.abs(Math.sin(t/80))*1.6);spr(k,0,4,tr?58:30);g.restore();return}
  ell(0,1,tr?21:11,tr?6:4,0,'rgba(40,25,10,.22)');
  if(tr){const b=t?Math.sin(t/45)*.6:0;g.translate(0,b);
   rr(-4,-21,22,13,3,'#2f9a52','#1d5e33',1.5);rr(-17,-34,15,22,3,'#2f9a52','#1d5e33',1.5);rr(-15,-32,11,10,2,'#c9ecff','#1d5e33',1);rr(14,-15,5,4,1,'#ffe27a');rr(9,-31,3,11,1,'#565656');
@@ -848,7 +851,7 @@ $('#lvpill').onclick=()=>{if(!visit)openSheet('syolu','Seviye yolu')};$('#lvpill
 $('#b-hand').onclick=()=>{place=null;seed=null;mode='normal';updBanner();setBar()};
 $('#b-move').onclick=()=>{place=null;seed=null;mode='move';updBanner();setBar()};
 $('#b-del').onclick=()=>{place=null;seed=null;mode='del';updBanner();setBar()};
-$('#b-oto').onclick=()=>{if(!visit)openOto()};$('#b-blok').onclick=()=>{if(visit||!blkOpen())return;isciOn=!isciOn;try{localStorage.setItem('bv_blk',isciOn?'1':'0')}catch(e){}setBar();updBanner();toast(isciOn?blkAd()+' işbaşında: 2×2 tarlayı tek seferde hasat eder ya da eker. Kare başı '+BLK().ucret+' altın '+blkUc()+'.':blkAd()+' dinlenmeye çekildi')};$('#b-gift').onclick=()=>{if(!visit)openGifts()};$('#b-ach').onclick=()=>{if(!visit)openAch()};
+$('#b-oto').onclick=()=>{if(!visit)openOto()};$('#b-blok').onclick=()=>blkToggle();$('#b-gift').onclick=()=>{if(!visit)openGifts()};$('#b-ach').onclick=()=>{if(!visit)openAch()};
 {const TB=$('.tools');TB.classList.add('mini');
  TB.addEventListener('click',e=>{if(!e.target.closest('button'))return;if(TB.classList.contains('mini')){e.stopImmediatePropagation();e.preventDefault();TB.classList.remove('mini');return}setTimeout(()=>TB.classList.add('mini'),0)},true);
  document.addEventListener('pointerdown',e=>{if(!TB.contains(e.target))TB.classList.add('mini')},true)}
