@@ -464,7 +464,7 @@ function gotTxt(g){const p=[];if(g.t&&B[g.t])p.push((B[g.t].pet?'✨ ':'')+B[g.t
 let gRows=[],gPull=0,gAuto='',gSynced=false;
 const gToday=()=>gRows.filter(g=>g.to===Social.me().uid&&g.opened&&trDay(g.t)===trDay()).length;
 const gInbox=()=>{if(!Social.ready())return[];const me=Social.me().uid,lim=trDay(now()-GF().keepDays*864e5);return gRows.filter(g=>g.to===me&&!g.opened&&g.day>=lim)};
-const giftCount=()=>(dailyNext().got?0:1)+Math.min(gInbox().length,Math.max(0,GF().openMax-gToday()));
+const giftCount=()=>(dailyNext().got?0:1)+Math.min(gInbox().length,Math.max(0,GF().openMax-gToday()))+Object.keys(S.box||{}).filter(k=>S.box[k]>0&&B[k]).length;
 async function gLoad(){if(!RM0||!Social.ready()||!Social.gifts)return;gPull=Date.now();try{gRows=await Social.gifts(trDay(now()-GF().keepDays*864e5))}catch(e){}
  const ids=[...new Set(gRows.map(g=>g.from).concat(S.friends||[]))].filter(id=>!fcache[id]);if(ids.length)try{const pr=await Social.profiles(ids);for(const id in pr)fcache[id]=Object.assign(fcache[id]||{},pr[id])}catch(e){}
  if(sheet==='gifts')renderSheet();if(tab==='kayitlar'&&ksub==='hed')renderPage()}
@@ -531,7 +531,7 @@ setTimeout(async()=>{if(!ctOn())return;await ctLoad();const n=(ctList||[]).filte
 const EV=()=>DATA.event||null,evOn=()=>{const e=EV(),d=trDay();return!!(e&&d>=e.from&&d<=e.to)};
 const pvURL=t=>{if(!prev[t])makePrev(t);return prev[t]};let evOdds=false;
 function evHTML(){const e=EV(),box=S.box||{},bk=Object.keys(box).filter(k=>box[k]>0&&B[k]);let bx='';
- if(bk.length){bx+=`<h3 class="gh">Etkinlik kutun</h3><p class="sub">Kazandığın süs ve hayvanlar burada bekler. Yerleştirdiğini silme aracıyla kutuya geri kaldırabilirsin.</p>`+bk.map(k=>`<div class="row"><img class="ic" src="${pvURL(k)}" alt=""><div class="nm">${esc(B[k].n)} ×${box[k]}<small>${esc(B[k].d||'')}</small></div><button class="btn" data-a="boxput" data-k="${k}">Yerleştir</button></div>`).join('')}
+ if(bk.length){bx+=`<h3 class="gh">Kutun</h3><p class="sub">Kazandığın ve sana hediye edilen tarla, süs ve hayvanlar burada bekler. Yerleştir'e basıp boş bir kareye dokun.</p>`+bk.map(k=>`<div class="row"><img class="ic" src="${pvURL(k)}" alt=""><div class="nm">${esc(B[k].n)} ×${box[k]}<small>${esc(B[k].d||'')}</small></div><button class="btn" data-a="boxput" data-k="${k}">Yerleştir</button></div>`).join('')}
  if(!e||!evOn())return bx;let h;
  const ev=S.ev&&S.ev.id===e.id?S.ev:{n:0,g:[]},left=Math.max(0,Math.ceil((new Date(e.to+'T23:59:59+03:00')-Date.now())/864e5));
  const tot=e.pool.reduce((a,p)=>a+p.w,0),pn=p=>p.t?B[p.t]&&B[p.t].n:p.bv?p.bv+' BV':'Altın ya da ekin',pc=p=>{const v=Math.round(p.w/tot*1000)/10;return'%'+String(v).replace('.',',')};
