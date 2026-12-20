@@ -227,6 +227,26 @@ Traktör tarlada gezerken `isci.modern` resmi küçültülüp kullanılır, ayr�
 `is_koylu` için ortak stil metnindeki "isometric game asset ... walls" kısmı yerine
 `Game character sprite for a cozy mobile farming game, three-quarter isometric view` yaz; geri kalanı aynı.
 
+## 7. Koleksiyon parçaları
+
+Her koleksiyonun 9 parça resmi olur: `kol_<kimlik>_1` … `kol_<kimlik>_9` (sıra, yönetim panelindeki parça sırasıdır).
+Ürün ikonlarındaki stil metnini kullan (izometrik değil, tek nesne, magenta arka plan). Resim yoksa oyunda numaralı yapboz görünür.
+Yeni bir koleksiyonun parça adlarını panele yazınca bana söyle, o koleksiyonun metinlerini de hazırlarım.
+
+**Çikolata Koleksiyonu** (kimlik `cikolata`):
+
+| Ad | Parça | Metin |
+|---|---|---|
+| `kol_cikolata_1` | Kakao çekirdeği | three roasted brown cocoa beans, one split open |
+| `kol_cikolata_2` | Kakao meyvesi | a ripe orange-yellow cocoa pod cut in half showing white pulp and beans |
+| `kol_cikolata_3` | Çikolata tableti | a milk chocolate bar with a few squares broken off, partly unwrapped from gold foil |
+| `kol_cikolata_4` | Çikolatalı kurabiye | a round cookie with chocolate chips, a small bite taken |
+| `kol_cikolata_5` | Pralin | a glossy dark chocolate praline with a white drizzle on top, in a paper cup |
+| `kol_cikolata_6` | Sıcak çikolata | a red mug of hot chocolate with whipped cream and a little steam |
+| `kol_cikolata_7` | Çikolata kalıbı | a silicone heart-shaped chocolate mold with two filled hearts |
+| `kol_cikolata_8` | Trüf | three round cocoa-dusted chocolate truffles |
+| `kol_cikolata_9` | Çikolata kutusu | an open heart-shaped red gift box of assorted chocolates with a gold ribbon |
+
 ## Teknik notlar (geliştirici için)
 
 - Resimler `img/<ad>.png`, ayarlar `img/resimler.json` içinde: `{"ad": {"k": 1, "dx": 0, "dy": 0}}`.

@@ -312,3 +312,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .seg button.cpdot::after{display:inline-block;vertical-align:middle}
 .trem{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px}
 .trt{margin-top:6px}.trt .row{padding:6px 8px;border-radius:10px}.trt .row.me{background:#fff0b8}.trs{width:26px;font-size:18px;color:#8a5a20}
+/* Koleksiyonlar */
+.kolh{background:#fff6df;border:2px solid #e7cf9c;border-radius:14px;padding:10px 12px;margin-bottom:10px}.kolh b{display:block;font-size:17px}.kolh small{color:#8a6a3e}.kolh .cap{margin-top:6px}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp{position:relative;background:#fff;border:2px solid #e7cf9c;border-radius:14px;padding:8px 4px 6px;text-align:center}.kp small{display:block;font-size:11.5px;line-height:1.2;color:#8a6a3e;margin-top:4px}
+.kp .kpi{filter:grayscale(1) brightness(.75);opacity:.45}.kp.on{border-color:#e0a91c;background:#fffbea}.kp.on .kpi{filter:none;opacity:1}.kp.on small{color:#4a2e14;font-weight:700}
+.kp i{position:absolute;top:4px;right:6px;font-style:normal;color:#3d9a3a;font-weight:900}
+.kpi,.kpb{width:54px;height:54px;object-fit:contain;display:inline-grid;place-items:center;position:relative}.kpb{width:96px;height:96px}
+.kpf{display:inline-block!important}.kpf img{position:absolute;left:0;top:0;width:100%!important;height:100%!important;margin:0!important;max-width:none!important}.kpf b{position:absolute;inset:0;padding-top:14%;display:grid;place-items:center;font-size:18px;color:#6b3d0c}.kpb.kpf b{font-size:30px}
+.kodl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ko{background:#fff;border:2px solid #e7cf9c;border-radius:14px;padding:8px 4px;text-align:center}.ko small{display:block;color:#8a6a3e;font-size:12px}.ko span{display:block;font-size:22px;margin:2px 0}.ko span img{width:26px;height:26px}.ko b{font-size:13px}.ko i{display:block;font-style:normal;color:#3d9a3a;font-size:12px;font-weight:800}.ko.on{border-color:#7cc36a;background:#f2fbea}
+.kpop{text-align:center}.kpop b{display:block;font-size:18px;margin-top:6px}.kpop small{color:#8a6a3e}.kpop .kod{margin:8px 0 0;font-weight:700}.kpop .kod img{width:18px;height:18px;vertical-align:-3px}
+#b-kol{font-size:11px;letter-spacing:-.3px}
+@media(max-width:480px){.bar{gap:4px;padding:6px}.bar button{width:47px;font-size:11px}#b-kol{font-size:9.5px}}

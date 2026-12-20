@@ -19,6 +19,7 @@ input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.box{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
 .box label{display:block;margin:10px 0 4px;font-weight:600}.box input{width:100%}.msg{min-height:1.4em;margin-top:8px;color:var(--red)}
 .bars{display:grid;grid-template-columns:90px 1fr 50px;gap:4px 8px;align-items:center;font-size:.85rem}.bars i{display:block;height:12px;background:var(--g);border-radius:3px;min-width:1px}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kgrid input{width:100%}.kchk{display:flex;flex-wrap:wrap;gap:4px 14px}.kchk label{white-space:nowrap}.kol.on{border-color:var(--g);box-shadow:0 0 0 2px #cfe6c4}.knum{width:90px}
 .post{border-bottom:1px solid var(--line);padding:8px 0}.post.hid{opacity:.55}.post p{margin:4px 0;white-space:pre-wrap;word-break:break-word}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2d2a22;color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:9}
 </style></head><body>
@@ -59,9 +60,9 @@ $('#out').onclick=()=>{sessionStorage.removeItem('bv-adm-rt');at=rt=null;showLog
 async function start(){let ok=false;try{ok=await rpc('is_admin')}catch(e){}
  if(!ok){sessionStorage.removeItem('bv-adm-rt');at=null;$('#lmsg').textContent=ERR.yetki;showLogin();return}
  $('#login').hidden=true;$('#app').hidden=false;try{CFG=await rpc('adm_config')}catch(e){}render()}
-const TABS=[['ozet','Özet'],['oyuncular','Oyuncular'],['mesaj','Mesajlar'],['sikayet','Şikâyetler'],['forum','Forum'],['ayar','Oyun ayarları'],['kayit','İşlem kaydı']];
+const TABS=[['ozet','Özet'],['oyuncular','Oyuncular'],['mesaj','Mesajlar'],['sikayet','Şikâyetler'],['forum','Forum'],['kol','Koleksiyonlar'],['ayar','Oyun ayarları'],['kayit','İşlem kaydı']];
 function render(){$('#nav').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('');
- $('#main').innerHTML='<p class="mut">Yükleniyor…</p>';({ozet,oyuncular,mesaj,sikayet,forum,ayar,kayit})[tab]().catch(e=>{$('#main').innerHTML=`<p class="msg">${esc(e.message)}</p>`})}
+ $('#main').innerHTML='<p class="mut">Yükleniyor…</p>';({ozet,oyuncular,mesaj,sikayet,forum,kol,ayar,kayit})[tab]().catch(e=>{$('#main').innerHTML=`<p class="msg">${esc(e.message)}</p>`})}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}});
 
 async function ozet(){const s=await rpc('adm_stats'),mx=Math.max(1,...s.days.map(d=>d.prodPlayers)),mn=Math.max(1,...s.days.map(d=>d.new));
@@ -144,7 +145,46 @@ async function ayar(){CFG=await rpc('adm_config');const D=CFG.data,secs=Object.k
   if(!confirm('"'+cur+'" bölümü kaydedilsin mi? Bütün oyuncuları etkiler.'))return;
   try{const r=await rpc('adm_config_set',{sec:cur,val:v});toast('Kaydedildi · veri sürümü '+r.version);ayar()}catch(e){toast(e.message)}}}
 
-async function kayit(){const L=await rpc('adm_logs',{lim:300});const OP={give:'Ver/al',ban:'Askıya alma',unban:'Askı kaldırma',delete:'Hesap silme',report:'Şikâyet',post:'Forum',config:'Ayar'};
+/* Koleksiyonlar: game_config.kol. Oyun aktif koleksiyonun parçalarını kaynak listesindeki etkinlik nesnelerinden düşürür.
+   Ödül 3/6/9. parçada altın, XP, BV. Kurayı sunucu (act) yapar; burada yalnızca ayar yazılır. */
+async function kol(){CFG=await rpc('adm_config');const D=CFG.data,BLD=D.buildings||{},saved=new Set(((D.kol||{}).liste||[]).map(c=>c.id));
+ let K=JSON.parse(JSON.stringify(D.kol||{aktif:'',sans:.5,sansHasat:.25,cdH:12,liste:[]}));K.liste=K.liste||[];
+ const EVK=Object.keys(BLD).filter(k=>BLD[k].cat==='ev'),num=(v,d)=>{const n=Number(v);return isFinite(n)?n:d};
+ const read=()=>{K.aktif=$('#kakt').value;K.sans=num($('#ks').value,50)/100;K.sansHasat=num($('#ksh').value,25)/100;K.cdH=num($('#kcd').value,12);
+  K.liste=[...document.querySelectorAll('.kol')].map(el=>({id:el.querySelector('[data-f=id]').value.trim(),n:el.querySelector('[data-f=n]').value.trim(),
+   parca:[...el.querySelectorAll('[data-f=p]')].map(i=>i.value.trim()),kaynak:[...el.querySelectorAll('[data-f=k]:checked')].map(i=>i.value),
+   odul:{c:Math.round(num(el.querySelector('[data-f=c]').value,0)),xp:Math.round(num(el.querySelector('[data-f=xp]').value,0)),bv:Math.round(num(el.querySelector('[data-f=bv]').value,0))}}))};
+ const check=()=>{const ids=new Set();for(const c of K.liste){if(!/^[a-z0-9_-]{2,20}$/.test(c.id))return'Kimlik 2–20 karakter olmalı: küçük harf, rakam, - ve _ ("'+c.id+'")';if(ids.has(c.id))return'Aynı kimlik iki kez: '+c.id;ids.add(c.id);
+   if(!c.n)return c.id+': ad boş';if(c.parca.some(x=>!x))return c.n+': 9 parçanın hepsine ad ver';if(!c.kaynak.length)return c.n+': en az bir kaynak nesne seç';
+   if([c.odul.c,c.odul.xp,c.odul.bv].some(v=>v<0))return c.n+': ödül eksi olamaz'}
+  if(K.aktif&&!ids.has(K.aktif))return'Açık koleksiyon listede yok';if(!(K.sans>=0&&K.sans<=1&&K.sansHasat>=0&&K.sansHasat<=1))return'Şans %0–100 arası olmalı';if(!(K.cdH>=1))return'Bekleme en az 1 saat';return''};
+ const save=async(msg,akt)=>{read();if(akt!==undefined)K.aktif=akt;const e=check();if(e)return toast(e);if(!confirm(msg||'Koleksiyon ayarları kaydedilsin mi? Bütün oyuncuları etkiler.'))return;
+  try{const r=await rpc('adm_config_set',{sec:'kol',val:K});toast('Kaydedildi · veri sürümü '+r.version);kol()}catch(er){toast(er.message)}};
+ const card=c=>{const on=K.aktif===c.id,P=(c.parca||[]).concat(Array(9).fill('')).slice(0,9),o=c.odul||{};
+  return`<div class="panel kol${on?' on':''}" style="margin:12px 0"><div class="row"><b style="font-size:1.05rem">${esc(c.n||'Yeni koleksiyon')}</b>${on?'<span class="tag g">Şu an açık</span>':''}<span class="sp" style="flex:1"></span>
+   ${on?'':`<button class="b" data-ka="start" data-id="${esc(c.id)}">Bunu başlat</button>`}<button class="b r" data-ka="del" data-id="${esc(c.id)}" ${on?'disabled title="Açık koleksiyon silinemez"':''}>Sil</button></div>
+   <div class="row"><label>Kimlik <input data-f="id" value="${esc(c.id)}" ${saved.has(c.id)?'readonly title="Kaydedilmiş koleksiyonun kimliği değişmez (oyuncu ilerlemesi buna bağlı)"':''} placeholder="ornek: bahar-2027" style="width:150px"></label>
+   <label>Ad <input data-f="n" value="${esc(c.n||'')}" placeholder="Bahar Koleksiyonu" style="width:240px"></label></div>
+   <h3>Parçalar (9)</h3><div class="kgrid">${P.map((x,i)=>`<input data-f="p" value="${esc(x)}" placeholder="${i+1}. parça">`).join('')}</div>
+   <p class="mut" style="font-size:.85rem;margin:6px 0">Görsel: oyunda <code>img/kol_${esc(c.id||'kimlik')}_1.png</code> … <code>_9.png</code>. Görsel yoksa numaralı yapboz görünür.</p>
+   <h3>Parçalar hangi etkinlik nesnelerinden çıksın?</h3><div class="kchk">${EVK.map(k=>`<label><input type="checkbox" data-f="k" value="${esc(k)}" ${(c.kaynak||[]).includes(k)?'checked':''}> ${esc(BLD[k].n)} <span class="mut">(${BLD[k].fruit?'ürün toplarken':'dokununca'})</span></label>`).join('')||'<span class="mut">Etkinlik nesnesi yok.</span>'}</div>
+   <h3>Ödüller</h3><div class="row"><label>3. parça: altın <input class="knum" data-f="c" type="number" min="0" value="${esc(o.c??1000)}"></label><label>6. parça: XP <input class="knum" data-f="xp" type="number" min="0" value="${esc(o.xp??150)}"></label><label>9. parça: BV <input class="knum" data-f="bv" type="number" min="0" value="${esc(o.bv??5)}"></label></div></div>`};
+ const draw=()=>{$('#main').innerHTML=`<h2>Koleksiyonlar</h2>
+  <p class="mut">Oyuncular açık koleksiyonun 9 parçasını, seçtiğin etkinlik nesnelerinden bulur: ürün veren hayvan ve ağaçlarda ürün toplarken, süslerde belirli saatte bir dokununca. Hep eksik parçalardan biri çıkar. 3., 6. ve 9. parçada sırayla altın, XP ve BV verilir. Oyuncunun ilerlemesi koleksiyon başına saklanır; bir koleksiyonu sonra yeniden açarsan kaldığı yerden devam eder. <b>Claude sayfasındaki deneme sürümü ayrı bir kopya okur;</b> onu güncellemek için Claude'a "Claude kopyasını güncelle" de.</p>
+  <div class="panel"><div class="row"><label><b>Şu an açık koleksiyon</b> <select id="kakt"><option value="">— Kapalı —</option>${K.liste.map(c=>`<option value="${esc(c.id)}" ${K.aktif===c.id?'selected':''}>${esc(c.n||c.id)}</option>`).join('')}</select></label></div>
+  <div class="row"><label>Süste parça şansı % <input id="ks" class="knum" type="number" min="0" max="100" value="${Math.round(num(K.sans,.5)*100)}"></label>
+  <label>Süste bekleme (saat) <input id="kcd" class="knum" type="number" min="1" value="${esc(num(K.cdH,12))}"></label>
+  <label>Ürün toplarken şans % <input id="ksh" class="knum" type="number" min="0" max="100" value="${Math.round(num(K.sansHasat,.25)*100)}"></label></div>
+  <div class="row"><button class="b" id="ksave">Kaydet</button><button class="b g" id="kadd">+ Yeni koleksiyon</button><button class="b g" id="kreset">Değişiklikleri geri al</button></div></div>
+  ${K.liste.map(card).join('')||'<p class="mut">Henüz koleksiyon yok. "+ Yeni koleksiyon" ile ekle.</p>'}`;
+  $('#ksave').onclick=()=>save();$('#kreset').onclick=()=>kol();
+  $('#kadd').onclick=()=>{read();K.liste.push({id:'',n:'',parca:[],kaynak:[],odul:{c:1000,xp:150,bv:5}});draw();const l=document.querySelectorAll('.kol');l[l.length-1].scrollIntoView({behavior:'smooth'})};
+  $('#main').querySelectorAll('[data-ka]').forEach(b=>b.onclick=()=>{read();const id=b.dataset.id;
+   if(b.dataset.ka==='del'){const j=b.closest('.kol')?[...document.querySelectorAll('.kol')].indexOf(b.closest('.kol')):-1;if(!confirm('Bu koleksiyon listeden silinsin mi? Kaydet\'e basınca kalıcı olur.'))return;K.liste.splice(j,1);draw();return}
+   const j=[...document.querySelectorAll('.kol')].indexOf(b.closest('.kol')),nid=(K.liste[j]||{}).id;save('"'+((K.liste[j]||{}).n||nid)+'" başlatılsın mı? Önceki açık koleksiyon kapanır; oyuncuların ilerlemesi silinmez.',nid)})};
+ draw()}
+
+async function kayit(){const L=await rpc('adm_logs',{lim:300});const OP={kol:'Koleksiyon',give:'Ver/al',ban:'Askıya alma',unban:'Askı kaldırma',delete:'Hesap silme',report:'Şikâyet',post:'Forum',config:'Ayar'};
  $('#main').innerHTML=`<h2>İşlem kaydı</h2><table><tr><th>Zaman</th><th>Yönetici</th><th>İşlem</th><th>Oyuncu</th><th>Ayrıntı</th></tr>${L.map(l=>`<tr><td>${when(l.t)}</td><td>${esc(l.admin||'')}</td><td>${esc(OP[l.op]||l.op)}</td><td>${esc(l.target||'')}</td><td class="mut" style="font-size:.85rem">${esc(JSON.stringify(l.d))}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Kayıt yok.</td></tr>'}</table>`}
 
 (async()=>{if(sessionStorage.getItem('bv-adm-rt')&&await token())return start();showLogin()})();
