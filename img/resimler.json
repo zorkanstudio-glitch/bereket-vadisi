@@ -604,5 +604,50 @@
  },
  "yem.modern": {
   "aci": 1
+ },
+ "posta_mavi": {
+  "k": 0.55
+ },
+ "posta_yesil": {
+  "k": 0.55
+ },
+ "posta_mor": {
+  "k": 0.55
+ },
+ "hamak_mavi": {
+  "k": 0.85
+ },
+ "hamak_yesil": {
+  "k": 0.85
+ },
+ "hamak_mor": {
+  "k": 0.85
+ },
+ "kus_evi_mavi": {
+  "k": 0.6
+ },
+ "kus_evi_yesil": {
+  "k": 0.6
+ },
+ "kus_evi_mor": {
+  "k": 0.6
+ },
+ "traktor_mavi": {
+  "k": 0.85
+ },
+ "traktor_yesil": {
+  "k": 0.85
+ },
+ "kopek_kulubesi_mavi": {
+  "k": 0.8
+ },
+ "kopek_kulubesi_yesil": {
+  "k": 0.8
+ },
+ "korkuluk_kirmizi": {
+  "k": 0.55
+ },
+ "korkuluk_yesil": {
+  "k": 0.55
  }
 }
