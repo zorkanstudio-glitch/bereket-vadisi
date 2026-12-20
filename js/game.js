@@ -31,11 +31,11 @@ async function sqFlush(){if(!RM0||sqBusy||!Social.act)return;sqBusy=true;const o
  try{await Store.saveNow();const t0=Date.now();const r=await Social.act(ops);srvSync(r,t0)}
  catch(e){if(!e||e.status===0||e.status>=500||e instanceof TypeError){SQ=ops.concat(SQ);retry=5000}else if(e&&e.code==='yasakli')toast('Hesabın yönetici tarafından askıya alındı. Oyunda işlem yapamazsın.');else console.warn('sunucu',e)}
  finally{sqBusy=false;if(SQ.length)sqT=setTimeout(sqFlush,retry||300)}}
-const REJ={olmadi:'Henüz hazır değil',kol_yok:'Bu nesneden şu an koleksiyon parçası çıkmıyor',isci_yok:'Önce çiftliğine traktör ya da köylü kulübesi yerleştir',birlik_var:'Zaten bir birliktesin',birlik_adi:'Birlik adı 3–20 karakter olmalı: harf, rakam ve boşluk',birlik_alinmis:'Bu birlik adı alınmış, başka bir ad dene',seviye:'Seviyen henüz yetmiyor',cark_kapali:'Çark 5. seviyede açılır',cark_cevrildi:'Bugün çarkı çevirdin, gece 00:00\'da yenilenir',kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
+const REJ={olmadi:'Henüz hazır değil',isci_yok:'Önce çiftliğine traktör ya da köylü kulübesi yerleştir',birlik_var:'Zaten bir birliktesin',birlik_adi:'Birlik adı 3–20 karakter olmalı: harf, rakam ve boşluk',birlik_alinmis:'Bu birlik adı alınmış, başka bir ad dene',seviye:'Seviyen henüz yetmiyor',cark_kapali:'Çark 5. seviyede açılır',cark_cevrildi:'Bugün çarkı çevirdin, gece 00:00\'da yenilenir',kendi:'Kendi paylaşımını tebrik edemezsin',curumemis:'Bu ekin çürümemiş',kervan_yok:'Kervan şu an çiftlikte değil',yuklu:'Bu sandık zaten yüklendi',secildi:'Yolunu zaten seçmişsin',sinir:'Bundan daha fazla alamazsın',yer:'Buraya konamaz',sira:'Sıra dolu',arazi:'Bu arazi henüz senin değil',seviye:'Seviyen yetmiyor',dolu:'Önce hasat et',fiyat:'Fiyat taban fiyatın altında',tezgah_dolu:'Tezgâhın dolu',satildi:'Bu ürün artık satışta değil',kendi:'Kendi ürününü alamazsın',altin:'Altının yetmiyor',ambar:'Ambarında yer yok',yok:'Ambarda o kadar ürün yok',gecersiz:'Geçersiz işlem',curumedi:'Bu ekin henüz çürümedi',bekliyor:'Bu yere yeni sipariş henüz gelmedi',bos:'Tarla zaten boş',bv:'BV yetmiyor',oldu:'Bu zaten hazır',alindi:'Bugünün hediyesini zaten aldın',gonderildi:'Bugün bu arkadaşına hediye gönderdin',eski:'Bu hediyenin süresi geçmiş',eksik:'Bu kademeye henüz ulaşmadın',yasakli:'Hesabın yönetici tarafından askıya alındı',tamam:'Bu başarımı tamamladın'};
 function srvPull(){if(!RM0||!Social.act)return;if(SQ.length||sqBusy){clearTimeout(sqT);sqT=setTimeout(sqFlush,300);return}const t0=Date.now();Social.act([]).then(r=>srvSync(r,t0)).catch(()=>{})}
 let lastRej=[];
 async function srvWait(){clearTimeout(sqT);for(let i=0;i<60&&(SQ.length||sqBusy);i++){if(!sqBusy)await sqFlush();else await new Promise(r=>setTimeout(r,100))}}
-function srvSync(r,t0){if(!r)return;const t1=Date.now();SKEW=r.t-(t0+t1)/2;lastRej=r.rej||[];for(const x of r.gres||[])if(/^kol/.test(x.k))setTimeout(()=>kolSonuc(x,r),250);
+function srvSync(r,t0){if(!r)return;const t1=Date.now();SKEW=r.t-(t0+t1)/2;lastRej=r.rej||[];{const kl=(r.gres||[]).filter(x=>x.k==='kol');if(kl.length)setTimeout(()=>kolSonuc(kl,r),250)}
  const mr=lastRej.find(x=>x.op&&!['harvest','plant','ack','collect'].includes(x.op.op));
  if(mr)toast(REJ[mr.why]||'Pazar işlemi yapılamadı');
  else if(r.rej&&r.rej.length){console.warn('Sunucu bazı işlemleri kabul etmedi',r.rej);if(r.rej.some(x=>/ambar|altin|olmadi|curudu|seviye|yok|yer|sinir/.test(x.why)))toast('Bazı işlemler sunucuda geçersiz sayıldı; çiftliğin sunucudaki hâline döndü')}
@@ -534,39 +534,35 @@ setTimeout(async()=>{if(!ctOn())return;await ctLoad();const n=(ctList||[]).filte
 /* Etkinlik: game_config > event. Arkadaş hediyeleri etkinlik süresince şans kutusudur (kurayı sunucu yapar). Kazanılan süs ve hayvanlar
    S.box'a (etkinlik kutusu) girer; oradan yerleştirilir, silme modunda kutuya geri kalkar. */
 /* ---------- Koleksiyonlar ----------
-   Yönetici aktif koleksiyonu seçer (site/admin › Koleksiyonlar → game_config.kol). 9 parça; parçalar aktif koleksiyonun
-   kaynak listesindeki etkinlik nesnelerinden çıkar: ürün veren hayvan/ağaçta ürün toplarken, süste cdH saatte bir dokununca.
-   Kurayı sunucu yapar (act 'pick' / 'kolara'); 3/6/9. parçada altın, XP, BV. Görsel: img/kol_<id>_<1-9>.png (yoksa yapboz). */
-const KOL=()=>Object.assign({sans:.5,sansHasat:.25,cdH:12,liste:[]},DATA.kol||{}),KC=()=>{const k=KOL();return k.aktif&&k.liste.find(c=>c.id===k.aktif)||null};
-const kolKay=t=>{const c=KC();return!!(c&&!kolBitti(c)&&(c.kaynak||[]).includes(t))},kolSt=()=>{const c=KC();return Object.assign({p:[],o:0},c&&(S.kol||{})[c.id])};
-const kolN=c=>Math.min(9,(c.parca||[]).length),kolRdy=o=>{const b=B[o.t];return!!(RM0&&!visit&&b&&b.cat==='ev'&&!b.fruit&&kolKay(o.t)&&kolSt().p.length<kolN(KC())&&now()-(o.kt||0)>=KOL().cdH*36e5)};
+   Çıkartma albümü. Parça = etkinlik nesnesi (süs, hayvan, ağaç): oyuncu nesneyi elde etmişse (çiftlikte ya da kutusunda)
+   çıkartması albüme eklenir. Yönetici aktif koleksiyonu ve parçalarını seçer (site/admin › Koleksiyonlar → game_config.kol).
+   Sahipliği sunucu tarar (act sonunda kol_sync); parça sayısının 1/3, 2/3 ve tamamında altın, XP, BV. */
+const KOL=()=>Object.assign({liste:[]},DATA.kol||{}),KC=()=>{const k=KOL();return k.aktif&&k.liste.find(c=>c.id===k.aktif)||null};
+const kolP=c=>(c.parca||[]).filter(t=>B[t]),kolSt=()=>{const c=KC();return Object.assign({p:[],o:0},c&&(S.kol||{})[c.id])},kolTh=N=>[Math.ceil(N/3),Math.ceil(N*2/3),N];
 const kolSon=c=>c&&c.bitis?new Date(c.bitis+'T23:59:59+03:00').getTime():0,kolBitti=c=>!!(kolSon(c)&&now()>kolSon(c));
-/* çıkartma: tırtıklı rozet (SVG) + parça resmi; eksik parça koyu siluet */
+/* çıkartma: tırtıklı rozet (SVG) + nesnenin kendi resmi; eksikse koyu siluet */
 const KSP=(()=>{let d='';for(let i=0;i<=160;i++){const a=i/160*Math.PI*2,r=45+3.6*Math.cos(a*18);d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return d+'Z'})();
 const KRK=['#f7a1a8','#ffd65c','#a9dcf5','#bfe59a','#d9b8f2'];
-function kolImg(c,i,cls='kpi'){const k='kol_'+c.id+'_'+(i+1);return SPR[k]?`<img class="${cls}" src="img/${k}.png" alt="">`:`<span class="${cls} kpf"><img src="${iconURL.kol}" alt=""><b>${i+1}</b></span>`}
-function kolStk(c,i,on,big){return`<div class="kst${on?' on':''}${big?' big':''}" style="--kr:${on?KRK[i%KRK.length]:'#93a9c9'}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${KSP}"/></svg>${kolImg(c,i)}${on?'':'<em>🔍</em>'}</div>`}
-function kolAra(o){const b=B[o.t];if(!RM0)return toast('Koleksiyon parçaları çevrimiçi oyunda aranır');const c=KC();if(kolSt().p.length>=kolN(c))return toast(c.n+' tamamlandı 🎉');
- const left=KOL().cdH*36e5-(now()-(o.kt||0));if(left>0)return toast(b.n+': '+fmt(left/1000)+' sonra yeniden arayabilirsin');
- o.kt=now();srv({op:'kolara',id:o.id});const p=iso(o.x+OW(o)/2,o.y+OH(o)/2);floatTxt(p[0],p[1]-(b.H||40),'🔍 Aranıyor…','#fff')}
-function kolSonuc(x,r){const c=KC();if(x.k==='kol0')return toast('Aradın ama bu sefer parça çıkmadı. '+KOL().cdH+' saat sonra yeniden dene');if(x.k==='kolt')return toast(c?c.n+' zaten tamam 🎉':'Koleksiyon tamam');if(x.k==='kolb')return toast('Koleksiyon sezonu bitti');
- if(!c||c.id!==x.id)return;if(r&&!SQ.length)S.kol=r.kol||S.kol;const od=[x.c?img('coin')+' +'+x.c.toLocaleString('tr-TR')+' altın':'',x.xp?'⭐ +'+x.xp+' XP':'',x.bv?img('bv')+' +'+x.bv+' BV':''].filter(Boolean);
+function kolStk(t,i,on,big){return`<div class="kst${on?' on':''}${big?' big':''}" style="--kr:${on?KRK[i%KRK.length]:'#93a9c9'}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${KSP}"/></svg><img class="kpi" src="${pvURL(t)}" alt="">${on?'':'<em>🔍</em>'}</div>`}
+/* etkinlik nesnesi nasıl elde edilir: şans kutusu, hediye hedefi, paket */
+function kolNere(t){const e=EV(),L=[];if(e){const tot=e.pool.reduce((a,p)=>a+p.w,0),p=e.pool.find(q=>q.t===t);if(p)L.push(['🎁','Arkadaş hediyelerindeki şans kutusundan','%'+String(Math.round(p.w/tot*1000)/10).replace('.',',')+' şansla']);
+ for(const q of e.goals||[])if(q.t===t)L.push(['🏆','Etkinlik ödülü',q.n+' hediye açınca']);for(const p of e.packs||[])if(p.t[t])L.push([img('bv'),esc(p.n),p.bvc+' BV']);}
+ return L.length?L.map(([ic,a,b])=>`<div class="row"><span class="ic kic">${ic}</span><div class="nm">${a}<small>${b}</small></div></div>`).join(''):'<p class="note">Bu nesne etkinlik süresince hediye ve paketlerden gelir.</p>'}
+function kolSonuc(L,r){const c=KC();if(!c||!L.length)return;if(r&&!SQ.length&&r.kol)S.kol=r.kol;const x=L[L.length-1],P=kolP(c);
+ const od=L.flatMap(x=>[x.c?img('coin')+' +'+x.c.toLocaleString('tr-TR')+' altın':'',x.xp?'⭐ +'+x.xp+' XP':'',x.bv?img('bv')+' +'+x.bv+' BV':'']).filter(Boolean);
  if(typeof hud==='function')hud();if(sheet==='kol')renderSheet();
- ask(x.n>=kolN(c)?'Koleksiyon tamamlandı! 🎉':'Yeni çıkartma! 🧩',`<div class="kpop">${kolStk(c,x.p,1,1)}<b>${esc(c.parca[x.p])}</b><small>${esc(c.n)} · ${x.n}/${kolN(c)}</small>${od.length?`<p class="kod">Ödül: ${od.join(' · ')}</p>`:''}</div>`,()=>openSheet('kol','Koleksiyonlar'),'Albüme bak')}
-function kolNere(c){const K=KOL(),pc=v=>'%'+Math.round(v*100);return(c.kaynak||[]).filter(t=>B[t]).map(t=>{const b=B[t],mine=S.objs.filter(o=>o.t===t).length;
- return`<div class="row"><img class="ic" src="${pvURL(t)}" alt=""><div class="nm">${esc(b.n)}<small>${b.fruit?'Ürününü toplarken '+pc(K.sansHasat)+' şansla':K.cdH+' saatte bir dokun, '+pc(K.sans)+' şansla'}</small></div><b>${mine?'Sende '+mine:'Sende yok'}</b></div>`}).join('')}
-function kolDetay(i){const c=KC();if(!c)return;const on=kolSt().p.includes(i);
- ask(esc(c.parca[i]),`<div class="kpop">${kolStk(c,i,on,1)}<small>${on?'Bu çıkartma albümünde ✓':'Henüz bulmadın. Şu etkinlik nesnelerinden çıkabilir:'}</small></div>${on?'':kolNere(c)}`,()=>openSheet('kol','Koleksiyonlar'),'Albüme dön')}
+ ask(x.n>=x.N?'Koleksiyon tamamlandı! 🎉':L.length>1?L.length+' yeni çıkartma! 🧩':'Yeni çıkartma! 🧩',`<div class="kpop"><div class="kpl">${L.map(y=>kolStk(y.t,Math.max(0,P.indexOf(y.t)),1,L.length===1)).join('')}</div><b>${L.map(y=>esc(B[y.t]?B[y.t].n:y.t)).join(', ')}</b><small>${esc(c.n)} · ${x.n}/${x.N}</small>${od.length?`<p class="kod">Ödül: ${od.join(' · ')}</p>`:''}</div>`,()=>openSheet('kol','Koleksiyonlar'),'Albüme bak')}
+function kolDetay(i){const c=KC();if(!c)return;const t=kolP(c)[i];if(!t)return;const on=kolSt().p.includes(t);
+ ask(esc(B[t].n),`<div class="kpop">${kolStk(t,i,on,1)}<small>${on?'Bu çıkartma albümünde ✓':'Bu etkinlik nesnesini elde edince çıkartması albümüne eklenir:'}</small></div>${on?'':kolNere(t)}`,()=>openSheet('kol','Koleksiyonlar'),'Albüme dön')}
 function kolHTML(){const c=KC();if(!c)return'<p class="sub">Şu an açık bir koleksiyon yok. Koleksiyonlar etkinliklerle birlikte gelir; yeni koleksiyon başladığında burada görünür.</p>';
- const st=kolSt(),N=kolN(c),n=st.p.length,od=c.odul||{},son=kolSon(c),bit=kolBitti(c);
+ const st=kolSt(),P=kolP(c),N=P.length,n=P.filter(t=>st.p.includes(t)).length,od=c.odul||{},son=kolSon(c),bit=kolBitti(c),TH=kolTh(N);
  const kal=son&&!bit?(()=>{const t=Math.max(0,son-now())/1000,g=Math.floor(t/86400),h=Math.floor(t%86400/3600);return g?g+' g '+h+' sa':h+' sa '+Math.floor(t%3600/60)+' dk'})():'';
  let h=`<div class="kalb"><div class="kbas"><b>${esc(c.n)}</b></div><p class="ksure">${bit?'Koleksiyon sezonu bitti':kal?'Sezonun bitmesine: <b>'+kal+'</b>':''}</p><div class="kgrid">`;
- for(let i=0;i<N;i++)h+=`<button class="kslot" data-a="kold" data-k="${i}" aria-label="${esc(c.parca[i])}">${kolStk(c,i,st.p.includes(i))}<small>${esc(c.parca[i])}</small></button>`;
- const M=[[3,img('coin'),(od.c||0).toLocaleString('tr-TR')],[6,'⭐',(od.xp||0)+' XP'],[9,img('bv'),(od.bv||0)+' BV']];
+ P.forEach((t,i)=>{h+=`<button class="kslot" data-a="kold" data-k="${i}" aria-label="${esc(B[t].n)}">${kolStk(t,i,st.p.includes(t))}<small>${esc(B[t].n)}</small></button>`});
+ const M=[[TH[0],img('coin'),(od.c||0).toLocaleString('tr-TR')],[TH[1],'⭐',(od.xp||0)+' XP'],[TH[2],img('bv'),(od.bv||0)+' BV']];
  h+=`</div><div class="kbar"><div class="kodl">${M.map(([k,ic,t],i)=>`<div class="ko${st.o>i?' on':''}" style="left:${k/N*100}%"><span>${ic}</span><b>${t}</b>${st.o>i?'<i>✓</i>':''}</div>`).join('')}</div>
   <div class="kcap"><i style="width:${n/N*100}%"></i>${M.map(([k])=>`<u style="left:${k/N*100}%">${k}</u>`).join('')}</div><p class="ktop">Toplanan ${n}/${N}</p></div></div>`;
- h+=`<h3 class="gh">Çıkartmalar nereden çıkar?</h3><p class="sub">Bu etkinliğin süsleri, hayvanları ve ağaçları çiftliğindeyse çıkartma bulabilirsin. Hep eksiklerden biri çıkar, aynısı iki kez gelmez. Bir çıkartmaya dokunursan ayrıntısını görürsün.</p>`+kolNere(c)+
-  `<p class="note">Etkinlik nesneleri arkadaş hediyelerindeki şans kutularından ve etkinlik paketlerinden gelir.</p>`;
+ h+=`<h3 class="gh">Çıkartma nasıl kazanılır?</h3><p class="sub">Albümdeki her çıkartma bu etkinliğin bir süsü, hayvanı ya da ağacıdır. O nesneyi elde ettiğin anda çıkartması albümüne eklenir; çiftliğinde ya da kutunda olması yeter. Eksik bir çıkartmaya dokunursan nereden geldiğini görürsün.</p>`;
  return h}
 const EV=()=>DATA.event||null,evOn=()=>{const e=EV(),d=trDay();return!!(e&&d>=e.from&&d<=e.to)};
 const pvURL=t=>{if(!prev[t])makePrev(t);return prev[t]};let evOdds=false;
@@ -759,7 +755,6 @@ function tap(px,py){if(visit)return visitTap(px,py);if(!place&&!seed&&mode==='no
  if(o.t==='ev')return openHelp();
  if(o.t==='isci')return blkToggle();
  if(b.R_){if(o.done&&o.done.length){collect(o);return}return openBld(o)}
- if(b.cat==='ev'&&!b.fruit&&kolKay(o.t))return kolAra(o);
  toast(b.n)}
 /* Seviye 15 otomasyonu: Modern yolda traktör, Köy yolunda köylü işçi. Görünüş farklı, işlev aynı: 2×2 tarlayı tek işte (1 sn) hasat eder ya da eker.
    Kare başı ücret (traktöre benzin, köylüye yevmiye diye gösterilir). Sunucu: act 'isci' {n}. */
@@ -1643,7 +1638,7 @@ function frame(){const t=T();tickJobs();tickWQ(t);updTip();if(tab!=='ciftlik'){r
  const dk=o=>{if(o.kv)return o.x+o.y;if(o.fe)return o.x+o.y+.5-1e-3;if(MINI(o.t)){const[dx,dy]=SUB(o);return o.x+o.y+dx+dy+.5}return o.x+o.y+(OW(o)+OH(o))/2};
  const kvo=!visit&&S.kervan&&S.kervan.here&&KV()&&S.lv>=KV().lv?[(([x,y])=>({kv:1,x,y}))(kvPos())]:[];
  const list=S.objs.filter(o=>!(place&&place.kind==='move'&&place.obj===o)).concat(kvo,S.fences.filter(k=>!(place&&place.kind==='fencemove'&&place.k===k)).map(k=>Object.assign(parseE(k),{fe:1}))).sort((a,b)=>dk(a)-dk(b));
- for(const o of list){if(o.kv){drawKervan(t,o.x,o.y);continue}if(o.fe){const[p,q]=edgePts(o);if(p[0]<wx0-80||p[0]>wx1+80||p[1]<wy0-40||p[1]>wy1+60)continue;fenceSeg(p,q);continue}const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);if(c[0]<wx0-200||c[0]>wx1+200||c[1]<wy0-60||c[1]>wy1+220)continue;const gl=o.b&&o.t==='field'&&o.crop&&cropStage(o)<4;if(gl)glowUnder(o,t);drawObj(o,t);if(gl)glowOver(o,t);if(kolRdy(o))bubbleS(c[0],c[1]-(B[o.t].H||40)-12,'kol',.62)}
+ for(const o of list){if(o.kv){drawKervan(t,o.x,o.y);continue}if(o.fe){const[p,q]=edgePts(o);if(p[0]<wx0-80||p[0]>wx1+80||p[1]<wy0-40||p[1]>wy1+60)continue;fenceSeg(p,q);continue}const c=iso(o.x+OW(o)/2,o.y+OH(o)/2);if(c[0]<wx0-200||c[0]>wx1+200||c[1]<wy0-60||c[1]>wy1+220)continue;const gl=o.b&&o.t==='field'&&o.crop&&cropStage(o)<4;if(gl)glowUnder(o,t);drawObj(o,t);if(gl)glowOver(o,t)}
  if(drag&&drag.fence&&drag.moved){for(const e of drag.fence.list){const ok=edgeOK(e),[p,q]=edgePts(e);ln(...p,...q,ok?'rgba(120,255,120,.9)':'rgba(255,80,80,.9)',5);g.globalAlpha=.7;fenceSeg(p,q);g.globalAlpha=1}
   const n=drag.fence.list.filter(edgeOK).length;if(n&&hoverPt){const w=toWorld(...hoverPt);g.textAlign='center';g.font='800 15px "Baloo 2",sans-serif';const s=n+' çit · '+n*B.cit.c+' altın';g.lineWidth=4;g.strokeStyle='rgba(59,36,18,.85)';g.strokeText(s,w[0],w[1]-22/z);g.fillStyle='#fff';g.fillText(s,w[0],w[1]-22/z)}}
  else if(isF()){if(hoverPt){const e=edgeAt(...hoverPt),ok=edgeOK(e),[p,q]=edgePts(e);ln(...p,...q,ok?'rgba(120,255,120,.9)':'rgba(255,80,80,.9)',5);g.globalAlpha=.7;fenceSeg(p,q);g.globalAlpha=1}}

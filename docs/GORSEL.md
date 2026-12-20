@@ -227,34 +227,11 @@ Traktör tarlada gezerken `isci.modern` resmi küçültülüp kullanılır, ayr�
 `is_koylu` için ortak stil metnindeki "isometric game asset ... walls" kısmı yerine
 `Game character sprite for a cozy mobile farming game, three-quarter isometric view` yaz; geri kalanı aynı.
 
-## 7. Koleksiyon parçaları
+## 7. Koleksiyon çıkartmaları
 
-Her koleksiyonun 9 parça resmi olur: `kol_<kimlik>_1` … `kol_<kimlik>_9` (sıra, yönetim panelindeki parça sırasıdır).
-Oyun çıkartmanın tırtıklı renkli rozetini kendisi çizer; resimde yalnızca nesne olur, kalın beyaz çıkartma kenarıyla.
-Eksik parçada aynı resim koyu siluet olarak gösterilir, bu yüzden nesnenin dış şekli tanınır olmalı. Resim yoksa numaralı yapboz görünür.
-Her metnin önüne bu stil metnini ekle:
-
-```
-Cute sticker of a single item for a cozy mobile farming game. Soft hand-painted cartoon style,
-gentle cel shading, warm saturated colors, clean dark-brown outline, then a thick even white
-sticker border around the whole shape. Centered, slightly from above, bold simple readable
-silhouette, no text, no frame, no badge, no shadow. Plain solid flat magenta background (#FF00FF).
-```
-Yeni bir koleksiyonun parça adlarını panele yazınca bana söyle, o koleksiyonun metinlerini de hazırlarım.
-
-**Çikolata Koleksiyonu** (kimlik `cikolata`):
-
-| Ad | Parça | Metin |
-|---|---|---|
-| `kol_cikolata_1` | Kakao çekirdeği | three roasted brown cocoa beans, one split open |
-| `kol_cikolata_2` | Kakao meyvesi | a ripe orange-yellow cocoa pod cut in half showing white pulp and beans |
-| `kol_cikolata_3` | Çikolata tableti | a milk chocolate bar with a few squares broken off, partly unwrapped from gold foil |
-| `kol_cikolata_4` | Çikolatalı kurabiye | a round cookie with chocolate chips, a small bite taken |
-| `kol_cikolata_5` | Pralin | a glossy dark chocolate praline with a white drizzle on top, in a paper cup |
-| `kol_cikolata_6` | Sıcak çikolata | a red mug of hot chocolate with whipped cream and a little steam |
-| `kol_cikolata_7` | Çikolata kalıbı | a silicone heart-shaped chocolate mold with two filled hearts |
-| `kol_cikolata_8` | Trüf | three round cocoa-dusted chocolate truffles |
-| `kol_cikolata_9` | Çikolata kutusu | an open heart-shaped red gift box of assorted chocolates with a gold ribbon |
+Koleksiyon albümündeki her çıkartma bir etkinlik nesnesidir (süs, hayvan, ağaç). Çıkartma için ayrı resim gerekmez:
+oyun nesnenin kendi resmini tırtıklı renkli rozetin üstüne koyar, eksikse koyu siluet gösterir.
+Yeni bir koleksiyon için yalnızca etkinlik nesnelerinin resimleri (bölüm 1'deki gibi izometrik) gerekir; genelde 9 nesne.
 
 ## Teknik notlar (geliştirici için)
 
