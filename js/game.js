@@ -538,23 +538,34 @@ setTimeout(async()=>{if(!ctOn())return;await ctLoad();const n=(ctList||[]).filte
    kaynak listesindeki etkinlik nesnelerinden çıkar: ürün veren hayvan/ağaçta ürün toplarken, süste cdH saatte bir dokununca.
    Kurayı sunucu yapar (act 'pick' / 'kolara'); 3/6/9. parçada altın, XP, BV. Görsel: img/kol_<id>_<1-9>.png (yoksa yapboz). */
 const KOL=()=>Object.assign({sans:.5,sansHasat:.25,cdH:12,liste:[]},DATA.kol||{}),KC=()=>{const k=KOL();return k.aktif&&k.liste.find(c=>c.id===k.aktif)||null};
-const kolKay=t=>{const c=KC();return!!(c&&(c.kaynak||[]).includes(t))},kolSt=()=>{const c=KC();return Object.assign({p:[],o:0},c&&(S.kol||{})[c.id])};
+const kolKay=t=>{const c=KC();return!!(c&&!kolBitti(c)&&(c.kaynak||[]).includes(t))},kolSt=()=>{const c=KC();return Object.assign({p:[],o:0},c&&(S.kol||{})[c.id])};
 const kolN=c=>Math.min(9,(c.parca||[]).length),kolRdy=o=>{const b=B[o.t];return!!(RM0&&!visit&&b&&b.cat==='ev'&&!b.fruit&&kolKay(o.t)&&kolSt().p.length<kolN(KC())&&now()-(o.kt||0)>=KOL().cdH*36e5)};
+const kolSon=c=>c&&c.bitis?new Date(c.bitis+'T23:59:59+03:00').getTime():0,kolBitti=c=>!!(kolSon(c)&&now()>kolSon(c));
+/* çıkartma: tırtıklı rozet (SVG) + parça resmi; eksik parça koyu siluet */
+const KSP=(()=>{let d='';for(let i=0;i<=160;i++){const a=i/160*Math.PI*2,r=45+3.6*Math.cos(a*18);d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return d+'Z'})();
+const KRK=['#f7a1a8','#ffd65c','#a9dcf5','#bfe59a','#d9b8f2'];
 function kolImg(c,i,cls='kpi'){const k='kol_'+c.id+'_'+(i+1);return SPR[k]?`<img class="${cls}" src="img/${k}.png" alt="">`:`<span class="${cls} kpf"><img src="${iconURL.kol}" alt=""><b>${i+1}</b></span>`}
+function kolStk(c,i,on,big){return`<div class="kst${on?' on':''}${big?' big':''}" style="--kr:${on?KRK[i%KRK.length]:'#93a9c9'}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${KSP}"/></svg>${kolImg(c,i)}${on?'':'<em>🔍</em>'}</div>`}
 function kolAra(o){const b=B[o.t];if(!RM0)return toast('Koleksiyon parçaları çevrimiçi oyunda aranır');const c=KC();if(kolSt().p.length>=kolN(c))return toast(c.n+' tamamlandı 🎉');
  const left=KOL().cdH*36e5-(now()-(o.kt||0));if(left>0)return toast(b.n+': '+fmt(left/1000)+' sonra yeniden arayabilirsin');
  o.kt=now();srv({op:'kolara',id:o.id});const p=iso(o.x+OW(o)/2,o.y+OH(o)/2);floatTxt(p[0],p[1]-(b.H||40),'🔍 Aranıyor…','#fff')}
-function kolSonuc(x,r){const c=KC();if(x.k==='kol0')return toast('Aradın ama bu sefer parça çıkmadı. '+KOL().cdH+' saat sonra yeniden dene');if(x.k==='kolt')return toast(c?c.n+' zaten tamam 🎉':'Koleksiyon tamam');
+function kolSonuc(x,r){const c=KC();if(x.k==='kol0')return toast('Aradın ama bu sefer parça çıkmadı. '+KOL().cdH+' saat sonra yeniden dene');if(x.k==='kolt')return toast(c?c.n+' zaten tamam 🎉':'Koleksiyon tamam');if(x.k==='kolb')return toast('Koleksiyon sezonu bitti');
  if(!c||c.id!==x.id)return;if(r&&!SQ.length)S.kol=r.kol||S.kol;const od=[x.c?img('coin')+' +'+x.c.toLocaleString('tr-TR')+' altın':'',x.xp?'⭐ +'+x.xp+' XP':'',x.bv?img('bv')+' +'+x.bv+' BV':''].filter(Boolean);
  if(typeof hud==='function')hud();if(sheet==='kol')renderSheet();
- ask(x.n>=kolN(c)?'Koleksiyon tamamlandı! 🎉':'Koleksiyon parçası buldun! 🧩',`<div class="kpop">${kolImg(c,x.p,'kpb')}<b>${esc(c.parca[x.p])}</b><small>${esc(c.n)} · ${x.n}/${kolN(c)}</small>${od.length?`<p class="kod">Ödül: ${od.join(' · ')}</p>`:''}</div>`,()=>openSheet('kol','Koleksiyonlar'),'Koleksiyona bak')}
+ ask(x.n>=kolN(c)?'Koleksiyon tamamlandı! 🎉':'Yeni çıkartma! 🧩',`<div class="kpop">${kolStk(c,x.p,1,1)}<b>${esc(c.parca[x.p])}</b><small>${esc(c.n)} · ${x.n}/${kolN(c)}</small>${od.length?`<p class="kod">Ödül: ${od.join(' · ')}</p>`:''}</div>`,()=>openSheet('kol','Koleksiyonlar'),'Albüme bak')}
+function kolNere(c){const K=KOL(),pc=v=>'%'+Math.round(v*100);return(c.kaynak||[]).filter(t=>B[t]).map(t=>{const b=B[t],mine=S.objs.filter(o=>o.t===t).length;
+ return`<div class="row"><img class="ic" src="${pvURL(t)}" alt=""><div class="nm">${esc(b.n)}<small>${b.fruit?'Ürününü toplarken '+pc(K.sansHasat)+' şansla':K.cdH+' saatte bir dokun, '+pc(K.sans)+' şansla'}</small></div><b>${mine?'Sende '+mine:'Sende yok'}</b></div>`}).join('')}
+function kolDetay(i){const c=KC();if(!c)return;const on=kolSt().p.includes(i);
+ ask(esc(c.parca[i]),`<div class="kpop">${kolStk(c,i,on,1)}<small>${on?'Bu çıkartma albümünde ✓':'Henüz bulmadın. Şu etkinlik nesnelerinden çıkabilir:'}</small></div>${on?'':kolNere(c)}`,()=>openSheet('kol','Koleksiyonlar'),'Albüme dön')}
 function kolHTML(){const c=KC();if(!c)return'<p class="sub">Şu an açık bir koleksiyon yok. Koleksiyonlar etkinliklerle birlikte gelir; yeni koleksiyon başladığında burada görünür.</p>';
- const st=kolSt(),N=kolN(c),n=st.p.length,K=KOL(),od=c.odul||{},pc=v=>'%'+Math.round(v*100);
- let h=`<div class="kolh"><b>${esc(c.n)}</b><small>${n} / ${N} parça</small><div class="cap"><i style="width:${n/N*100}%"></i></div></div><div class="kgrid">`;
- for(let i=0;i<N;i++){const on=st.p.includes(i);h+=`<div class="kp${on?' on':''}">${kolImg(c,i)}<small>${esc(c.parca[i])}</small>${on?'<i>✓</i>':''}</div>`}
- h+=`</div><h3 class="gh">Ödüller</h3><div class="kodl">`+[[3,img('coin'),(od.c||0).toLocaleString('tr-TR')+' altın'],[6,'⭐',(od.xp||0)+' XP'],[9,img('bv'),(od.bv||0)+' BV']].map(([k,ic,t],i)=>`<div class="ko${st.o>i?' on':''}"><small>${k}. parça</small><span>${ic}</span><b>${t}</b>${st.o>i?'<i>Alındı ✓</i>':''}</div>`).join('')+'</div>';
- h+=`<h3 class="gh">Parçalar nereden çıkar?</h3><p class="sub">Bu etkinliğin süsleri, hayvanları ve ağaçları çiftliğindeyse parça bulabilirsin. Hep eksik parçalardan biri çıkar, aynı parça iki kez gelmez.</p>`+(c.kaynak||[]).filter(t=>B[t]).map(t=>{const b=B[t],mine=S.objs.filter(o=>o.t===t).length;
-  return`<div class="row"><img class="ic" src="${pvURL(t)}" alt=""><div class="nm">${esc(b.n)}<small>${b.fruit?'Ürününü toplarken '+pc(K.sansHasat)+' şansla':K.cdH+' saatte bir dokun, '+pc(K.sans)+' şansla'}</small></div><b>${mine?'Sende '+mine:'Sende yok'}</b></div>`}).join('')+
+ const st=kolSt(),N=kolN(c),n=st.p.length,od=c.odul||{},son=kolSon(c),bit=kolBitti(c);
+ const kal=son&&!bit?(()=>{const t=Math.max(0,son-now())/1000,g=Math.floor(t/86400),h=Math.floor(t%86400/3600);return g?g+' g '+h+' sa':h+' sa '+Math.floor(t%3600/60)+' dk'})():'';
+ let h=`<div class="kalb"><div class="kbas"><b>${esc(c.n)}</b></div><p class="ksure">${bit?'Koleksiyon sezonu bitti':kal?'Sezonun bitmesine: <b>'+kal+'</b>':''}</p><div class="kgrid">`;
+ for(let i=0;i<N;i++)h+=`<button class="kslot" data-a="kold" data-k="${i}" aria-label="${esc(c.parca[i])}">${kolStk(c,i,st.p.includes(i))}<small>${esc(c.parca[i])}</small></button>`;
+ const M=[[3,img('coin'),(od.c||0).toLocaleString('tr-TR')],[6,'⭐',(od.xp||0)+' XP'],[9,img('bv'),(od.bv||0)+' BV']];
+ h+=`</div><div class="kbar"><div class="kodl">${M.map(([k,ic,t],i)=>`<div class="ko${st.o>i?' on':''}" style="left:${k/N*100}%"><span>${ic}</span><b>${t}</b>${st.o>i?'<i>✓</i>':''}</div>`).join('')}</div>
+  <div class="kcap"><i style="width:${n/N*100}%"></i>${M.map(([k])=>`<u style="left:${k/N*100}%">${k}</u>`).join('')}</div><p class="ktop">Toplanan ${n}/${N}</p></div></div>`;
+ h+=`<h3 class="gh">Çıkartmalar nereden çıkar?</h3><p class="sub">Bu etkinliğin süsleri, hayvanları ve ağaçları çiftliğindeyse çıkartma bulabilirsin. Hep eksiklerden biri çıkar, aynısı iki kez gelmez. Bir çıkartmaya dokunursan ayrıntısını görürsün.</p>`+kolNere(c)+
   `<p class="note">Etkinlik nesneleri arkadaş hediyelerindeki şans kutularından ve etkinlik paketlerinden gelir.</p>`;
  return h}
 const EV=()=>DATA.event||null,evOn=()=>{const e=EV(),d=trDay();return!!(e&&d>=e.from&&d<=e.to)};
@@ -1585,6 +1596,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   setTimeout(()=>{whSpin=false;whWin(g.r);whBtn();hud();if(sheet==='cark')renderSheet()},4800)}).catch(e=>{whSpin=false;toast(e.message);whLoad();if(sheet==='cark')renderSheet()});return}
  if(a==='boxput'){closeSheet();mode='normal';seed=null;place={kind:'box',t:k};updBanner();setBar();toast(B[k].n+' — yerleştirmek istediğin yere dokun');return}
  if(a==='evgoal')return busy(t,async()=>{try{await gAct([{op:'evgoal',i:+k}]);toast(B[EV().goals[+k].t].n+' etkinlik kutuna eklendi')}catch(e){toast('Ödül alınamadı')}renderSheet()});
+ if(a==='kold')return kolDetay(+k);
  if(a==='evpack'){const p=EV().packs.find(q=>q.id===k);return ask(p.n+' alınsın mı?',Object.keys(p.t).map(q=>esc(B[q].n)).join(' + ')+' etkinlik kutuna gelir. Bedeli: <b>'+p.bvc+' BV</b> (sende '+(S.bv||0)+' BV var).',()=>busy(t,async()=>{try{await gAct([{op:'evpack',id:k}]);toast(p.n+' etkinlik kutuna eklendi')}catch(e){toast(e.message)}renderSheet()}),'Satın al · '+p.bvc+' BV')}
  if(a==='gsend')return busy(t,()=>sendGift(k));
  if(a==='gsendall')return busy(t,()=>sendGift(null));
