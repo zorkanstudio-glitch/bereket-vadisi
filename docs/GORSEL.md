@@ -233,6 +233,16 @@ Koleksiyon albümündeki her çıkartma bir etkinlik nesnesidir (süs, hayvan, a
 oyun nesnenin kendi resmini tırtıklı renkli rozetin üstüne koyar, eksikse koyu siluet gösterir.
 Yeni bir koleksiyon için yalnızca etkinlik nesnelerinin resimleri (bölüm 1'deki gibi izometrik) gerekir; genelde 9 nesne.
 
+**Çikolata etkinliği, yeni 5 nesne** (ortak izometrik stil metniyle):
+
+| Ad | Alan | Metin |
+|---|---|---|
+| `kuzu_cik` | 1×1 | a cute fluffy lamb with chocolate-brown curly wool and a cream face, a small pink bow on one ear, standing on a small round grass base with a few strawberries |
+| `cik_kulube` | 2×2 | a small cottage made of chocolate: walls of chocolate bar tiles, roof of wavy chocolate with white icing dripping from the edges, candy windows, a cookie door on the left wall, chocolate chips on the roof |
+| `cik_agac` | 1×1 | a small round tree whose leaves are dark green, decorated with hanging chocolates wrapped in shiny gold and red foil, trunk shaped like a twisted chocolate stick |
+| `cik_fincan` | 1×1 | a giant red hot chocolate mug used as a garden ornament, filled with chocolate and a big swirl of whipped cream, a marshmallow and a cookie leaning on the rim |
+| `cik_fener` | 1×1 | a garden lamp post shaped like a tall striped lollipop stick with a glowing round caramel-colored lantern on top, chocolate base |
+
 ## Teknik notlar (geliştirici için)
 
 - Resimler `img/<ad>.png`, ayarlar `img/resimler.json` içinde: `{"ad": {"k": 1, "dx": 0, "dy": 0}}`.
