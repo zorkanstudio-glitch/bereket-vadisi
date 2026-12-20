@@ -298,7 +298,11 @@ function drawTree(o,t){const b=B[o.t],q=iso(o.x+.5,o.y+.5),st=o.pv?3:treeStage(o
 
 /* ---------- nesne çizimi ---------- */
 const T=()=>performance.now();
-function fenceSeg(p,q,m){const pc=m?'#8a939c':'#8a5a32',rc=m?'#c3c9d0':'#b07a46';const n=Math.max(2,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/14));for(let k=0;k<=n;k++){const r=lerp(p,q,k/n);ln(r[0],r[1],r[0],r[1]-12,pc,m?2:3)}ln(...up(p,9),...up(q,9),rc,m?2:2.5);ln(...up(p,4),...up(q,4),rc,m?2:2.5)}
+/* çit görseli: [sol direk ayağı x,y, sağ direk ayağı x,y] (img px) — sprite yoksa kodla çizilir */
+const FEN={cit:[40,270,480,540],'cit.modern':[40,190,470,495]};
+function fenceSeg(p,q,m){if(m===undefined)m=STY()==='modern';const fk=m?'cit.modern':'cit',im=SPR[fk];if(im){let a=p,b=q;if(a[0]>b[0])[a,b]=[b,a];const fl=b[1]<a[1],F=FEN[fk],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/36)),fx=(F[0]+F[2])/2,fy=(F[1]+F[3])/2;
+ for(let i=0;i<n;i++){const s=lerp(a,b,i/n),e=lerp(a,b,(i+1)/n),sc=Math.abs(e[0]-s[0])/(F[2]-F[0]);g.save();g.translate((s[0]+e[0])/2,(s[1]+e[1])/2);if(fl)g.scale(-1,1);g.drawImage(im,-fx*sc,-fy*sc,im.width*sc,im.height*sc);g.restore()}return}
+ const pc=m?'#8a939c':'#8a5a32',rc=m?'#c3c9d0':'#b07a46';const n=Math.max(2,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/14));for(let k=0;k<=n;k++){const r=lerp(p,q,k/n);ln(r[0],r[1],r[0],r[1]-12,pc,m?2:3)}ln(...up(p,9),...up(q,9),rc,m?2:2.5);ln(...up(p,4),...up(q,4),rc,m?2:2.5)}
 function animal(kind,x,y,t,i,busy){
  const bob=busy?Math.abs(Math.sin(t/220+i))*2:0;y-=bob;
  if(kind==='tavuk'){ell(x,y-6,6,5,0,'#fff','#cfc5b5',1);circ(x+5,y-11,3.4,'#fff','#cfc5b5',1);circ(x+5,y-15,1.8,'#e2412f');poly([[x+8,y-11],[x+11,y-10],[x+8,y-9]],'#f2a31c');ln(x-1,y-1,x-1,y+2,'#f2a31c',1.4);ln(x+2,y-1,x+2,y+2,'#f2a31c',1.4)}
@@ -348,7 +352,7 @@ function glowOver(o,t){const c=iso(o.x+.5,o.y+.5),k=.5+.5*Math.sin(t/320+o.id);g
 function drawObj(o,t){
  if(o.r&&!o._m){g.save();g.scale(-1,1);MIR=1;try{drawObj(Object.assign({},o,{x:o.y,y:o.x,_m:1}),t)}finally{MIR=0;g.restore()}return}
  const b=B[o.t],x=o.x,y=o.y,w=b.w,h=b.h,ctr=iso(x+w/2,y+h/2);
- if(b.col){if(!b.mini||o.pv)return drawBale(x,y,b.col);const[dx,dy]=SUB(o);return drawBale(x+dx,y+dy,b.col,.5)}
+ if(b.col){if(SPR[o.t]){const mn=b.mini&&!o.pv,k=mn?.5:1,[dx,dy]=mn?SUB(o):[0,0],c=iso(x+dx+.5*k,y+dy+.5*k);ell(c[0],c[1]+3*k,20*k,8*k,0,'rgba(0,0,0,.2)');spr(o.t,c[0],c[1]+9*k,TW*.78*k);return}if(!b.mini||o.pv)return drawBale(x,y,b.col);const[dx,dy]=SUB(o);return drawBale(x+dx,y+dy,b.col,.5)}
  if(b.an&&b.mini)return drawMiniAnimal(o,t);
  if(sprObj(o,t))return;
  if(b.pet)return drawPet(o,t);

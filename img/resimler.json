@@ -133,6 +133,11 @@
   "delik": 1,
   "k": 0.95
  },
+ "balya_kirmizi": {},
+ "balya_mavi": {},
+ "balya_mor": {},
+ "balya_sari": {},
+ "balya_yesil": {},
  "bank": {
   "k": 0.6
  },
@@ -172,6 +177,10 @@
  "cay_3": {
   "delik": 1
  },
+ "cesme": {
+  "delik": 1,
+  "k": 0.95
+ },
  "cicek": {
   "bosluk": 1,
   "k": 0.9
@@ -185,6 +194,12 @@
   "delik": 1
  },
  "cilek_3": {
+  "delik": 1
+ },
+ "cit": {
+  "delik": 1
+ },
+ "cit.modern": {
   "delik": 1
  },
  "curuk": {
@@ -217,6 +232,10 @@
  },
  "ev.modern": {
   "aci": 1
+ },
+ "fener": {
+  "delik": 1,
+  "k": 0.42
  },
  "fici": {
   "k": 0.55
@@ -502,6 +521,10 @@
  },
  "patates_3": {
   "delik": 1
+ },
+ "piknik": {
+  "delik": 1,
+  "k": 1.05
  },
  "posta": {
   "k": 0.55
