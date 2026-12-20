@@ -230,7 +230,16 @@ Traktör tarlada gezerken `isci.modern` resmi küçültülüp kullanılır, ayr�
 ## 7. Koleksiyon parçaları
 
 Her koleksiyonun 9 parça resmi olur: `kol_<kimlik>_1` … `kol_<kimlik>_9` (sıra, yönetim panelindeki parça sırasıdır).
-Ürün ikonlarındaki stil metnini kullan (izometrik değil, tek nesne, magenta arka plan). Resim yoksa oyunda numaralı yapboz görünür.
+Oyun çıkartmanın tırtıklı renkli rozetini kendisi çizer; resimde yalnızca nesne olur, kalın beyaz çıkartma kenarıyla.
+Eksik parçada aynı resim koyu siluet olarak gösterilir, bu yüzden nesnenin dış şekli tanınır olmalı. Resim yoksa numaralı yapboz görünür.
+Her metnin önüne bu stil metnini ekle:
+
+```
+Cute sticker of a single item for a cozy mobile farming game. Soft hand-painted cartoon style,
+gentle cel shading, warm saturated colors, clean dark-brown outline, then a thick even white
+sticker border around the whole shape. Centered, slightly from above, bold simple readable
+silhouette, no text, no frame, no badge, no shadow. Plain solid flat magenta background (#FF00FF).
+```
 Yeni bir koleksiyonun parça adlarını panele yazınca bana söyle, o koleksiyonun metinlerini de hazırlarım.
 
 **Çikolata Koleksiyonu** (kimlik `cikolata`):
