@@ -189,7 +189,28 @@ Her ağaç için iki resim: meyvesiz (büyürken) ve meyve dolu (toplamaya hazı
 | `cali` | 1×1 | a round green bush with a few red berries |
 | `kervan` | yaklaşık 2×1 | a covered wooden wagon with a cream canvas top and a small red flag, two wooden crates beside it, pulled by an ox, facing bottom-left |
 
-Çit, saman balyaları ve tarla toprağı şimdilik kodla çiziliyor.
+| `piknik` | 1×1 | a cozy picnic spot: a red-and-white checkered blanket spread flat on the ground in a diamond shape, a wicker picnic basket with an open lid, a loaf of bread, a few red apples and a glass jug of lemonade on the blanket |
+| `cesme` | 1×1 | a small decorative garden fountain: round light grey stone basin, a two-tier stone column in the middle with clear blue water flowing down, a few water drops, a tiny bit of moss on the stone |
+| `fener` | 1×1 | a tall black wrought-iron garden lantern post with an ornate curled top, a glass lantern glowing warm yellow, a small stone base |
+
+**Çit:** Çit karelerin kenarına dizilir. Tek bir parça çizilir, oyun öbür yön için aynalar.
+
+| Ad | Metin |
+|---|---|
+| `cit` | a single short section of rustic wooden farm fence exactly one tile edge long, running diagonally from upper-left to lower-right: two round wooden posts at the ends and one in the middle, two horizontal weathered wooden rails, warm brown wood |
+| `cit.modern` | a single short section of modern farm fence exactly one tile edge long, running diagonally from upper-left to lower-right: three slim galvanized steel posts, two horizontal silver metal rails, clean and new |
+
+**Saman balyaları:** Bir kareye 4 tane sığar, küçük görünür. Rengin baskın olması önemli.
+
+| Ad | Metin |
+|---|---|
+| `balya_sari` | a single rectangular golden straw hay bale tied with two brown twine bands, loose straw ends sticking out |
+| `balya_kirmizi` | a single round hay bale wrapped in glossy red plastic film, straw visible on the flat round side |
+| `balya_mavi` | a single round hay bale wrapped in glossy blue plastic film, straw visible on the flat round side |
+| `balya_yesil` | a single round hay bale wrapped in glossy green plastic film, straw visible on the flat round side |
+| `balya_mor` | a single round hay bale wrapped in glossy purple plastic film, straw visible on the flat round side |
+
+Tarla toprağı kodla çiziliyor.
 
 ## 6. Otomasyon (seviye 15)
 
