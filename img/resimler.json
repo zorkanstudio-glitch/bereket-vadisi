@@ -268,6 +268,15 @@
   "delik": 1,
   "k": 0.85
  },
+ "hamak_mavi": {
+  "k": 0.85
+ },
+ "hamak_mor": {
+  "k": 0.85
+ },
+ "hamak_yesil": {
+  "k": 0.85
+ },
  "havuc_2": {
   "delik": 1
  },
@@ -447,11 +456,50 @@
  "kervan": {
   "delik": 1
  },
+ "kol_cikolata_1": {
+  "delik": 1
+ },
+ "kol_cikolata_2": {
+  "delik": 1
+ },
+ "kol_cikolata_3": {
+  "delik": 1
+ },
+ "kol_cikolata_4": {
+  "delik": 1
+ },
+ "kol_cikolata_5": {
+  "delik": 1
+ },
+ "kol_cikolata_6": {
+  "delik": 1
+ },
+ "kol_cikolata_7": {
+  "delik": 1
+ },
+ "kol_cikolata_8": {
+  "delik": 1
+ },
+ "kol_cikolata_9": {
+  "delik": 1
+ },
  "kopek_kulubesi": {
   "delik": 1,
   "k": 0.8
  },
+ "kopek_kulubesi_mavi": {
+  "k": 0.8
+ },
+ "kopek_kulubesi_yesil": {
+  "k": 0.8
+ },
  "korkuluk": {
+  "k": 0.55
+ },
+ "korkuluk_kirmizi": {
+  "k": 0.55
+ },
+ "korkuluk_yesil": {
   "k": 0.55
  },
  "kovan": {
@@ -475,6 +523,15 @@
   "k": 0.55
  },
  "kus_evi": {
+  "k": 0.6
+ },
+ "kus_evi_mavi": {
+  "k": 0.6
+ },
+ "kus_evi_mor": {
+  "k": 0.6
+ },
+ "kus_evi_yesil": {
   "k": 0.6
  },
  "kuyu": {
@@ -527,6 +584,15 @@
   "k": 1.05
  },
  "posta": {
+  "k": 0.55
+ },
+ "posta_mavi": {
+  "k": 0.55
+ },
+ "posta_mor": {
+  "k": 0.55
+ },
+ "posta_yesil": {
   "k": 0.55
  },
  "recel": {},
@@ -587,6 +653,12 @@
   "delik": 1,
   "k": 0.85
  },
+ "traktor_mavi": {
+  "k": 0.85
+ },
+ "traktor_yesil": {
+  "k": 0.85
+ },
  "wtree": {
   "k": 0.8
  },
@@ -604,50 +676,5 @@
  },
  "yem.modern": {
   "aci": 1
- },
- "posta_mavi": {
-  "k": 0.55
- },
- "posta_yesil": {
-  "k": 0.55
- },
- "posta_mor": {
-  "k": 0.55
- },
- "hamak_mavi": {
-  "k": 0.85
- },
- "hamak_yesil": {
-  "k": 0.85
- },
- "hamak_mor": {
-  "k": 0.85
- },
- "kus_evi_mavi": {
-  "k": 0.6
- },
- "kus_evi_yesil": {
-  "k": 0.6
- },
- "kus_evi_mor": {
-  "k": 0.6
- },
- "traktor_mavi": {
-  "k": 0.85
- },
- "traktor_yesil": {
-  "k": 0.85
- },
- "kopek_kulubesi_mavi": {
-  "k": 0.8
- },
- "kopek_kulubesi_yesil": {
-  "k": 0.8
- },
- "korkuluk_kirmizi": {
-  "k": 0.55
- },
- "korkuluk_yesil": {
-  "k": 0.55
  }
 }
