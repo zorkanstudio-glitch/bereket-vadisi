@@ -15,6 +15,8 @@ Kullanım:  python3 araclar/gorsel.py            (gorsel/ham içindeki her şey)
   L biçimli yapılarda da çalışır, dikey çizgiler dikey kalır.
 - --duz: önden çizilmiş düz nesneyi (pano) oyunun çapraz eksenine yatırır.
 - --bosluk: kapalı boşlukları siler; mor hareyi yalnızca dış kenardaki ince şeritte temizler (mor nesneler: erik, üzüm...).
+- --cerceve: çıkartma tarzında gelen resmin dış beyaz kenarını siler (dışarıdan başlayıp açık renkli, solgun
+  piksellerden ilerler; nesnenin koyu dış çizgisinde durur, içteki beyazlar kalır).
 - --delik: çit tahtaları arası gibi nesnenin içinde kapalı kalan arka plan boşluklarını da siler (ağıllar, kümesler).
   Bunlar bir kez verilince resimler.json'a yazılır, sonraki işlemlerde kendiliğinden uygulanır.
 Gerekenler: Pillow, numpy.
@@ -113,6 +115,27 @@ def duz_yatir(im):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
 
 
+def cerceve_sil(im):
+    import numpy as np
+    a = np.asarray(im.convert('RGBA')).astype(np.int16)
+    rgb, al = a[..., :3], a[..., 3]
+    mn, mx = rgb.min(-1), rgb.max(-1)
+    acik = (mn > 170) & (mx - mn < 60) | (al < 250)      # beyaz kenar ve yarı saydam kenar pikselleri
+    sil = al < 10                                         # dışarısı
+    for _ in range(400):                                  # dışarıdan içe, açık piksellerden yayıl
+        b = sil.copy()
+        b[1:] |= sil[:-1]; b[:-1] |= sil[1:]; b[:, 1:] |= sil[:, :-1]; b[:, :-1] |= sil[:, 1:]
+        b &= acik | sil
+        if (b == sil).all():
+            break
+        sil = b
+    # kenarda kalan açık hare: silinene komşu, açık ve solgun pikselleri yarı saydam yap
+    k = sil.copy(); k[1:] |= sil[:-1]; k[:-1] |= sil[1:]; k[:, 1:] |= sil[:, :-1]; k[:, :-1] |= sil[:, 1:]
+    hare = k & ~sil & (mn > 130) & (mx - mn < 80)
+    out = a.copy(); out[..., 3][sil] = 0; out[..., 3][hare] = (out[..., 3][hare] * .35).astype(np.int16)
+    return Image.fromarray(out.astype(np.uint8), 'RGBA')
+
+
 def kirp_kutu(im):
     """Kırpma kutusu: belirgin piksellere göre (soluk hale ve dağınık noktalar kutuyu büyütmesin), 2 px pay ile."""
     a = np.asarray(im.getchannel('A'))
@@ -142,8 +165,10 @@ def tek_parca(im):
     return Image.fromarray(a, 'RGBA')
 
 
-def isle(ad, yol, aci=False, duz=False, delik=False, tek=False):
+def isle(ad, yol, aci=False, duz=False, delik=False, tek=False, cerceve=False):
     im = arka_sil(Image.open(yol), delik)
+    if cerceve:
+        im = cerceve_sil(im); print('  çıkartma beyaz kenarı silindi')
     if tek:
         im = tek_parca(im); print('  yalnızca ana parça tutuldu')
     if duz:
@@ -202,7 +227,8 @@ def main():
         if '--bosluk' in sys.argv: e['bosluk'] = 1
         if '--oz' in sys.argv: e['oz'] = 1
         if '--tek' in sys.argv: e['tek'] = 1
-        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), True if e.get('delik') else ('bosluk' if e.get('bosluk') else ('oz' if e.get('oz') else False)), bool(e.get('tek'))) is not None:
+        if '--cerceve' in sys.argv: e['cerceve'] = 1
+        if isle(ad, hamlar[ad], bool(e.get('aci')), bool(e.get('duz')), True if e.get('delik') else ('bosluk' if e.get('bosluk') else ('oz' if e.get('oz') else False)), bool(e.get('tek')), bool(e.get('cerceve'))) is not None:
             if 'k' not in e and ad in VARS_K:
                 e['k'] = VARS_K[ad]
             man[ad] = e

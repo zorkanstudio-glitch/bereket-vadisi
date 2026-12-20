@@ -328,7 +328,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .kst em{position:absolute;right:2px;bottom:4px;font-style:normal;font-size:15px;background:#ff9f2e;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .kslot:active .kst{transform:scale(.94)}
 .kpf img{position:absolute;left:0;top:0;width:100%!important;height:100%!important;margin:0!important;max-width:none!important}.kpf{display:inline-block!important}.kpf b{position:absolute;inset:0;padding-top:14%;display:grid;place-items:center;font-size:16px;color:#6b3d0c}.kst:not(.on) .kpf b{color:transparent}.big .kpf b{font-size:26px}
-.kbar{position:relative;margin:10px 30px 0;padding-top:58px}
+.kbar{position:relative;margin:30px 30px 0;padding-top:58px}
 .kodl{position:absolute;left:0;right:0;top:0;height:54px}.ko{position:absolute;transform:translateX(-50%);top:0;width:62px;background:#fff7e2;border:2px solid #e2c48c;border-radius:10px;text-align:center;padding:2px 0 3px;box-shadow:0 2px 0 #d1b073}
 .ko:after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) rotate(45deg);width:9px;height:9px;background:inherit;border-right:2px solid #e2c48c;border-bottom:2px solid #e2c48c}
 .ko span{display:block;font-size:18px;line-height:24px}.ko span img{width:22px;height:22px;vertical-align:middle}.ko b{display:block;font-size:11px;line-height:1.1}.ko.on{background:#e6f6d9;border-color:#7cc36a}.ko.on:after{border-color:#7cc36a}

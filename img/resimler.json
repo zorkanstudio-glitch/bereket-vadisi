@@ -189,6 +189,26 @@
   "delik": 1,
   "k": 0.75
  },
+ "cik_agac": {
+  "delik": 1,
+  "cerceve": 1,
+  "k": 0.95
+ },
+ "cik_fener": {
+  "delik": 1,
+  "cerceve": 1,
+  "k": 0.42
+ },
+ "cik_fincan": {
+  "delik": 1,
+  "cerceve": 1,
+  "k": 0.7
+ },
+ "cik_kulube": {
+  "delik": 1,
+  "cerceve": 1,
+  "k": 0.85
+ },
  "cik_selale": {},
  "cilek_2": {
   "delik": 1
@@ -509,6 +529,11 @@
  },
  "kuyu": {
   "k": 0.75
+ },
+ "kuzu_cik": {
+  "delik": 1,
+  "cerceve": 1,
+  "k": 0.9
  },
  "mandira": {
   "aci": 1
