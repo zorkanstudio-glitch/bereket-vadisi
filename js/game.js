@@ -1247,7 +1247,7 @@ let gStat=null,gTok=null,eStat=null,eF=null,feat={};
 function ekeep(){if(sheet==='ekod'&&eF&&eF.sent){if($('#ecode'))eF.code=$('#ecode').value;if($('#rn1'))eF.nick={a:$('#rn1').value.trim(),b:$('#rn2').value.trim()};if($('#efarm'))eF.farm=$('#efarm').value}}
 function eStatLoad(){if(RM&&feat.eposta&&Account.signedIn())Account.emailStatus().then(st=>{eStat=st;if(tab==='arkadaslar'||tab==='ayarlar')renderPage()})}
 if(RM&&Account.feats)Account.feats().then(f=>{feat=f||{};if(sheet==='giris'||sheet==='kurtar'){const v=['lfarm','lpw','kfarm','kw'].map(i=>$('#'+i)&&$('#'+i).value);renderSheet();['lfarm','lpw','kfarm','kw'].forEach((i,k)=>{if($('#'+i)&&v[k]!=null)$('#'+i).value=v[k]})}if(tab==='arkadaslar'||tab==='ayarlar'){eStatLoad();renderPage()}});
-const gCancelled=e=>/cancel|iptal|vazgeç|16|aborted/i.test(String(e&&(e.message||e.code)||''));
+const gCancelled=e=>/cancel|iptal|vazgeç|aborted/i.test(String(e&&(e.message||e.code)||''));
 function gStatLoad(){if(RM&&Account.googleAvailable&&Account.googleAvailable()&&Account.signedIn())Account.googleStatus().then(st=>{gStat=st;if(tab==='arkadaslar'||tab==='ayarlar')renderPage()})}
 const TABS=['ciftlik','arkadaslar','coop','kayitlar','forum','ayarlar'];let ksub='para',tab='ciftlik',fview=null,forum=[],fsub=false;const pcache={};
 function showTab(n){if(!TABS.includes(n))n='ciftlik';if((n==='arkadaslar'||n==='ayarlar')&&!gStat)gStatLoad();if((n==='arkadaslar'||n==='ayarlar')&&!eStat)eStatLoad();if(n==='ayarlar'&&LN)nCheck().then(()=>{if(tab==='ayarlar')renderPage()});if(n!=='ciftlik'&&visit)endVisit();if(n!==tab)closeSheet();tab=n;

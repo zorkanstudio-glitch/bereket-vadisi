@@ -81,7 +81,7 @@
     canlandirma_kapali: 'Canlandırma kapalı: üretim yapmadan yalnızca canlandırma yapıyorsun', gunluk_sinir: 'Bugünlük canlandırma sınırına ulaştın',
     curuk_var: 'Bu çiftlikte çürümüş ekin var, önce onları canlandır', bereketli: 'Bu ekine zaten bereket katıldı', curumemis: 'Bu ekine şu an yardım edilemez',
     kisisel_bilgi: 'Mesajda telefon numarası ya da e-posta olamaz', silinemedi: 'Hesap silinemedi, biraz sonra tekrar dene',
-    kendi_kodun: 'Bu senin kodun', google: 'Google hesabı doğrulanamadı, tekrar dene', google_kapali: 'Google ile giriş henüz açık değil',
+    kendi_kodun: 'Bu senin kodun', google: 'Google hesabı doğrulanamadı, tekrar dene', google_kapali: 'Google ile giriş henüz açık değil', google_cihaz: 'Google ile giriş bu cihazda tamamlanamadı. Çiftlik adın ve şifrenle girebilirsin',
     google_bagli: 'Bu Google hesabı zaten bir çiftliğe bağlı', google_baska: 'Bu Google hesabı başka bir çiftliğe bağlı', google_yok: 'Bu Google hesabına bağlı çiftlik yok',
     eposta_kapali: 'E-posta ile giriş henüz açık değil', eposta_adres: 'E-posta adresi geçersiz', eposta_bekle: 'Yeni kod için bir dakika bekle',
     eposta_gonderilemedi: 'E-posta gönderilemedi, adresi kontrol edip tekrar dene', eposta_hatali: 'E-posta ya da şifre yanlış',
@@ -106,17 +106,17 @@
     signedIn: () => !!uid,
     uid: () => uid,
     async farmFree(farm) { return (await fn('ciftlik_bos', { farm })).free; },
-    async register(d) { const j = await fn('kayit', d); setSession(j, false); return j; },
+    async register(d) { const j = await fn('kayit', d); setSession(j, true); return j; },
     async login(farm, password, remember) { const j = await fn('giris', { farm, password }); setSession(j, remember); return j; },
-    async recover(farm, words, password) { const j = await fn('kurtar', { farm, words, password }); setSession(j, false); return j; },
+    async recover(farm, words, password) { const j = await fn('kurtar', { farm, words, password }); setSession(j, true); return j; },
     async changePassword(old, password, idToken) { await fn('sifre', idToken ? { id_token: idToken, password } : { old, password }, true); },
     /* Sunucuda açık olan giriş yolları: {google, eposta} */
     feats() { if (!this._f) this._f = fn('ozellik', {}).catch(() => { this._f = null; return {}; }); return this._f; },
     /* ---- E-posta ile giriş. Sunucu adresin kendisini değil yalnızca tek yönlü özetini saklar. ---- */
     async emailCode(email, purpose) { await fn('eposta_kod', { email, purpose }, purpose === 'bagla'); },
     async emailLogin(email, password, remember) { const j = await fn('eposta_giris', { email, password }); setSession(j, remember); return j; },
-    async emailRecover(email, code, password) { const j = await fn('eposta_kurtar', { email, code, password }); setSession(j, false); return j; },
-    async emailRegister(email, code, farm, nick, password) { const j = await fn('eposta_kayit', { email, code, farm, nick, password }); setSession(j, false); return j; },
+    async emailRecover(email, code, password) { const j = await fn('eposta_kurtar', { email, code, password }); setSession(j, true); return j; },
+    async emailRegister(email, code, farm, nick, password) { const j = await fn('eposta_kayit', { email, code, farm, nick, password }); setSession(j, true); return j; },
     async emailLink(email, code) { await fn('eposta_bagla', { email, code }, true); },
     async emailUnlink() { await fn('eposta_kaldir', {}, true); },
     async emailStatus() { try { return await fn('eposta_durum', {}, true); } catch (e) { return { linked: false }; } },
@@ -125,7 +125,11 @@
     async googleToken() {
       const SL = Capacitor.Plugins.SocialLogin;
       if (!this._gInit) { await SL.initialize({ google: { webClientId: C.googleWebClientId, mode: 'online' } }); this._gInit = true; }
-      const r = await SL.login({ provider: 'google', options: {} });
+      /* Kullanıcı vazgeçtiyse hata olduğu gibi gider (oyun sessizce kapatır); başka her Google hatası oyuncuya söylenir.
+         "[16] Account reauth failed" gibi hatalar genelde uygulamanın imza parmak izi Google Cloud'da kayıtlı değilken gelir. */
+      let r;
+      try { r = await SL.login({ provider: 'google', options: {} }); }
+      catch (e) { const m = String(e && (e.message || e.code) || ''); if (/cancel|iptal|vazgeç|aborted/i.test(m)) throw e; console.warn('google', m); const x = new ApiError('google_cihaz', 0); x.detail = m; throw x; }
       const t = r && r.result && r.result.idToken; if (!t) throw new ApiError('google', 401); return t;
     },
     /* {yeni:true, token} ise oyun çiftlik adı ister ve googleRegister çağırır */
