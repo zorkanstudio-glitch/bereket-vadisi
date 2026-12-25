@@ -8,5 +8,5 @@ window.BV_CONFIG = {
   // Google ile giriş: Google Cloud'daki "Web application" istemci kimliği (gizli değil). Boşsa düğme görünmez.
   // Ödüllü reklam (AdMob): ölü ekini canlandırma. Gerçek reklam birimi.
   admob: { rewardId: 'ca-app-pub-6048875094256377/9541205139', testing: false },
-  googleWebClientId: '1063989480713-dat7jmjqph03ig295ffghdg8brii752e.apps.googleusercontent.com'
+  googleWebClientId: '559014529325-3v9u2q49nmpu9ptqb6stf6o9fgje1c66.apps.googleusercontent.com'
 };
