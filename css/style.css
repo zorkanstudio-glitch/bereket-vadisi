@@ -340,3 +340,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .kpop{text-align:center}.kpop b{display:block;font-size:18px;margin-top:6px}.kpop small{color:#8a6a3e;display:block;margin-top:4px}.kpop .kod{margin:8px 0 0;font-weight:700}.kpop .kod img{width:18px;height:18px;vertical-align:-3px}
 #b-kol{font-size:11px;letter-spacing:-.3px}
 @media(max-width:480px){.bar{gap:4px;padding:6px}.bar button{width:47px;font-size:11px}#b-kol{font-size:9.5px}}
+
+/* Market: simgeli sekmeler ve tohum kartı simgeleri */
+.tabs.ico{flex-wrap:nowrap;gap:5px;padding:8px 8px 0}
+.tabs.ico button{flex:1 1 0;min-width:0;padding:4px 2px;min-height:48px;border-radius:12px 12px 0 0;display:grid;place-items:center}
+.tabs.ico button img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.tabs.ico button:not(.on) img{opacity:.85}
+.card .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 6px;font-size:13px;font-weight:800;color:#8a6a48;line-height:1.2}
+.card .chips span{white-space:nowrap}
+.card .chips .rt{color:#b4532f}
+.leg{margin:-4px 0 8px;font-size:12.5px;font-weight:700;color:#8a6a48}
