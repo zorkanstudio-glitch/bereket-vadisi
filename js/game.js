@@ -468,9 +468,11 @@ const topCrop=()=>Object.keys(CROPS).filter(k=>CROPS[k].lv<=S.lv).sort((a,b)=>CR
 function giftParts(e){const p=[];const c=(e.c||0)+(e.cl||0)*S.lv;if(c)p.push(img('coin')+c);if(e.crop){const k=topCrop();if(k)p.push(img(k)+'×'+e.crop)}if(e.bv)p.push(img('bv')+e.bv);if(e.xp)p.push(img('xp')+e.xp);return p.join(' ')}
 function gotTxt(g){const p=[];if(g.t&&B[g.t])p.push((B[g.t].pet?'✨ ':'')+B[g.t].n+(g.q>1?' ×'+g.q:'')+' (etkinlik kutuna eklendi)');if(g.c)p.push('+'+g.c+' altın');if(g.i&&ITEMS[g.i])p.push('+'+g.q+' '+ITEMS[g.i].n);if(g.bv)p.push('+'+g.bv+' BV');if(g.xp)p.push('+'+g.xp+' XP');return p.join(', ')}
 let gRows=[],gPull=0,gAuto='',gSynced=false;
-const gToday=()=>gRows.filter(g=>g.to===Social.me().uid&&g.opened&&trDay(g.t)===trDay()).length;
+/* Çarktan gelen hediye paketi: göndereni de alıcısı da oyuncunun kendisi; günlük açma hakkından düşmez */
+const gSelf=g=>g.from===g.to;
+const gToday=()=>gRows.filter(g=>g.to===Social.me().uid&&!gSelf(g)&&g.opened&&trDay(g.t)===trDay()).length;
 const gInbox=()=>{if(!Social.ready())return[];const me=Social.me().uid,lim=trDay(now()-GF().keepDays*864e5);return gRows.filter(g=>g.to===me&&!g.opened&&g.day>=lim)};
-const giftCount=()=>(dailyNext().got?0:1)+Math.min(gInbox().length,Math.max(0,GF().openMax-gToday()))+Object.keys(S.box||{}).filter(k=>S.box[k]>0&&B[k]).length;
+const giftCount=()=>(dailyNext().got?0:1)+gInbox().filter(gSelf).length+Math.min(gInbox().filter(g=>!gSelf(g)).length,Math.max(0,GF().openMax-gToday()))+Object.keys(S.box||{}).filter(k=>S.box[k]>0&&B[k]).length;
 async function gLoad(){if(!RM0||!Social.ready()||!Social.gifts)return;gPull=Date.now();try{gRows=await Social.gifts(trDay(now()-GF().keepDays*864e5))}catch(e){}
  const ids=[...new Set(gRows.map(g=>g.from).concat(S.friends||[]))].filter(id=>!fcache[id]);if(ids.length)try{const pr=await Social.profiles(ids);for(const id in pr)fcache[id]=Object.assign(fcache[id]||{},pr[id])}catch(e){}
  if(sheet==='gifts')renderSheet();if(tab==='kayitlar'&&ksub==='hed')renderPage()}
@@ -483,7 +485,7 @@ async function claimDaily(){const dn=dailyNext();if(dn.got)return;let g;
  if(RM0){try{g=(await gAct([{op:'daily'}]))[0]}catch(e){return toast(e.message)}}
  else{const e=GF().daily[dn.n-1]||{};g={};act(()=>{const c=(e.c||0)+(e.cl||0)*S.lv;const k=e.crop&&topCrop();if(k&&invTotal()+e.crop<=S.cap){give(k,e.crop);g.i=k;g.q=e.crop}if(c){money(c,'Günlük hediye','box');g.c=c}if(e.bv){S.bv=(S.bv||0)+e.bv;g.bv=e.bv}if(e.xp){addXP(e.xp);g.xp=e.xp}});S.daily={d:trDay(),n:dn.n}}
  if(g)toast('Günlük hediye: '+gotTxt(g));save();hud();renderSheet()}
-async function openGift(id){try{const g=(await gAct([{op:'gopen',id}]))[0];const x=gRows.find(q=>q.id===id);if(x){x.opened=true;x.t=now()}if(g){const who_=(fcache[g.from]&&fcache[g.from].name||'Arkadaşın');if(g.t&&B[g.t]&&B[g.t].pet)ask('🎉 Tebrikler!',who_+' sana hediye gönderdi ve kutudan çok nadir <b>'+esc(B[g.t].n)+'</b> çıktı! Etkinlik kutuna eklendi; Hediyeler › Etkinlik kutun bölümünden çiftliğine yerleştirebilirsin.'+(g.fid?'<br><br>Paylaşırsan arkadaşların Akışlar\'da seni tebrik eder ve küçük ödüller kazanır. Linki başka yerlerde de paylaşabilirsin.':''),()=>{if(g.fid)sharePost(g.fid,g.t)},g.fid?'Paylaş':'Harika!');else toast(who_+' sana hediye gönderdi: '+gotTxt(g))}}catch(e){toast(e.message)}hud();renderSheet()}
+async function openGift(id){try{const g=(await gAct([{op:'gopen',id}]))[0];const x=gRows.find(q=>q.id===id);if(x){x.opened=true;x.t=now()}if(g){const who_=g.from===Social.me().uid?'Şans Çarkı':(fcache[g.from]&&fcache[g.from].name||'Arkadaşın');if(g.t&&B[g.t]&&B[g.t].pet)ask('🎉 Tebrikler!',who_+' sana hediye gönderdi ve kutudan çok nadir <b>'+esc(B[g.t].n)+'</b> çıktı! Etkinlik kutuna eklendi; Hediyeler › Etkinlik kutun bölümünden çiftliğine yerleştirebilirsin.'+(g.fid?'<br><br>Paylaşırsan arkadaşların Akışlar\'da seni tebrik eder ve küçük ödüller kazanır. Linki başka yerlerde de paylaşabilirsin.':''),()=>{if(g.fid)sharePost(g.fid,g.t)},g.fid?'Paylaş':'Harika!');else toast(g.from===Social.me().uid?'Çarkın hediye paketinden: '+gotTxt(g):who_+' sana hediye gönderdi: '+gotTxt(g))}}catch(e){toast(e.message)}hud();renderSheet()}
 async function sendGift(to){const me=Social.me().uid,sent=new Set(gRows.filter(g=>g.from===me&&g.day===trDay()).map(g=>g.to)),list=(to?[to]:(S.friends||[])).filter(id=>!sent.has(id));
  if(!list.length)return toast('Bugün bütün arkadaşlarına hediye gönderdin');
  try{await gAct(list.map(id=>({op:'gsend',to:id})));toast(list.length>1?list.length+' arkadaşına hediye gönderildi':'Hediye gönderildi')}catch(e){toast(e.message)}await gLoad()}
@@ -583,20 +585,20 @@ function evHTML(){const e=EV(),box=S.box||{},bk=Object.keys(box).filter(k=>box[k
  return h}
 /* Kayıtlar › Hediyeler: açılan arkadaş hediyelerinden (şans kutularından) ne çıktığı */
 function giftLogHTML(){if(!RM0||!Social.ready())return'<p>Hediye kayıtları için çevrimiçi hesapla oynaman gerekiyor.</p>';if(Date.now()-gPull>30000)gLoad();
- const me=Social.me().uid,L=gRows.filter(g=>g.to===me&&g.opened).sort((a,b)=>b.t-a.t),nm=id=>esc(fcache[id]&&fcache[id].name||'Bir arkadaşın');
+ const me=Social.me().uid,L=gRows.filter(g=>g.to===me&&g.opened).sort((a,b)=>b.t-a.t),nm=id=>id===me?'Şans Çarkı':esc(fcache[id]&&fcache[id].name||'Bir arkadaşın');
  let h=`<p class="sub">Son ${GF().keepDays} günde açtığın arkadaş hediyeleri ve içinden çıkanlar.</p>`;
  if(!L.length)return h+'<p class="note">Henüz açılmış hediye yok. Arkadaşlarının gönderdiği hediyeleri Hediyeler düğmesinden açabilirsin.</p>';
  const days={};for(const g of L){const k=dayLabel(g.t);(days[k]=days[k]||[]).push(g)}
  for(const k of Object.keys(days)){h+=`<h2>${k}</h2>`+days[k].map(g=>{const x=g.got||{},rare=x.t&&B[x.t]&&B[x.t].pet,ic=x.t&&B[x.t]?`<img class="ic" src="${pvURL(x.t)}" alt="">`:x.bv?img('bv','ic'):x.i&&ITEMS[x.i]?img(x.i,'ic'):img('coin','ic');
-   return`<div class="row mrow${rare?' rare':''}">${ic}<div class="nm">${nm(g.from)} gönderdi<small>${new Date(g.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}${x.ev?' · şans kutusu':''}</small></div><b class="amt pos">${esc(g.got?gotTxt(x).replace(' (etkinlik kutuna eklendi)',''):'—')}${rare?' 🎉':''}</b></div>`}).join('')}
+   return`<div class="row mrow${rare?' rare':''}">${ic}<div class="nm">${g.from===me?'Şans Çarkı':nm(g.from)+' gönderdi'}<small>${new Date(g.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}${x.ev?' · şans kutusu':''}</small></div><b class="amt pos">${esc(g.got?gotTxt(x).replace(' (etkinlik kutuna eklendi)',''):'—')}${rare?' 🎉':''}</b></div>`}).join('')}
  return h}
 function giftsHTML(){const dn=dailyNext(),D=GF().daily;let h=(RM0?evHTML():'')+`<p class="sub">Her gün gel, hediyeni al. Art arda geldiğin günlerde hediye büyür; bir gün kaçırırsan seri 1. günden başlar.</p><div class="dly">`;
  D.forEach((e,i)=>{const n=i+1,done=n<dn.n||(dn.got&&n===dn.n),cur=!dn.got&&n===dn.n;h+=`<div class="dl ${done?'ok':''} ${cur?'cur':''}"><b>${n}. gün</b><span>${giftParts(e)}</span>${done?'<i>✓</i>':''}</div>`});
  h+=`</div><div style="text-align:center;margin:10px 0 16px">${dn.got?`<p class="sub">Bugünün hediyesini aldın. Yarın ${dn.n%7+1}. günün hediyesi seni bekliyor.</p>`:`<button class="btn y" data-a="daily">${dn.n}. günün hediyesini al</button>`}</div>`;
  if(!RM0||!Social.ready())return h+'<p class="sub">Arkadaşlarınla hediyeleşmek için çevrimiçi hesapla oynaman gerekiyor.</p>';
- const me=Social.me().uid,inb=gInbox(),op=gToday(),left=Math.max(0,GF().openMax-op),nm=id=>esc(fcache[id]&&fcache[id].name||'Bir oyuncu');
- h+=`<h3 class="gh">Gelen hediyeler</h3><p class="sub">Günde en çok ${GF().openMax} hediye açabilirsin (bugün ${op}). Açılmayan hediye ${GF().keepDays} gün bekler.</p>`;
- h+=inb.length?inb.map(g=>`<div class="row">${img('box','ic')}<div class="nm">${nm(g.from)}<small>${g.day===trDay()?'Bugün':g.day} gönderdi</small></div><button class="btn y" data-a="gopen" data-k="${g.id}" ${left?'':'disabled'}>Aç</button></div>`).join(''):'<p>Şimdilik gelen hediye yok.</p>';
+ const me=Social.me().uid,inb=gInbox(),op=gToday(),left=Math.max(0,GF().openMax-op),nm=id=>id===me?'Şans Çarkı':esc(fcache[id]&&fcache[id].name||'Bir oyuncu');
+ h+=`<h3 class="gh">Gelen hediyeler</h3><p class="sub">Günde en çok ${GF().openMax} hediye açabilirsin (bugün ${op}). Açılmayan hediye ${GF().keepDays} gün bekler. Çarktan gelen hediye paketi bu sayıya dahil değil.</p>`;
+ h+=inb.length?inb.map(g=>`<div class="row">${img('box','ic')}<div class="nm">${nm(g.from)}<small>${gSelf(g)?(g.day===trDay()?'Bugün':g.day)+' çarktan çıktı · açma hakkından düşmez':(g.day===trDay()?'Bugün':g.day)+' gönderdi'}</small></div><button class="btn y" data-a="gopen" data-k="${g.id}" ${left||gSelf(g)?'':'disabled'}>Aç</button></div>`).join(''):'<p>Şimdilik gelen hediye yok.</p>';
  const fr=S.friends||[],sent=new Set(gRows.filter(g=>g.from===me&&g.day===trDay()).map(g=>g.to)),rest=fr.filter(id=>!sent.has(id)).length;
  h+=`<h3 class="gh">Arkadaşlarına gönder</h3><p class="sub">Hediye göndermek ücretsizdir, ambarından bir şey eksilmez. Her arkadaşına günde 1 hediye gönderebilirsin.</p>`;
  if(!fr.length)return h+'<p>Henüz arkadaşın yok. Arkadaşlarım sekmesinden kodla arkadaş ekleyebilirsin.</p>';
@@ -1429,25 +1431,25 @@ function kvFill(i){const kv=S.kervan,c=kv&&kv.here&&kv.cr[i];if(!c||c.d)return;i
  else toast('Sandık yüklendi! +'+c.c+' altın, +'+c.xp+' XP');save();hud();renderSheet()}
 function openKervan(){openSheet('kervan','Kervan')}
 /* Çark: 5. seviyeden itibaren günde bir kez (gece 00:00 TR'de yenilenir). Dilimler ve şanslar sunucudan (wheel_info). */
-let WH=null,whSpin=false,whRot=0;const WHC=['#ffd166','#7ed957','#ff9f68','#7cc6fe','#f7a8d8','#b9e769','#ffb4a2','#c3a6ff'];
+let WH=null,whSpin=false,whRot=0;const WHC=['#ffd166','#7ed957','#ff9f68','#7cc6fe','#f7a8d8','#b9e769','#ffb4a2','#c3a6ff','#8ee3d6'];
 function whLoad(){if(!RM0||!Social.wheelInfo)return;Social.wheelInfo().then(w=>{if(!w||!w.segs)return;WH=w;WH.off=Date.now()-(+w.now||Date.now());whBtn();if(sheet==='cark'&&!whSpin)renderSheet()}).catch(()=>{})}
 const whOpen=()=>!!WH&&(WH.open||S.lv>=(WH.lv||5)),whSpun=()=>!!WH&&(WH.spun||(S.wheel&&S.wheel.d===trDay()));
 function whBtn(){const b=$('#b-cark');if(!b)return;b.hidden=!whOpen();const d=$('#ckdot');d.textContent='1';d.style.display=whOpen()&&!whSpun()?'grid':'none'}
-function whLab(g){return g.k==='coin'?g.n+' altın':g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'× '+(ITEMS[g.t]?ITEMS[g.t].n:g.t)+' tohumu':(B[g.t]?B[g.t].n:g.t)}
-function whShort(g){return g.k==='coin'?g.n.toLocaleString('tr-TR'):g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'×':'1×'}
-function whIc(g){return g.k==='coin'?iconURL.coin:g.k==='bv'?iconURL.bv:g.k==='seed'?iconURL[g.t]:pvURL(g.t)}
-const WHK={coin:'Altın',bv:'BV',seed:'Tohum',dec:'Süs',tree:'Ağaç',animal:'Hayvan'};
+function whLab(g){return g.k==='gift'?'Hediye paketi':g.k==='coin'?g.n+' altın':g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'× '+(ITEMS[g.t]?ITEMS[g.t].n:g.t)+' tohumu':(B[g.t]?B[g.t].n:g.t)}
+function whShort(g){return g.k==='gift'?'Hediye':g.k==='coin'?g.n.toLocaleString('tr-TR'):g.k==='bv'?g.n+' BV':g.k==='seed'?g.n+'×':'1×'}
+function whIc(g){return g.k==='gift'?iconURL.box:g.k==='coin'?iconURL.coin:g.k==='bv'?iconURL.bv:g.k==='seed'?iconURL[g.t]:pvURL(g.t)}
+const WHK={gift:'Arkadaş hediyesi gibi açılır, günlük açma hakkından düşmez',coin:'Altın',bv:'BV',seed:'Tohum',dec:'Süs',tree:'Ağaç',animal:'Hayvan'};
 function whLeft(){return WH?Math.max(0,Math.ceil((WH.next-(Date.now()-(WH.off||0)))/1000)):0}
 function openCark(){if(!WH){whLoad();return}const sp=whSpun();if(sp&&S.wheel&&S.wheel.i!=null&&!whSpin){const n=WH.segs.length;whRot=360-(S.wheel.i+.5)*360/n}openSheet('cark','Çark');whLoad()}
 function carkHTML(){if(!WH)return'<p class="sub">Yükleniyor…</p>';if(!whOpen())return`<p class="sub">Çark kasabaya ${WH.lv||5}. seviyede gelir.</p>`;
  const sg=WH.segs,n=sg.length,a=360/n,tw=sg.reduce((x,g)=>x+(+g.w||0),0),sp=whSpun();
  const bg=sg.map((g,i)=>`${WHC[i%WHC.length]} ${i*a}deg ${(i+1)*a}deg`).join(',');
- let h=`<p class="sub">Her gün bir kez çevir; çark gece 00:00'da yenilenir. Süs, ağaç ve hayvanlar <b>Hediyeler › Etkinlik kutun</b>'a gelir; tohumlar ekerken altın yerine kullanılır.</p>
+ let h=`<p class="sub">Her gün bir kez çevir; çark gece 00:00'da yenilenir. Süs, ağaç ve hayvanlar <b>Hediyeler › Etkinlik kutun</b>'a gelir; tohumlar ekerken altın yerine kullanılır. Hediye paketi <b>Hediyeler › Gelen hediyeler</b>'e düşer ve günlük açma hakkından düşmez.</p>
  <div class="whw"><div class="whp"></div><div class="whl" id="whl" style="background:conic-gradient(${bg});transform:rotate(${whRot}deg)">${sg.map((g,i)=>`<div class="whs" style="transform:rotate(${(i+.5)*a}deg)"><img src="${whIc(g)}" alt=""><b>${esc(whShort(g))}</b></div>`).join('')}</div><div class="whc">${img('bv')}</div></div>`;
  h+=sp?`<p class="whn">Yeni çevirme: <b data-wh>${fmt(whLeft())}</b></p>`:`<div class="whb"><button class="btn y" data-a="whspin" ${whSpin?'disabled':''}>Çarkı çevir</button></div>`;
  h+=`<h3 class="gh">Ödüller ve şansları</h3>`+sg.map((g,i)=>[g,i]).sort((x,y)=>y[0].w-x[0].w).map(([g,i])=>`<div class="row"><span class="whsw" style="background:${WHC[i%WHC.length]}"></span><img class="ic" src="${whIc(g)}" alt=""><div class="nm">${esc(whLab(g))}<small>${WHK[g.k]||''}</small></div><b class="whpc">%${Math.round(100*g.w/tw)}</b></div>`).join('');
  return h}
-function whWin(r){const where=r.k==='seed'?' — ekerken altın yerine kullanılır':['dec','tree','animal'].includes(r.k)?' — Hediyeler › Etkinlik kutun':'';toast('🎡 '+whLab(r)+where);if(r.k==='coin'||r.k==='bv'){S.mlog=S.mlog||[];mlogAdd(r.k==='coin'?r.n:0,'Çark ödülü','coin')}}
+function whWin(r){if(r.k==='gift')gLoad();const where=r.k==='gift'?' — Hediyeler › Gelen hediyeler':r.k==='seed'?' — ekerken altın yerine kullanılır':['dec','tree','animal'].includes(r.k)?' — Hediyeler › Etkinlik kutun':'';toast('🎡 '+whLab(r)+where);if(r.k==='coin'||r.k==='bv'){S.mlog=S.mlog||[];mlogAdd(r.k==='coin'?r.n:0,'Çark ödülü','coin')}}
 function kervanHTML(){const kv=S.kervan;
  if(!kv||!kv.here)return`<div class="kvaway"><img src="${KVIMG()}" alt=""><p>${kv&&kv.done?'<b>Son kervanı bütün sandıklarıyla gönderdin, tebrikler!</b><br>':''}Kervan yolda. ${kv?`Yeni kervan <b data-kv="${kv.until}">${fmt(Math.max(0,kv.until-now())/1000)}</b> sonra gelir.`:'Birazdan gelir.'}</p></div>`;
  const left=kv.cr.filter(c=>!c.d).length;
@@ -1591,7 +1593,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='ctk'){ctK=k;return renderPage()}
  if(a==='fcode'){const v=($('#fcode')||{}).value;if(!/^\d+$/.test((v||'').trim()))return toast('Kodu rakamlarla gir');return feedOpen(+v.trim())}
  if(a==='evodds'){evOdds=!evOdds;renderSheet();return}
- if(a==='whspin'){if(whSpin||whSpun()||!WH)return;whSpin=true;t.disabled=true;gAct([{op:'wheel'}]).then(gr=>{const g=gr.find(x=>x.k==='wheel');if(!g)throw new Error('Çark çevrilemedi');WH.spun=true;
+ if(a==='whspin'){if(whSpin||whSpun()||!WH)return;whSpin=true;t.disabled=true;gAct([{op:'wheel',v:1}]).then(gr=>{const g=gr.find(x=>x.k==='wheel');if(!g)throw new Error('Çark çevrilemedi');WH.spun=true;
   const n=WH.segs.length,sa=360/n,t=((360-(g.i+.5)*sa)%360+360)%360,j=(Math.random()-.5)*sa*.6;whRot=whRot-((whRot%360)+360)%360+360*6+t+j;
   const w=$('#whl');if(w){w.style.transition='transform 4.6s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${whRot}deg)`}
   setTimeout(()=>{whSpin=false;whWin(g.r);whBtn();hud();if(sheet==='cark')renderSheet()},4800)}).catch(e=>{whSpin=false;toast(e.message);whLoad();if(sheet==='cark')renderSheet()});return}

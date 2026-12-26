@@ -236,7 +236,7 @@
       mktRows() { return api('market_listings?select=id,seller,item,q,price,t,exp,status,buyer,paid,seen&or=(status.eq.open,seller.eq.' + uid + ',buyer.eq.' + uid + ')&order=t.desc&limit=300').then(r => (r || []).map(x => Object.assign(x, { t: Date.parse(x.t), exp: Date.parse(x.exp) }))); },
       act(ops) { return api('rpc/act', { method: 'POST', body: { ops } }); },
       /* CO-OP: liste/pano, kur, katıl (id ya da kodla), ayrıl. Ödül act > coopclaim */
-      wheelInfo() { return wrap(api('rpc/wheel_info', { method: 'POST', body: {} })); },
+      wheelInfo() { return wrap(api('rpc/wheel_info', { method: 'POST', body: { v: 1 } })); }, // v:1 = hediye paketi dilimini tanıyor
       birlikInfo(ara) { return wrap(api('rpc/bl_info', { method: 'POST', body: { ara: ara || null } })); },
       birlikApply(id) { return wrap(api('rpc/bl_apply', { method: 'POST', body: { bid: id } })); },
       birlikUnapply(id) { return wrap(api('rpc/bl_unapply', { method: 'POST', body: { bid: id } })); },
