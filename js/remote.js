@@ -216,6 +216,7 @@
       async findFarm() { return null; },            // çiftlik adı benzersizliğini sunucu denetler (Account.farmFree)
       async saveAccount() {},                        // şifre ve kelimeler sunucuda; cihazda özet tutulmaz
       async publishFarm(snap) { await api('farms', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { id: uid, snap, t: new Date().toISOString() } }); },
+      async friendsIncoming() { const x = await wrap(api('rpc/friends_incoming', { method: 'POST', body: {} })); return (Array.isArray(x) ? x : []).map(r => ({ uid: r.uid, name: clean(r.name), lv: r.lv })); },
       async findByCode(c) { const x = await wrap(api('rpc/friend_code_find', { method: 'POST', body: { c: String(c).toUpperCase().trim() } })); return x && x.uid ? { uid: x.uid, name: clean(x.name), lv: x.lv } : null; },
       async profiles(ids) { const r = {}; if (!ids.length) return r; const rows = await api('players?select=id,name,farm,lv&id=in.(' + ids.map(encodeURIComponent).join(',') + ')');
         for (const x of rows || []) r[x.id] = { name: clean(x.name), farm: clean(x.farm), lv: x.lv }; return r; },
