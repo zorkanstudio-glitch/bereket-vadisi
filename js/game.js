@@ -585,12 +585,13 @@ function evHTML(){const e=EV(),box=S.box||{},bk=Object.keys(box).filter(k=>box[k
  return h}
 /* Kayıtlar › Hediyeler: açılan arkadaş hediyelerinden (şans kutularından) ne çıktığı */
 function giftLogHTML(){if(!RM0||!Social.ready())return'<p>Hediye kayıtları için çevrimiçi hesapla oynaman gerekiyor.</p>';if(Date.now()-gPull>30000)gLoad();
- const me=Social.me().uid,L=gRows.filter(g=>g.to===me&&g.opened).sort((a,b)=>b.t-a.t),nm=id=>id===me?'Şans Çarkı':esc(fcache[id]&&fcache[id].name||'Bir arkadaşın');
- let h=`<p class="sub">Son ${GF().keepDays} günde açtığın arkadaş hediyeleri ve içinden çıkanlar.</p>`;
+ const me=Social.me().uid,wcut=now()-GF().keepDays*864e5,WL=((S.wheel&&S.wheel.log)||[]).filter(w=>w&&w.r&&+w.t>=wcut).map(w=>({wh:1,t:+w.t,r:w.r})),
+  L=gRows.filter(g=>g.to===me&&g.opened).concat(WL).sort((a,b)=>b.t-a.t),nm=id=>id===me?'Şans Çarkı':esc(fcache[id]&&fcache[id].name||'Bir arkadaşın');
+ let h=`<p class="sub">Son ${GF().keepDays} günde açtığın arkadaş hediyeleri, içinden çıkanlar ve çarktan kazandıkların.</p>`;
  if(!L.length)return h+'<p class="note">Henüz açılmış hediye yok. Arkadaşlarının gönderdiği hediyeleri Hediyeler düğmesinden açabilirsin.</p>';
  const days={};for(const g of L){const k=dayLabel(g.t);(days[k]=days[k]||[]).push(g)}
- for(const k of Object.keys(days)){h+=`<h2>${k}</h2>`+days[k].map(g=>{const x=g.got||{},rare=x.t&&B[x.t]&&B[x.t].pet,ic=x.t&&B[x.t]?`<img class="ic" src="${pvURL(x.t)}" alt="">`:x.bv?img('bv','ic'):x.i&&ITEMS[x.i]?img(x.i,'ic'):img('coin','ic');
-   return`<div class="row mrow${rare?' rare':''}">${ic}<div class="nm">${g.from===me?'Şans Çarkı':nm(g.from)+' gönderdi'}<small>${new Date(g.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}${x.ev?' · şans kutusu':''}</small></div><b class="amt pos">${esc(g.got?gotTxt(x).replace(' (etkinlik kutuna eklendi)',''):'—')}${rare?' 🎉':''}</b></div>`}).join('')}
+ for(const k of Object.keys(days)){h+=`<h2>${k}</h2>`+days[k].map(g=>{if(g.wh)return`<div class="row mrow"><img class="ic" src="${whIc(g.r)}" alt=""><div class="nm">Şans Çarkı<small>${new Date(g.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · çark ödülü</small></div><b class="amt pos">+${esc(whLab(g.r))}</b></div>`;const x=g.got||{},rare=x.t&&B[x.t]&&B[x.t].pet,ic=x.t&&B[x.t]?`<img class="ic" src="${pvURL(x.t)}" alt="">`:x.bv?img('bv','ic'):x.i&&ITEMS[x.i]?img(x.i,'ic'):img('coin','ic');
+   return`<div class="row mrow${rare?' rare':''}">${ic}<div class="nm">${g.from===me?'Şans Çarkı':nm(g.from)+' gönderdi'}<small>${new Date(g.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}${g.from===me?' · hediye paketi':''}${x.ev?' · şans kutusu':''}</small></div><b class="amt pos">${esc(g.got?gotTxt(x).replace(' (etkinlik kutuna eklendi)',''):'—')}${rare?' 🎉':''}</b></div>`}).join('')}
  return h}
 function giftsHTML(){const dn=dailyNext(),D=GF().daily;let h=(RM0?evHTML():'')+`<p class="sub">Her gün gel, hediyeni al. Art arda geldiğin günlerde hediye büyür; bir gün kaçırırsan seri 1. günden başlar.</p><div class="dly">`;
  D.forEach((e,i)=>{const n=i+1,done=n<dn.n||(dn.got&&n===dn.n),cur=!dn.got&&n===dn.n;h+=`<div class="dl ${done?'ok':''} ${cur?'cur':''}"><b>${n}. gün</b><span>${giftParts(e)}</span>${done?'<i>✓</i>':''}</div>`});
