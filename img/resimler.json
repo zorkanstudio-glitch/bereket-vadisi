@@ -5,6 +5,18 @@
  "ag_armut_olgun": {
   "delik": 1
  },
+ "ag_ayva": {
+  "delik": 1
+ },
+ "ag_ayva_olgun": {
+  "delik": 1
+ },
+ "ag_badem": {
+  "delik": 1
+ },
+ "ag_badem_olgun": {
+  "delik": 1
+ },
  "ag_ceviz": {
   "delik": 1
  },
@@ -151,6 +163,16 @@
   "delik": 1,
   "k": 0.75,
   "oz": 1
+ },
+ "bl_carsi": {
+  "aci": 1
+ },
+ "bl_cesme": {
+  "aci": 1,
+  "delik": 1
+ },
+ "bl_han": {
+  "aci": 1
  },
  "bogurtlen_2": {
   "bosluk": 1
@@ -606,6 +628,12 @@
   "delik": 1,
   "k": 0.95
  },
+ "sabunhane.koy": {
+  "aci": 1
+ },
+ "sabunhane.modern": {
+  "aci": 1
+ },
  "salca": {
   "delik": 1
  },
@@ -668,6 +696,13 @@
  },
  "yabanmersini_3": {
   "bosluk": 1
+ },
+ "yaghane.koy": {
+  "aci": 1,
+  "delik": 1
+ },
+ "yaghane.modern": {
+  "aci": 1
  },
  "yem": {
   "aci": 1
