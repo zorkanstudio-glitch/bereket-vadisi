@@ -286,9 +286,9 @@ Ortak stil metinleri yukarıdakilerle aynı (yapı, ikon, ekin). Toplam 31 resim
 
 | Ad | Metin |
 |---|---|
-| `carsi` | a covered village market hall on a 3x3 tile footprint: stone arches on all sides, red tile roof, colorful striped awnings, crates of fruit and vegetables under the arches, no people |
-| `han` | a two-storey stone caravan inn on a 3x3 tile footprint: courtyard with a wooden gate on the left wall, small arched windows, wooden balcony on the upper floor, red tile roof, no people |
-| `cesme` | a village square with a big ornate stone fountain on a 3x3 tile footprint: paved stone ground, octagonal fountain basin with water, carved stone column with spouts, two small trees in planters at the corners, no people |
+| `bl_carsi` | a covered village market hall on a 3x3 tile footprint: stone arches on all sides, red tile roof, colorful striped awnings, crates of fruit and vegetables under the arches, no people |
+| `bl_han` | a two-storey stone caravan inn on a 3x3 tile footprint: courtyard with a wooden gate on the left wall, small arched windows, wooden balcony on the upper floor, red tile roof, no people |
+| `bl_cesme` | a village square with a big ornate stone fountain on a 3x3 tile footprint: paved stone ground, octagonal fountain basin with water, carved stone column with spouts, two small trees in planters at the corners, no people |
 
 **Süs** (1×1, yapı stil metniyle)
 
