@@ -252,3 +252,62 @@ Yeni bir koleksiyon için yalnızca etkinlik nesnelerinin resimleri (bölüm 1'd
 - İkonlar `ikon_<ad>`; resmi olanın ikonu her yerde (ambar, pazar, sipariş, balon) değişir.
 - Hazırlama aracı: `python3 araclar/gorsel.py [ad …] [--aci]`. Yapılarda `--aci` duvar alt kenarlarını 2:1 açıya getirir (ön köşeden ikiye ayırıp dikey kaydırarak); bir kez verilince `resimler.json` içinde kalır. İşlenen bütün resimler `img/kontrol.png` içinde
   toplu görünür.
+
+## 8. Seviye 41–50 ve birlik ortak binaları
+
+Ortak stil metinleri yukarıdakilerle aynı (yapı, ikon, ekin). Toplam 31 resim.
+
+**Ekinler** (ekin ek metniyle: `a small patch of four plants arranged in a diamond, no soil`)
+
+| Ad | Metin |
+|---|---|
+| `lavanta_2` / `lavanta_3` | half-grown lavender bushes, green with tiny pale buds / fully grown lavender bushes covered in purple flower spikes |
+| `nohut_2` / `nohut_3` | half-grown chickpea plants with small feathery green leaves / fully grown chickpea plants, slightly golden, with plump light-green pods |
+| `susam_2` / `susam_3` | half-grown sesame plants, upright green stems / fully grown sesame plants with white bell flowers and green seed capsules along the stems |
+| `pirinc_2` / `pirinc_3` | half-grown rice plants, bright green grassy clumps / fully grown rice plants with drooping golden grain heads |
+
+**Ağaçlar** (1×1, yapı stil metniyle)
+
+| Ad | Metin |
+|---|---|
+| `ag_ayva` / `ag_ayva_olgun` | a quince tree with a round green canopy, no fruit / the same tree full of large yellow quinces |
+| `ag_badem` / `ag_badem_olgun` | an almond tree with slender green leaves, no fruit / the same tree full of fuzzy green almond pods |
+
+**Binalar** (2×2, yapı stil metniyle; köy ve modern)
+
+| Ad | Metin |
+|---|---|
+| `yaghane.koy` | a rustic oil press house on a 2x2 tile footprint: grey stone walls, terracotta roof, a big wooden screw press under a small porch on the right wall, clay oil jars by the door on the left wall |
+| `yaghane.modern` | a modern oil mill on a 2x2 tile footprint: light olive-green panel walls, flat roof, two small steel tanks on the right side, glass door on the left wall |
+| `sabunhane.koy` | a rustic soap workshop on a 2x2 tile footprint: whitewashed stone walls, dark wooden beams, terracotta roof, stacks of soap bars drying on a wooden shelf by the left wall door, small chimney |
+| `sabunhane.modern` | a modern soap workshop on a 2x2 tile footprint: pale lavender panel walls, flat roof, wide glass window on the right wall showing colorful soap bars, white door on the left wall |
+
+**Birlik ortak binaları** (3×3, yapı stil metniyle; tek tarz)
+
+| Ad | Metin |
+|---|---|
+| `carsi` | a covered village market hall on a 3x3 tile footprint: stone arches on all sides, red tile roof, colorful striped awnings, crates of fruit and vegetables under the arches, no people |
+| `han` | a two-storey stone caravan inn on a 3x3 tile footprint: courtyard with a wooden gate on the left wall, small arched windows, wooden balcony on the upper floor, red tile roof, no people |
+| `cesme` | a village square with a big ornate stone fountain on a 3x3 tile footprint: paved stone ground, octagonal fountain basin with water, carved stone column with spouts, two small trees in planters at the corners, no people |
+
+**Süs** (1×1, yapı stil metniyle)
+
+| Ad | Metin |
+|---|---|
+| `zeytin_kupu` | a large decorative terracotta olive oil jar on a small stone base, with a sprig of olive leaves |
+
+**Ürün ikonları** (ikon stil metniyle)
+
+| Ad | Metin |
+|---|---|
+| `ikon_lavanta` | a small bunch of purple lavender tied with twine |
+| `ikon_nohut` | a small pile of beige chickpeas |
+| `ikon_susam` | a small wooden spoon of sesame seeds |
+| `ikon_pirinc` | a small cloth sack of white rice |
+| `ikon_ayva` | a yellow quince with a leaf |
+| `ikon_badem` | a few almonds, one cracked open |
+| `ikon_zeytinyagi` | a glass bottle of golden-green olive oil with a cork |
+| `ikon_aycicekyagi` | a glass bottle of light yellow sunflower oil with a small sunflower on the label |
+| `ikon_tahin` | a small glass jar of tahini |
+| `ikon_lavantasabunu` | a purple soap bar with a lavender sprig |
+| `ikon_zeytinsabunu` | a green olive oil soap bar stamped with an olive leaf |
