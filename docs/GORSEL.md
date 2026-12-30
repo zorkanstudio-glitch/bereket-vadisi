@@ -311,3 +311,17 @@ Ortak stil metinleri yukarıdakilerle aynı (yapı, ikon, ekin). Toplam 31 resim
 | `ikon_tahin` | a small glass jar of tahini |
 | `ikon_lavantasabunu` | a purple soap bar with a lavender sprig |
 | `ikon_zeytinsabunu` | a green olive oil soap bar stamped with an olive leaf |
+
+**Seviye 42–50 süsleri** (ortak stil metniyle; 50. seviyedeki 2×2, ötekiler 1×1)
+
+| Seviye | Ad | Oyundaki adı | Kare | Metin |
+|---|---|---|---|---|
+| 42 | `lavanta_saksi` | Lavanta saksıları | 1×1 | three terracotta flower pots of different sizes grouped together, each full of blooming purple lavender |
+| 43 | `cay_ocagi` | Çay ocağı | 1×1 | a small wooden table with a shiny copper samovar on top, two small tulip-shaped tea glasses on saucers and a little sugar bowl |
+| 44 | `degirmen_tasi` | Değirmen taşı | 1×1 | an old round grey millstone with a square hole in the middle, leaning upright against a short wooden post, a few wildflowers at its base |
+| 45 | `testi_rafi` | Testi rafı | 1×1 | a rustic wooden shelf with two levels holding several clay water jugs of different shapes, one jug with a painted blue pattern |
+| 46 | `sedir` | Kilimli sedir | 1×1 | a low wooden garden bench covered with a red patterned woven rug and two plump cushions |
+| 47 | `leylek_yuvasi` | Leylek yuvası | 1×1 | a tall wooden pole with a big round nest of twigs on top and a white stork with black wing tips and a red beak standing in it |
+| 48 | `bakir_kazan` | Bakır kazan | 1×1 | a large hammered copper cauldron on a small iron tripod over a few unlit logs, a wooden ladle resting on its rim |
+| 49 | `cicek_merdiveni` | Çiçek merdiveni | 1×1 | a small wooden step ladder used as a plant stand, each step holding colorful potted flowers, red, yellow and white |
+| 50 | `kasaba_kapisi` | Kasaba kapısı | 2×2 | a grand stone archway gate with two sturdy pillars, a wooden double door left open, small colorful pennant flags strung across the top and climbing ivy on one pillar |
