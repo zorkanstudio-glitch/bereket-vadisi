@@ -138,6 +138,10 @@
  "aycicegi_3": {
   "delik": 1
  },
+ "bakir_kazan": {
+  "delik": 1,
+  "k": 0.75
+ },
  "bal_kabagi": {
   "k": 0.65
  },
@@ -199,6 +203,10 @@
  "cay_3": {
   "delik": 1
  },
+ "cay_ocagi": {
+  "delik": 1,
+  "k": 0.75
+ },
  "cesme": {
   "delik": 1,
   "k": 0.95
@@ -210,6 +218,10 @@
  "cicek_kulesi": {
   "delik": 1,
   "k": 0.75
+ },
+ "cicek_merdiveni": {
+  "delik": 1,
+  "k": 0.7
  },
  "cik_agac": {
   "delik": 1,
@@ -246,6 +258,10 @@
  },
  "curuk": {
   "delik": 1
+ },
+ "degirmen_tasi": {
+  "delik": 1,
+  "k": 0.7
  },
  "dokuma": {
   "aci": 1
@@ -507,6 +523,10 @@
  "karpuz_3": {
   "delik": 1
  },
+ "kasaba_kapisi": {
+  "delik": 1,
+  "k": 0.95
+ },
  "kaya": {
   "k": 0.7
  },
@@ -584,6 +604,10 @@
  "lavanta_saksi": {
   "bosluk": 1,
   "k": 0.7
+ },
+ "leylek_yuvasi": {
+  "delik": 1,
+  "k": 0.75
  },
  "mandira": {
   "aci": 1
@@ -684,6 +708,10 @@
   "k": 0.8,
   "oz": 1
  },
+ "sedir": {
+  "delik": 1,
+  "k": 0.85
+ },
  "sikma": {},
  "sikma.koy": {},
  "sikma.modern": {},
@@ -720,6 +748,10 @@
   "k": 0.85
  },
  "tavuk": {},
+ "testi_rafi": {
+  "delik": 1,
+  "k": 0.75
+ },
  "tohum": {},
  "traktor": {
   "delik": 1,
