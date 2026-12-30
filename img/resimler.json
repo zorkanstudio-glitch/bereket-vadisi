@@ -560,6 +560,12 @@
   "cerceve": 1,
   "k": 0.9
  },
+ "lavanta_2": {
+  "delik": 1
+ },
+ "lavanta_3": {
+  "delik": 1
+ },
  "mandira": {
   "aci": 1
  },
@@ -577,6 +583,12 @@
   "delik": 1
  },
  "misir_3": {
+  "delik": 1
+ },
+ "nohut_2": {
+  "delik": 1
+ },
+ "nohut_3": {
   "delik": 1
  },
  "odun": {
@@ -605,6 +617,12 @@
  "piknik": {
   "delik": 1,
   "k": 1.05
+ },
+ "pirinc_2": {
+  "delik": 1
+ },
+ "pirinc_3": {
+  "delik": 1
  },
  "posta": {
   "k": 0.55
@@ -664,6 +682,12 @@
   "k": 0.7,
   "oz": 1
  },
+ "susam_2": {
+  "delik": 1
+ },
+ "susam_3": {
+  "delik": 1
+ },
  "tabela": {
   "k": 0.7,
   "oz": 1
@@ -712,5 +736,9 @@
  },
  "yem.modern": {
   "aci": 1
+ },
+ "zeytin_kupu": {
+  "k": 0.55,
+  "delik": 1
  }
 }
