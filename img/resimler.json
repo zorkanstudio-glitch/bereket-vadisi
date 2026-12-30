@@ -581,6 +581,10 @@
  "lavanta_3": {
   "delik": 1
  },
+ "lavanta_saksi": {
+  "bosluk": 1,
+  "k": 0.7
+ },
  "mandira": {
   "aci": 1
  },
