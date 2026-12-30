@@ -340,6 +340,9 @@
  "ikon_aycicegi": {
   "delik": 1
  },
+ "ikon_aycicekyagi": {},
+ "ikon_ayva": {},
+ "ikon_badem": {},
  "ikon_bal": {},
  "ikon_biber": {
   "oz": 1
@@ -413,6 +416,12 @@
  "ikon_koyunyemi": {
   "delik": 1
  },
+ "ikon_lavanta": {
+  "bosluk": 1
+ },
+ "ikon_lavantasabunu": {
+  "bosluk": 1
+ },
  "ikon_limon": {},
  "ikon_limonata": {},
  "ikon_misir": {
@@ -425,12 +434,14 @@
   "delik": 1
  },
  "ikon_narsuyu": {},
+ "ikon_nohut": {},
  "ikon_ordekyumurtasi": {},
  "ikon_pamuk": {},
  "ikon_patates": {},
  "ikon_peynir": {
   "delik": 1
  },
+ "ikon_pirinc": {},
  "ikon_portakal": {
   "delik": 1
  },
@@ -441,9 +452,11 @@
  "ikon_soya": {
   "delik": 1
  },
+ "ikon_susam": {},
  "ikon_sut": {
   "delik": 1
  },
+ "ikon_tahin": {},
  "ikon_tavukyemi": {
   "delik": 1
  },
@@ -465,6 +478,8 @@
  "ikon_zeytin": {
   "delik": 1
  },
+ "ikon_zeytinsabunu": {},
+ "ikon_zeytinyagi": {},
  "inek": {
   "k": 0.8
  },
