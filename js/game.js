@@ -355,8 +355,8 @@ function drawHouse(o,t){const b=B[o.t],an=b.house,a=B[an]||{},L=S.objs.filter(q=
  if(rd)bubble(ctr[0],top,a.fruit);else if(o.done&&o.done.length)bubble(ctr[0],top,o.done[0].i);
  else if(o.jobs&&o.jobs.length&&o.jobs[0].st<=n0){const j=o.jobs[0];pbar(ctr[0],top+10,(n0-j.st)/(j.end-j.st))}
  else if(!visit&&L.some(q=>!q.fe))bubbleS(ctr[0],top+8,b.yem,.7)}
-function houseTap(o){tickJobs();if(o.done&&o.done.length)collect(o);return openHouse(o)}
-function openHouse(o){curB=o;openSheet('house',B[o.t].n);renderQueue()}
+function houseTap(o){return openHouse(o)}
+function openHouse(o){tickJobs();if(o.done&&o.done.length)collect(o);curB=o;openSheet('house',B[o.t].n);renderQueue()}
 function chooseHouse(t){const hm=B[t].home,H=houses(hm);if(B[t].lv>S.lv)return toast('Seviye '+B[t].lv+' gerekli');
  if(!H.length)return toast('Önce bir '+B[hm].n+' kur — Market › Binalar');if(H.length===1)return openHouse(H[0]);curB=null;hsecT=t;openSheet('hsec',B[t].n+' hangi '+B[hm].n.toLocaleLowerCase('tr')+'e?')}
 let hsecT=null;
@@ -717,12 +717,16 @@ function ordTick(){if(visit||!S.orders)return;let ch=false;
   if(RM0){if(Date.now()-ordPull>4000){ordPull=Date.now();srvPull()}}else{S.orders[k]=newOrder();ch=true}}
  if(ch){save();hud();if(sheet==='orders')renderSheet()}
  else if(sheet==='orders')document.querySelectorAll('#shB [data-w]').forEach(e=>e.textContent=fmt((+e.dataset.w-now())/1000))}
-function canDeliver(od){if(!od||!od.i)return false;for(const k in od.i)if(have(k)<od.i[k])return false;return true}
+/* Binalarda bitmiş ama toplanmamış ürünler de siparişte sayılır; teslimde önce onlar toplanır. */
+function readyN(i){let n=0;const t=now();for(const o of S.objs){for(const d of o.done||[])if(d.i===i)n+=d.q;for(const j of o.jobs||[])if(j.o===i&&j.end<=t)n+=j.q}return n}
+const haveR=i=>have(i)+readyN(i);
+function pullReady(need){for(const o of S.objs)if(o.done&&o.done.some(d=>d.i in need&&have(d.i)<need[d.i]))collect(o)}
+function canDeliver(od){if(!od||!od.i)return false;for(const k in od.i)if(haveR(k)<od.i[k])return false;return true}
 function producible(){const out=Object.keys(CROPS).filter(k=>CROPS[k].lv<=S.lv);for(const o of S.objs){const b=B[o.t];if(b.fruit&&!out.includes(b.fruit))out.push(b.fruit);if(b.R_)for(const r of b.R_)if(r.lv<=S.lv&&!out.includes(r.o))out.push(r.o)}return out}
 function newOrder(){const pool=producible().sort(()=>Math.random()-.5);const n=Math.max(1,Math.min(pool.length,1+Math.floor(Math.random()*Math.min(3,1+S.lv/3))));const i={};let val=0;
  for(let k=0;k<n;k++){const it=pool[k],p=ITEMS[it].p;const q=1+Math.floor(Math.random()*Math.max(1,Math.min(6,40/p)));i[it]=q;val+=q*p}
  return{i,c:Math.round(val*E.orderCoin),xp:Math.max(2,Math.round(val/E.orderXpDiv))}}
-function deliver(k){const od=S.orders[k];if(!canDeliver(od))return;act(()=>{for(const it in od.i)give(it,-od.i[it]);money(od.c,'Sipariş teslimi','box');addXP(od.xp);stat('order',1)});srv({op:'deliver',k});noteProd(1,RM0);S.orders[k]={w:now()+orderWait(od)};toast('Teslim edildi! +'+od.c+' altın. Yeni sipariş '+fmt(orderWait(od)/1000)+' sonra');save();hud();renderSheet()}
+function deliver(k){const od=S.orders[k];tickJobs();if(!canDeliver(od))return;pullReady(od.i);for(const it in od.i)if(have(it)<od.i[it])return toast('Ambar dolu — hazır ürünler toplanamadı');act(()=>{for(const it in od.i)give(it,-od.i[it]);money(od.c,'Sipariş teslimi','box');addXP(od.xp);stat('order',1)});srv({op:'deliver',k});noteProd(1,RM0);S.orders[k]={w:now()+orderWait(od)};toast('Teslim edildi! +'+od.c+' altın. Yeni sipariş '+fmt(orderWait(od)/1000)+' sonra');save();hud();renderSheet()}
 
 /* ---------- yerleştirme ---------- */
 function canPlace(t,x,y,ignore,r){const b=r?{...B[t],w:B[t].h,h:B[t].w}:B[t];if(MINI(t)){if(!owned(x,y))return false;const o=at(x,y);if(o&&o!==ignore&&!MINI(o.t))return false;return freeSlot(x,y,ignore,t)>=0}for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const X=x+i,Y=y+j;if(!owned(X,Y))return false;const o=at(X,Y);if(o&&o!==ignore)return false;if(i&&fset.has('b:'+X+':'+Y))return false;if(j&&fset.has('a:'+X+':'+Y))return false}return true}
@@ -979,7 +983,7 @@ function renderSheet(){if(!sheet)return;const el=$('#shB');let h='';
   h+=ks.map(k=>`<div class="row">${img(k,'ic')}<div class="nm">${ITEMS[k].n} ×${S.inv[k]}<small>Değeri ${ITEMS[k].p} · pazarda en az ${mkFloor(k)} altın</small></div><button class="btn y" data-a="mksell" data-k="${k}">Pazarda sat</button></div>`).join('');
   h+=`<p class="sub" style="margin-top:12px">Ambardan doğrudan satış yok: ürünlerini Pazar yerinde başka oyunculara satarsın, siparişlere de teslim edebilirsin.</p>`}
  else if(sheet==='pazar')h+=pazarHTML();
- else if(sheet==='orders'){h+=`<p class="sub">Siparişleri teslim et, altın ve XP kazan. Beğenmediğini değiştir. Teslim ettiğin ya da değiştirdiğin siparişin yerine, ödülü kadar süre sonra yenisi gelir.</p><div class="orders">${S.orders.map((od,k)=>{if(!od||!od.i)return`<div class="ord wait"><div class="wt">Yeni sipariş geliyor</div><div class="cd" data-w="${od&&od.w||0}">${fmt(((od&&od.w||0)-now())/1000)}</div></div>`;const ok=canDeliver(od);return`<div class="ord ${ok?'ok':''}"><div class="its">${Object.keys(od.i).map(i=>`<span class="req ${have(i)<od.i[i]?'no':''}" title="${ITEMS[i].n}">${img(i)}${have(i)}/${od.i[i]}</span>`).join('')}</div><div class="rw"><span class="price">${img('coin')}${od.c}</span><span class="price">${img('xp')}${od.xp}</span></div><div class="act"><button class="btn" data-a="deliver" data-k="${k}" ${ok?'':'disabled'}>Teslim et</button><button class="btn g" data-a="trash" data-k="${k}" aria-label="Siparişi değiştir">Değiştir</button></div></div>`}).join('')}</div>`}
+ else if(sheet==='orders'){h+=`<p class="sub">Siparişleri teslim et, altın ve XP kazan. Beğenmediğini değiştir. Teslim ettiğin ya da değiştirdiğin siparişin yerine, ödülü kadar süre sonra yenisi gelir.</p><div class="orders">${S.orders.map((od,k)=>{if(!od||!od.i)return`<div class="ord wait"><div class="wt">Yeni sipariş geliyor</div><div class="cd" data-w="${od&&od.w||0}">${fmt(((od&&od.w||0)-now())/1000)}</div></div>`;const ok=canDeliver(od);return`<div class="ord ${ok?'ok':''}"><div class="its">${Object.keys(od.i).map(i=>`<span class="req ${haveR(i)<od.i[i]?'no':''}" title="${ITEMS[i].n}${readyN(i)?' — '+readyN(i)+' tanesi binada hazır':''}">${img(i)}${haveR(i)}/${od.i[i]}</span>`).join('')}</div><div class="rw"><span class="price">${img('coin')}${od.c}</span><span class="price">${img('xp')}${od.xp}</span></div><div class="act"><button class="btn" data-a="deliver" data-k="${k}" ${ok?'':'disabled'}>Teslim et</button><button class="btn g" data-a="trash" data-k="${k}" aria-label="Siparişi değiştir">Değiştir</button></div></div>`}).join('')}</div>`}
  else if(sheet==='kervan'){h+=kervanHTML()}
  else if(sheet==='cark'){h+=carkHTML()}
  else if(sheet==='gifts'){h+=giftsHTML()}
