@@ -358,8 +358,14 @@ function drawHouse(o,t){const b=B[o.t],an=b.house,a=B[an]||{},L=S.objs.filter(q=
 function houseTap(o){return openHouse(o)}
 function openHouse(o){tickJobs();if(o.done&&o.done.length)collect(o);curB=o;openSheet('house',B[o.t].n);renderQueue()}
 function chooseHouse(t){const hm=B[t].home,H=houses(hm);if(B[t].lv>S.lv)return toast('Seviye '+B[t].lv+' gerekli');
- if(!H.length)return toast('Önce bir '+B[hm].n+' kur — Market › Binalar');if(H.length===1)return openHouse(H[0]);curB=null;hsecT=t;openSheet('hsec',B[t].n+' hangi '+B[hm].n.toLocaleLowerCase('tr')+'e?')}
-let hsecT=null;
+ if(!H.length)return toast('Önce bir '+B[hm].n+' kur — Market › Binalar');if(H.length===1)return openHouse(H[0]);curB=null;hsecT=t;hsecBox=false;openSheet('hsec',B[t].n+' hangi '+B[hm].n.toLocaleLowerCase('tr')+'e?')}
+let hsecT=null,hsecBox=false;
+/* Çarktan/hediyeden kutuya gelen tavuk ve inek haritaya konmaz: boş yeri olan kümese/ahıra girer. */
+function boxHome(t){const hm=B[t].home,H=houses(hm).filter(o=>inHouse(o).length<B[hm].cap);if(!((S.box||{})[t]>0))return;
+ if(!houses(hm).length)return toast('Önce bir '+B[hm].n+' kur — Market › Binalar');if(!H.length)return toast('Bütün '+B[hm].n.toLocaleLowerCase('tr')+'ler dolu');
+ if(H.length===1)return boxIn(t,H[0]);curB=null;hsecT=t;hsecBox=true;openSheet('hsec',B[t].n+' hangi '+B[hm].n.toLocaleLowerCase('tr')+'e?')}
+function boxIn(t,o){if(!((S.box||{})[t]>0))return;if(inHouse(o).length>=B[o.t].cap)return toast(B[o.t].n+' dolu');
+ srv({op:'boxput',t,in:o.id});S.objs.push({id:S.nid++,t,in:o.id});S.box[t]--;if(S.box[t]<=0)delete S.box[t];hsecBox=false;save();hud();toast(B[t].n+' '+B[o.t].n.toLocaleLowerCase('tr')+'e eklendi');openHouse(o)}
 const bimg=t=>{if(!prev[t])try{makePrev(t)}catch(e){}return prev[t]?`<img class="ic" src="${prev[t]}" alt="">`:''};
 function hsecHTML(){const t=hsecT,hm=B[t].home,cap=B[hm].cap;return`<p class="sub">${B[t].n} hangi ${B[hm].n.toLocaleLowerCase('tr')}e eklensin? Her birine en fazla ${cap} sığar.</p>`+houses(hm).map((o,i)=>{const n=inHouse(o).length;return`<div class="row">${bimg(t)}<div class="nm">${B[hm].n} ${i+1}<small>${n}/${cap} ${n>=cap?'· dolu':''}</small></div><button class="btn" data-a="hsel" data-k="${o.id}">Seç</button></div>`}).join('')}
 /* Kümes/ahır ekranı: yem kutusu (her hayvana bir göz, yem tek tek konur), toplama kutusu (her hayvana bir göz, ürün tek tek alınır), yem üretimi (fırın gibi 3 sıra). */
@@ -1643,7 +1649,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='unfriend'){S.friends=(S.friends||[]).filter(x=>x!==k);S.unf=[...new Set([...(S.unf||[]),k])];save();return renderPage()}
  if(a==='tab'){mtab=k;return renderSheet()}
  if(a==='buy'&&HOME(k))return chooseHouse(k);
- if(a==='hsel'){const o=S.objs.find(x=>x.id===+k);return o&&openHouse(o)}
+ if(a==='hsel'){const o=S.objs.find(x=>x.id===+k);return o&&(hsecBox?boxIn(hsecT,o):openHouse(o))}
  if(a==='hbuy')return houseBuy(curB);
  if(a==='hsell')return houseSell(curB);
  if(a==='afeed')return animalFeed(+k);
@@ -1672,6 +1678,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   const n=WH.segs.length,sa=360/n,t=((360-(g.i+.5)*sa)%360+360)%360,j=(Math.random()-.5)*sa*.6;whRot=whRot-((whRot%360)+360)%360+360*6+t+j;
   const w=$('#whl');if(w){w.style.transition='transform 4.6s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${whRot}deg)`}
   setTimeout(()=>{whSpin=false;whWin(g.r);whBtn();hud();if(sheet==='cark')renderSheet()},4800)}).catch(e=>{whSpin=false;toast(e.message);whLoad();if(sheet==='cark')renderSheet()});return}
+ if(a==='boxput'&&HOME(k))return boxHome(k);
  if(a==='boxput'){closeSheet();mode='normal';seed=null;place={kind:'box',t:k};updBanner();setBar();toast(B[k].n+' — yerleştirmek istediğin yere dokun');return}
  if(a==='evgoal')return busy(t,async()=>{try{await gAct([{op:'evgoal',i:+k}]);toast(B[EV().goals[+k].t].n+' etkinlik kutuna eklendi')}catch(e){toast('Ödül alınamadı')}renderSheet()});
  if(a==='kold')return kolDetay(+k);
